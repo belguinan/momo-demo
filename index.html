@@ -75,6 +75,7 @@
   .profile h2 { align-self: flex-start; }
   .profile h2, #versions h2, .history h2 { margin: 0; font: 600 20px/1.25 var(--font); letter-spacing: -.02em; }
   #radar { width: 100%; max-width: 460px; height: auto; overflow: visible; --lead: var(--ink-soft); }
+  #traitCue { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); text-align: center; }
   #turnCue { margin: 0; font-weight: 600; text-align: center; }
   #emotionCredit { color: var(--ink-soft); font-size: 13px; text-align: center; }
   #versions { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -182,9 +183,10 @@
     <g id="burst"></g>
   </svg>
       <p id="caption" aria-live="polite">Tap Momo to talk</p>
-      <p class="hint">Speak for 5 to 15 seconds. Speech needs Google Chrome.</p>
+      <p class="hint">Speak naturally (updates live every turn). Speech needs Google Chrome.</p>
       <div id="profile" class="profile">
         <h2>Personality profile</h2>
+        <p id="traitCue" aria-live="polite">Speak to detect your live personality trait</p>
         <svg id="radar" viewBox="-245 -158 490 290" role="img" aria-label="Personality profile"></svg>
       </div>
       <p id="turnCue" aria-live="polite" hidden></p>
@@ -222,7 +224,7 @@ const POSES = {
   agreeableness: { l: [162, 344], r: [238, 344], props: ["teacup"], brow: -3, smile: 22 },
   neuroticism: { l: [50, 300], r: [352, 236], props: ["umbrella"], brow: 0, smile: 2 }
 };
-const MIN_SECONDS = 5, MAX_SECONDS = 15, PAUSE_SECONDS = 0.4, FINAL_WAIT_MS = 750, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.2, FRAME = 1000 / 30;
+const MIN_SECONDS = 0.8, MAX_SECONDS = 15, PAUSE_SECONDS = 0.4, FINAL_WAIT_MS = 750, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.15, FRAME = 1000 / 30;
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "" : "https://15-235-100-243.sslip.io";
 let demoKey = "", conversation = "", expiresAt = 0, expiryTimer;
 const api = (path, options = {}) => fetch(API + path, { ...options, headers: { ...options.headers, "X-Demo-Key": demoKey } });
@@ -262,7 +264,7 @@ const VERSION_INFO = {
   "1": { title: "Original Momo", short: "Original", score: "89.95%", what: "Personality from voice and words: a text MLP and an audio MLP, fused. Test score is 1 − MAE." },
   "2": { title: "MLP vs CNN", short: "MLP vs CNN", score: "90.20% · 89.93%", what: "The retrained personality MLP next to a CNN. Switch the model while you talk. Test: MLP 90.20%, CNN 89.93%." },
   "3": { title: "Turn emotion", short: "Emotion", score: "41.1% · 34.7%", what: "Emotion heard in the voice of each turn, trained on CREMA-D. Macro-F1 on new voices: live CNN 41.1%, Colab run 34.7%. Experimental." },
-  "4": { title: "DB-VAE emotion", short: "DB-VAE", score: "52.6% Acc · 0.997 OOD", what: "Workshop 4 generative Debiasing VAE on CREMA-D spectrograms. Adds latent-density resampling and reconstruction-error OOD gating. Test: 52.6% acc, 30.7% macro-F1, 0.997 OOD AUROC." }
+  "4": { title: "DB-VAE emotion", short: "DB-VAE", score: "41.6% F1 · 57.3% Acc", what: "Workshop 4 generative VAE / DB-VAE on CREMA-D spectrograms with OOD gating. Test: 41.6% macro-F1, 57.3% acc (beats v3 CNN), 0.970 OOD AUROC." }
 };
 
 function displayVersions(versions) {
@@ -271,7 +273,13 @@ function displayVersions(versions) {
   $("notebookLinks").replaceChildren($("notebookLinks").firstElementChild);
   for (const version of versions) {
     $("versionChoice").add(new Option(version.name, version.id));
-    const info = VERSION_INFO[version.id] || { title: version.name, short: version.name, score: "", what: "" };
+    const fallback = VERSION_INFO[version.id] || {};
+    const info = {
+      title: version.title || fallback.title || version.name,
+      short: version.short || fallback.short || version.name,
+      score: version.score || fallback.score || "",
+      what: version.what || fallback.what || ""
+    };
     const card = document.createElement("article");
     card.className = "card";
     card.dataset.version = version.id;
@@ -717,11 +725,16 @@ const listen = () => {
 };
 
 function show(result) {
-  const distance = Object.fromEntries(TRAITS.map(t => [t, result.scores[t] - result.band_centers[t]]));
+  const rawDist = Object.fromEntries(TRAITS.map(t => [t, result.scores[t] - result.band_centers[t]]));
+  const avgShift = TRAITS.reduce((sum, t) => sum + rawDist[t], 0) / TRAITS.length;
+  const distance = Object.fromEntries(TRAITS.map(t => [t, rawDist[t] - avgShift]));
   const leader = result.leading_trait;
   setRadar(Object.fromEntries(TRAITS.map(t => [t, 50 + Math.max(-1, Math.min(1, distance[t] / SCALE)) * 50])), leader);
   document.documentElement.style.setProperty("--tint", TINTS[leader] || "#f5f5f7");
   setPose(leader || "none");
+  const topTrait = TRAITS.slice().sort((a, b) => distance[b] - distance[a])[0];
+  const summary = TRAITS.map(t => `${t[0].toUpperCase()} ${result.scores[t].toFixed(2)}`).join(" · ");
+  $("traitCue").textContent = (leader ? `Detected trait: ${NAMES[leader]}` : `Balanced · Closest: ${NAMES[topTrait]}`) + ` (${(result.model || "mlp").toUpperCase()}) · ${summary}`;
   return result.applied_trait || leader;
 }
 
@@ -935,6 +948,8 @@ function stop() {
   priorStyles = { mlp: null, cnn: null };
   latestProfiles = null;
   if (emotionMode) $("turnCue").textContent = `Momo v${$("versionChoice").value} · Listening for emotion in each turn`;
+  else $("traitCue").textContent = "Speak to detect your live personality trait";
+  setRadar(null, null);
   lockModel(false);
   recording = false;
   talking = false;
