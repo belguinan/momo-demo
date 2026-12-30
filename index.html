@@ -1,273 +1,503 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Momo</title>
+<title>Momo · Assistant vocal adaptatif à la personnalité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #FBFBFA;
+    --bg: #F3F6FA;
     --surface: #FFFFFF;
-    --subtle: #F7F6F3;
-    --ink: #111111;
-    --muted: #787774;
-    --border: #EAEAEA;
-    --border-strong: #D4D4D0;
-    --ok-bg: #EDF3EC;
-    --ok-ink: #346538;
-    --warn-bg: #FDEBEC;
-    --warn-ink: #9F2F2D;
-    --info-bg: #E1F3FE;
-    --info-ink: #1F6C9F;
-    --note-bg: #FBF3DB;
-    --note-ink: #956400;
-    --openness: #1F6C9F;
-    --conscientiousness: #956400;
-    --extraversion: #9F2F2D;
-    --agreeableness: #346538;
-    --neuroticism: #483E8C;
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
-    --serif: Georgia, "Newsreader", "Times New Roman", serif;
-    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --subtle: #F7F9FC;
+    --ink: #0F1C2E;
+    --ink-soft: #334155;
+    --muted: #64748B;
+    --border: #DCE4EE;
+    --border-strong: #B8C7D9;
+    --navy: #0B4F8C;
+    --navy-dark: #083B69;
+    --navy-soft: #EAF2FA;
+    --colab: #F9AB00;
+    --colab-hover: #FFB91F;
+    --colab-border: #D99200;
+    --colab-ink: #1F1500;
+    --ok-bg: #E8F5EC;
+    --ok-ink: #1F6B3A;
+    --warn-bg: #FDECEC;
+    --warn-ink: #A62626;
+    --info-bg: #E6F2FC;
+    --info-ink: #0B4F8C;
+    --note-bg: #FEF5DC;
+    --note-ink: #8C5A00;
+    --openness: #0B63A8;
+    --conscientiousness: #B4690E;
+    --extraversion: #C23B2B;
+    --agreeableness: #1F7A4D;
+    --neuroticism: #5B43A8;
+    --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --shadow-card: 0 4px 22px rgba(15, 28, 46, 0.055);
+    --shadow-modal: 0 24px 64px rgba(15, 28, 46, 0.24);
   }
 
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 400 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+    font: 400 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
   [hidden] { display: none !important; }
 
   button, input { font: inherit; color: inherit; }
   button {
-    border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
-    padding: 7px 14px; font-size: 13.5px; font-weight: 500; cursor: pointer;
-    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+    padding: 8px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .16s ease, border-color .16s ease, transform .14s ease, box-shadow .16s ease;
   }
   button:hover { background: var(--subtle); border-color: var(--border-strong); }
-  button:active { transform: scale(0.98); }
-  button.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
-  button.primary:hover { background: #333333; border-color: #333333; }
+  button:active { transform: translateY(1px); }
   button:disabled { opacity: 0.45; cursor: default; transform: none; }
-  button:focus-visible, a:focus-visible, input:focus-visible, svg#momo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, svg#momo:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+  .btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .btn-primary:hover { background: #1E2F47; border-color: #1E2F47; }
+
+  .btn-arch {
+    background: var(--navy); color: #FFFFFF; border-color: var(--navy);
+    box-shadow: 0 2px 10px rgba(11, 79, 140, 0.20);
+  }
+  .btn-arch:hover { background: var(--navy-dark); border-color: var(--navy-dark); box-shadow: 0 4px 14px rgba(11, 79, 140, 0.28); }
+
+  .btn-colab {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px 15px; border-radius: 9px; text-decoration: none;
+    background: var(--colab); color: var(--colab-ink); border: 1px solid var(--colab-border);
+    font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
+    box-shadow: 0 2px 10px rgba(249, 171, 0, 0.28);
+    transition: background .16s ease, transform .14s ease, box-shadow .16s ease;
+    white-space: nowrap;
+  }
+  .btn-colab:hover { background: var(--colab-hover); box-shadow: 0 4px 14px rgba(249, 171, 0, 0.38); transform: translateY(-1px); }
+  .btn-colab.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; box-shadow: none; }
+
+  .btn-ghost { background: var(--surface); color: var(--ink-soft); border-color: var(--border); }
+  .btn-ghost:hover { color: var(--ink); background: var(--subtle); }
 
   /* Lock screen */
   #lock {
-    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 16px; padding: 32px;
-    background: var(--bg); text-align: center;
+    position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(circle at 50% 18%, #FFFFFF 0%, #EEF3F9 72%);
   }
-  #lock h1 { margin: 0; font: 400 44px/1.1 var(--serif); letter-spacing: -0.03em; }
-  #lock .sub { margin: 0; max-width: 38ch; color: var(--muted); font-size: 14.5px; }
+  .lock-card {
+    width: min(440px, 100%); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 36px 32px; box-shadow: var(--shadow-modal);
+    display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
+  }
+  .lock-brand {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+    background: var(--navy-soft); color: var(--navy); font-size: 12px; font-weight: 700;
+  }
+  #lock h1 { margin: 2px 0 0; font-size: 36px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
+  #lock .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
   #key {
-    width: min(300px, 100%); padding: 10px 14px; border: 1px solid var(--border-strong);
-    border-radius: 6px; background: var(--surface); font-size: 15px; text-align: center;
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border-strong);
+    border-radius: 9px; background: var(--subtle); font-size: 15px; text-align: center;
   }
-  #lockMessage { margin: 0; min-height: 1.4em; color: var(--warn-ink); font-size: 13.5px; }
-  #lock small { color: var(--muted); font-size: 12.5px; }
+  #key:focus { background: var(--surface); border-color: var(--navy); outline: none; }
+  #lock .btn-primary { width: 100%; padding: 11px 16px; font-size: 14.5px; }
+  #lockMessage { margin: 0; min-height: 1.3em; color: var(--warn-ink); font-size: 13px; font-weight: 600; }
+  #lock small { color: var(--muted); font-size: 12px; }
 
-  /* Top navigation bar */
+  /* Sticky top navigation bar */
   header.topbar {
-    border-bottom: 1px solid var(--border); background: rgba(251, 251, 250, 0.92);
-    backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 20;
   }
   .topbar-inner {
-    max-width: 1060px; margin: 0 auto; padding: 14px 24px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    width: 100%; max-width: 1240px; margin: 0 auto; padding: 11px 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .wordmark { font: 400 23px/1 var(--serif); letter-spacing: -0.03em; }
+  .brand-block { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--navy); color: #FFFFFF;
+    display: grid; place-items: center; font-weight: 800; font-size: 17px; letter-spacing: -0.03em;
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .wordmark { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+
   .version-tabs {
-    display: inline-flex; gap: 2px; padding: 3px;
-    border: 1px solid var(--border); border-radius: 8px; background: var(--subtle);
+    display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
   }
   .version-tabs button {
-    border: 0; border-radius: 6px; background: transparent; color: var(--muted);
-    padding: 5px 12px; font-size: 13px; font-weight: 500;
+    border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted);
+    padding: 5px 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
   }
-  .version-tabs button:hover { color: var(--ink); background: rgba(0, 0, 0, 0.03); }
-  .version-tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
-  .top-links { display: inline-flex; align-items: center; gap: 8px; }
-  .link-btn {
-    display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px;
-    border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
-    color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: none;
+  .version-tabs button:hover { color: var(--ink); background: rgba(15, 28, 46, 0.04); }
+  .version-tabs button[aria-pressed="true"] {
+    background: var(--surface); color: var(--navy); border-color: var(--border);
+    box-shadow: 0 2px 6px rgba(15, 28, 46, 0.07);
   }
-  .link-btn:hover { background: var(--subtle); border-color: var(--border-strong); }
 
-  /* Main content */
-  main { max-width: 1060px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 28px; }
-  .grid-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .top-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+  /* Main layout */
+  main {
+    width: 100%; max-width: 1240px; margin: 0 auto; padding: 22px 24px 64px;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px;
+  }
+
+  /* Active version contextual ribbon */
+  .version-banner {
+    width: 100%;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; box-shadow: var(--shadow-card);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    min-width: 0;
+  }
+  .vb-left { display: flex; flex-direction: column; gap: 5px; max-width: 68ch; min-width: 0; flex: 1 1 240px; }
+  .vb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .vb-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
+  .score-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: var(--navy-soft); color: var(--navy); font: 600 12px/1.3 var(--mono);
+  }
+  .vb-desc { margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .vb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+
+  .grid-main { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr); gap: 22px; align-items: stretch; }
   .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: 28px; display: flex; flex-direction: column; gap: 20px;
-    transition: box-shadow .2s ease;
+    width: 100%;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; gap: 18px;
+    min-width: 0;
   }
-  .card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); }
-  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .card-title { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
-  .meta-mono { font: 400 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .version-summary { margin: -12px 0 0; font-size: 13.5px; color: var(--muted); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+  .meta-mono { font: 500 12px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 
-  /* Submodel switch (only shown on v2) */
-  .mini-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--subtle); }
-  .mini-seg button { border: 0; border-radius: 4px; padding: 3px 9px; font-size: 12px; color: var(--muted); background: transparent; }
-  .mini-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+  /* Submodel switch (shown on v2) */
+  .mini-seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+  .mini-seg button { border: 0; border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--muted); background: transparent; }
+  .mini-seg button[aria-pressed="true"] { background: var(--surface); color: var(--navy); box-shadow: 0 1px 4px rgba(15,28,46,.08); }
 
-  /* Stage */
-  .stage-center { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 0; flex: 1; justify-content: center; }
-  svg#momo { width: min(200px, 52vw); height: min(230px, 30dvh); overflow: visible; cursor: pointer; }
+  /* Large Hero Momo Stage */
+  .stage-center {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: 18px 16px 20px; border-radius: 12px; flex: 1;
+    background: radial-gradient(circle at 50% 45%, var(--stage-glow, rgba(11, 79, 140, 0.08)) 0%, #F8FAFD 68%);
+    border: 1px solid #E6EDF5;
+    transition: background .4s ease;
+  }
+  .stage-status {
+    position: absolute; top: 12px; left: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--ink-soft);
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+  body.idle .status-dot { background: #94A3B8; }
+
+  svg#momo {
+    width: min(315px, 72vw);
+    height: min(345px, 43vh);
+    overflow: visible;
+    cursor: pointer;
+    filter: drop-shadow(0 12px 24px rgba(15, 28, 46, 0.08));
+    transition: transform .2s ease;
+  }
+  svg#momo:hover { transform: scale(1.025); }
   .prop { opacity: 0; transition: opacity .25s ease; }
   .prop.on { opacity: 1; }
-  #caption { margin: 0; max-width: 38ch; text-align: center; font-size: 16px; line-height: 1.45; color: var(--ink); }
-  #caption.cta {
-    display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
-    border-radius: 6px; background: var(--ink); color: #FFFFFF; font-size: 14px; font-weight: 500; cursor: pointer;
+  #caption {
+    margin: 0; max-width: 42ch; text-align: center;
+    font-size: 16.5px; font-weight: 600; line-height: 1.45; color: var(--ink);
   }
-  #caption.cta:hover { background: #333333; }
+  #caption.cta {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+    border-radius: 10px; background: var(--ink); color: #FFFFFF;
+    font-size: 14.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15, 28, 46, 0.18);
+  }
+  #caption.cta:hover { background: var(--navy); }
   .subtle-note { margin: 0; font-size: 12.5px; color: var(--muted); text-align: center; }
 
-  /* Input & quiet probes */
-  .input-area { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 18px; }
+  /* Input & French probes */
+  .input-area { display: flex; flex-direction: column; gap: 11px; border-top: 1px solid var(--border); padding-top: 16px; }
   .text-form { display: flex; gap: 8px; }
   .text-form input {
-    flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid var(--border);
-    border-radius: 6px; background: var(--bg); font-size: 14px;
+    flex: 1; min-width: 0; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: 9px; background: var(--subtle); font-size: 14px;
   }
-  .text-form input:focus { background: var(--surface); border-color: var(--ink); outline: none; }
-  .probes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .probes span { font-size: 12px; color: var(--muted); margin-right: 4px; }
-  .probe-btn { padding: 4px 10px; font-size: 12px; color: var(--muted); background: var(--subtle); border-color: transparent; }
-  .probe-btn:hover { color: var(--ink); border-color: var(--border); background: var(--surface); }
-  .probe-btn.ood { color: var(--warn-ink); background: var(--warn-bg); }
-  .probe-btn.ood:hover { border-color: rgba(159, 47, 45, 0.25); }
+  .text-form input:focus { background: var(--surface); border-color: var(--navy); outline: none; }
+  .probes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .probes span { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+  .probe-btn {
+    padding: 5px 11px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft);
+    background: var(--subtle); border-color: var(--border); border-radius: 8px;
+  }
+  .probe-btn:hover { color: var(--navy); border-color: var(--navy); background: var(--navy-soft); }
+  .probe-btn.ood { color: var(--warn-ink); background: var(--warn-bg); border-color: rgba(166, 38, 38, 0.22); }
+  .probe-btn.ood:hover { background: #FAD7D7; border-color: var(--warn-ink); }
 
   /* Radar */
-  .radar-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  #radar { width: 100%; max-width: 390px; height: auto; overflow: visible; --lead: var(--ink); }
-  #radar .grid { fill: none; stroke: #EAEAEA; stroke-width: 1; }
-  #radar .avg { stroke: #C8C8C4; stroke-dasharray: 3 4; }
-  #shape { fill: var(--lead); fill-opacity: 0.10; stroke: var(--lead); stroke-width: 1.8; stroke-linejoin: round; transition: fill .4s, stroke .4s; }
-  #radar circle { fill: #FFFFFF; stroke: var(--lead); stroke-width: 1.8; transition: stroke .4s; }
+  .radar-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0; }
+  #radar { width: 100%; max-width: 430px; height: auto; overflow: visible; --lead: var(--navy); }
+  #radar .grid { fill: none; stroke: #DCE4EE; stroke-width: 1; }
+  #radar .avg { stroke: #94A3B8; stroke-dasharray: 3 4; }
+  #shape { fill: var(--lead); fill-opacity: 0.14; stroke: var(--lead); stroke-width: 2.2; stroke-linejoin: round; transition: fill .4s, stroke .4s; }
+  #radar circle { fill: #FFFFFF; stroke: var(--lead); stroke-width: 2.2; transition: stroke .4s; }
   #radar text { font-family: var(--sans); }
-  #radar .name { font-size: 11.5px; font-weight: 500; letter-spacing: 0.04em; fill: var(--muted); }
-  #radar .num { font-family: var(--mono); font-size: 18px; font-weight: 500; fill: var(--ink); }
-  #radar .delta { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
+  #radar .name { font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; fill: var(--ink-soft); }
+  #radar .num { font-family: var(--mono); font-size: 18px; font-weight: 600; fill: var(--ink); }
+  #radar .delta { font-family: var(--mono); font-size: 12px; font-weight: 600; fill: var(--muted); }
   #radar .lead .name, #radar .lead .delta { fill: var(--lead); }
-  #traitCue { margin: 0; font-size: 13.5px; color: var(--muted); text-align: center; }
-
-  /* Quiet single diagnostic strip */
-  .diag { border-top: 1px solid var(--border); padding-top: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .diag-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .diag-label { font-size: 12.5px; font-weight: 600; color: var(--ink); }
-  .tag {
-    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px;
-    font: 500 11px/1.4 var(--mono); letter-spacing: 0.04em; text-transform: uppercase;
-    background: var(--subtle); color: var(--muted);
+  #traitCue {
+    margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); text-align: center;
+    padding: 6px 14px; border-radius: 999px; background: var(--subtle); border: 1px solid var(--border);
   }
-  .tag.ok { background: var(--ok-bg); color: var(--ok-ink); }
-  .tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
-  .tag.info { background: var(--info-bg); color: var(--info-ink); }
-  .tag.note { background: var(--note-bg); color: var(--note-ink); }
-  .diag-note { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
-  /* v1 gate bar */
-  .gate-track { height: 10px; border-radius: 2px; overflow: hidden; display: flex; background: var(--subtle); border: 1px solid var(--border); }
-  .gate-aud { background: #1F6C9F; transition: width .35s ease; }
-  .gate-txt { background: #346538; transition: width .35s ease; }
-  .gate-meta { display: flex; justify-content: space-between; font: 400 12px var(--mono); color: var(--muted); }
+  /* Diagnostic strip */
+  .diag { border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .diag-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .diag-label { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .tag {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+    font: 600 11.5px/1.3 var(--mono);
+    background: var(--subtle); color: var(--muted); border: 1px solid var(--border);
+  }
+  .tag.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: rgba(31, 107, 58, 0.22); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: rgba(166, 38, 38, 0.24); }
+  .tag.info { background: var(--info-bg); color: var(--info-ink); border-color: rgba(11, 79, 140, 0.22); }
+  .diag-note { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-  /* v2 / v3 spectrograms */
-  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .gate-track { height: 12px; border-radius: 6px; overflow: hidden; display: flex; background: var(--subtle); border: 1px solid var(--border); }
+  .gate-aud { background: var(--navy); transition: width .35s ease; }
+  .gate-txt { background: #1F7A4D; transition: width .35s ease; }
+  .gate-meta { display: flex; justify-content: space-between; font: 600 12px var(--mono); color: var(--ink-soft); }
+
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
   .spec-box { display: flex; flex-direction: column; gap: 5px; }
-  .spec-box span { font-size: 12px; color: var(--muted); }
-  canvas.spec-canvas { width: 100%; height: 70px; border-radius: 4px; border: 1px solid var(--border); background: #141021; display: block; image-rendering: pixelated; }
+  .spec-box span { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  canvas.spec-canvas { width: 100%; height: 76px; border-radius: 6px; border: 1px solid var(--border); background: #141021; display: block; image-rendering: pixelated; }
 
-  /* v4 RL action bars */
-  .rl-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 76px; }
+  .rl-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 82px; }
   .rl-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
-  .rl-bar-wrap { width: 100%; height: 46px; background: var(--subtle); border: 1px solid var(--border); display: flex; align-items: flex-end; }
-  .rl-bar-fill { width: 100%; background: #B8B8B2; transition: height .3s ease; }
-  .rl-col.chosen .rl-bar-fill { background: var(--ink); }
-  .rl-pct { font: 500 11px var(--mono); color: var(--ink); }
-  .rl-lbl { font-size: 11px; color: var(--muted); }
+  .rl-bar-wrap { width: 100%; height: 50px; background: var(--subtle); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; display: flex; align-items: flex-end; }
+  .rl-bar-fill { width: 100%; background: #B8C7D9; transition: height .3s ease; }
+  .rl-col.chosen .rl-bar-fill { background: var(--navy); }
+  .rl-pct { font: 600 11px var(--mono); color: var(--ink); }
+  .rl-lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
 
-  /* Turn history (clean horizontal-rule academic table) */
-  .scroll { overflow-x: auto; }
+  /* Always-Visible Benchmark Section */
+  .bench-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .kpi-box {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 12px;
+    padding: 15px 16px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-box.featured { background: linear-gradient(145deg, #0B4F8C 0%, #103A66 100%); color: #FFFFFF; border-color: #0B4F8C; }
+  .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .kpi-box.featured .kpi-label { color: #CBE2FA; }
+  .kpi-val { font: 800 24px/1.15 var(--mono); letter-spacing: -0.03em; color: var(--ink); }
+  .kpi-box.featured .kpi-val { color: #FFFFFF; }
+  .kpi-sub { font-size: 12px; color: var(--ink-soft); line-height: 1.4; }
+  .kpi-box.featured .kpi-sub { color: #DCEBFA; }
+
+  .scroll { width: 100%; max-width: 100%; overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { font-size: 12px; font-weight: 500; color: var(--muted); border-bottom-color: var(--ink); }
-  th:first-child, td:first-child { text-align: left; min-width: 240px; }
-  td.num { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  td small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-  tfoot td, tfoot td:first-child { text-align: center; color: var(--muted); border: 0; padding: 20px 8px; font-size: 13.5px; }
+  th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; font-weight: 700; color: var(--navy); background: var(--subtle); border-bottom: 2px solid var(--border-strong); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .bench-table tr.hi { background: #F0F6FC; }
+  .bench-table tr.ref { background: #FAFBFC; color: var(--ink-soft); }
+  .score-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 110px; }
+  .score-strong { font: 700 13.5px/1 var(--mono); color: var(--ink); }
+  .score-bar-track { width: 104px; height: 6px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 999px; background: var(--navy); }
+  .score-bar-fill.ref { background: #94A3B8; }
+  .score-bar-fill.top { background: #1F7A4D; }
+
+  .row-actions { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn-arch-sm {
+    padding: 5px 10px; font-size: 12px; border-radius: 7px;
+    background: var(--navy-soft); color: var(--navy); border: 1px solid rgba(11, 79, 140, 0.25); font-weight: 700;
+  }
+  .btn-arch-sm:hover { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+
+  /* Turn History */
+  .history-table th:not(:first-child), .history-table td:not(:first-child) { text-align: right; }
+  .history-table th:last-child, .history-table td:last-child { text-align: left; }
+  .history-table tfoot td { text-align: center !important; color: var(--muted); border: 0; padding: 22px 8px; }
   #rows:not(:empty) + tfoot { display: none; }
 
-  /* Minimal benchmark modal */
-  #benchModal {
-    position: fixed; inset: 0; z-index: 30; background: rgba(17, 17, 17, 0.35);
-    display: flex; align-items: center; justify-content: center; padding: 24px;
+  /* Architecture System-Design Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 35; background: rgba(15, 28, 46, 0.56);
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
   .modal-card {
-    width: min(860px, 100%); max-height: 85vh; overflow-y: auto;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 28px;
+    width: min(1040px, 100%); max-height: 92vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px 28px; box-shadow: var(--shadow-modal);
+    display: flex; flex-direction: column; gap: 16px;
   }
-  .modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .modal-top h2 { margin: 0; font: 400 22px/1.2 var(--serif); letter-spacing: -0.02em; }
-  .bench-table th, .bench-table td { text-align: left; font-size: 13px; padding: 10px 8px; }
-  .bench-table td.num, .bench-table th.num { text-align: right; font-family: var(--mono); }
-  .bench-table tr.hi { background: var(--subtle); }
-  .bench-table a { color: var(--info-ink); text-decoration: none; font-weight: 500; }
-  .bench-table a:hover { text-decoration: underline; }
+  .modal-card > * { flex-shrink: 0; }
+  .modal-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+  .modal-top h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
+
+  .arch-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .arch-tabs button {
+    padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    background: var(--subtle); color: var(--ink-soft); border: 1px solid var(--border);
+  }
+  .arch-tabs button[aria-selected="true"] {
+    background: var(--navy); color: #FFFFFF; border-color: var(--navy);
+  }
+
+  .arch-meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .arch-pill {
+    padding: 5px 11px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--border);
+    font: 600 12px/1.3 var(--mono); color: var(--ink);
+  }
+  .arch-pill.hi { background: var(--navy-soft); color: var(--navy); border-color: rgba(11, 79, 140, 0.25); }
+
+  .arch-svg-box {
+    background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 14px; overflow-x: auto; text-align: center;
+  }
+  .arch-svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+  .arch-explain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .step-card {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .step-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 6px; background: var(--navy); color: #FFFFFF;
+    display: inline-grid; place-items: center; font: 700 12px var(--mono); flex-shrink: 0;
+  }
+  .step-card p { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; }
+
+  .arch-why {
+    background: #FFFBEB; border: 1px solid #F5D06B; border-left: 4px solid var(--colab);
+    border-radius: 10px; padding: 12px 16px; font-size: 13.5px; color: #3D2B00; line-height: 1.55;
+  }
+
+  .arch-footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    border-top: 1px solid var(--border); padding-top: 14px;
+  }
 
   footer {
     border-top: 1px solid var(--border); padding-top: 18px;
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-    font-size: 12.5px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--muted);
   }
+  footer a { color: var(--navy); font-weight: 600; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
 
-  @media (max-width: 860px) {
-    .grid-two { grid-template-columns: 1fr; }
-    main { padding: 24px 16px 48px; }
-    .card { padding: 20px; }
+  @media (max-width: 960px) {
+    .grid-main { grid-template-columns: 1fr; }
+    .bench-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .arch-explain-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    main { padding: 16px 14px 48px; }
+    .card, .version-banner { padding: 16px; }
+    .bench-kpis { grid-template-columns: 1fr; }
+    .topbar-inner { padding: 10px 14px; }
+    .top-links, .vb-actions { width: 100%; }
+    .vb-actions button, .top-links a, .top-links button { flex: 1 1 auto; }
   }
 </style>
 </head>
 <body class="idle">
 
 <form id="lock">
-  <h1>Momo</h1>
-  <p class="sub">Voice and text personality adaptation across four neural architectures on ChaLearn First Impressions V2.</p>
-  <input id="key" type="password" aria-label="Access key" placeholder="Access key" autocomplete="off" required>
-  <button type="submit" class="primary">Enter demo</button>
-  <p id="lockMessage" role="alert"></p>
-  <small>Audio and text are processed in memory and never stored.</small>
+  <div class="lock-card">
+    <span class="lock-brand">Master BDIA · Université Ibn Zohr</span>
+    <h1>Momo</h1>
+    <p class="sub">Démonstration interactive d'un assistant vocal adaptatif à la personnalité (Big Five OCEAN) sur ChaLearn First Impressions V2.</p>
+    <input id="key" type="password" aria-label="Clé d'accès" placeholder="Clé d'accès à la démo" autocomplete="off" required>
+    <button type="submit" class="btn-primary">Accéder à la démonstration</button>
+    <p id="lockMessage" role="alert"></p>
+    <small>La voix et le texte sont analysés en mémoire vive uniquement, sans aucun stockage.</small>
+  </div>
 </form>
 
 <div id="demo" hidden>
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="wordmark">Momo</span>
-      <nav id="versionTabs" class="version-tabs" aria-label="Model versions"></nav>
+      <div class="brand-block">
+        <div class="brand-mark">M</div>
+        <div class="brand-text">
+          <span class="wordmark">Momo</span>
+          <span class="brand-sub">Étude de cas n° 3 · ChaLearn V2</span>
+        </div>
+      </div>
+
+      <nav id="versionTabs" class="version-tabs" aria-label="Versions du modèle"></nav>
+
       <div class="top-links">
-        <button type="button" id="openBench">Benchmark</button>
-        <a id="activeNotebook" class="link-btn" target="_blank" rel="noopener noreferrer">Colab notebook</a>
+        <button type="button" id="openArchTop" class="btn-arch">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span id="openArchTopLbl">Voir l'architecture</span>
+        </button>
+        <button type="button" id="jumpBench" class="btn-ghost">Benchmark</button>
+        <a id="activeNotebook" class="btn-colab" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
+          <span id="activeNotebookLbl">Ouvrir Colab</span>
+        </a>
       </div>
     </div>
   </header>
 
   <main>
-    <div class="grid-two">
-      <!-- Left: Conversation & Controls -->
-      <section class="card" aria-label="Assistant">
-        <div class="card-head">
-          <h2 id="testing" class="card-title">v2 · 2D-CNN Transfer</h2>
-          <div id="modelSwitch" class="mini-seg" hidden role="group" aria-label="Compare v2 vs v1">
-            <button type="button" data-sub="v2" aria-pressed="true">v2 CNN</button>
-            <button type="button" data-sub="v1" aria-pressed="false">v1 MLP</button>
-          </div>
+    <!-- Active version banner -->
+    <section class="version-banner" aria-label="Version active">
+      <div class="vb-left">
+        <div class="vb-top">
+          <h1 id="testing" class="vb-title">v2 · Transfert CNN 2D sur spectrogrammes</h1>
+          <span id="activeScoreChip" class="score-chip">90,63 % · r = 0,595 · 35,7 M params</span>
         </div>
-        <p id="versionSummary" class="version-summary"></p>
+        <p id="versionSummary" class="vb-desc"></p>
+      </div>
+      <div class="vb-actions">
+        <div id="modelSwitch" class="mini-seg" hidden role="group" aria-label="Comparer v2 et v1">
+          <button type="button" data-sub="v2" aria-pressed="true">v2 CNN</button>
+          <button type="button" data-sub="v1" aria-pressed="false">v1 MLP</button>
+        </div>
+        <button type="button" id="openArchCard" class="btn-arch">Voir l'architecture couche par couche</button>
+      </div>
+    </section>
 
-        <div class="stage-center">
-          <svg id="momo" viewBox="-40 -40 480 490" role="button" tabindex="0" aria-label="Momo. Click to talk">
+    <div class="grid-main">
+      <!-- Left: Large Interactive Momo Stage & Controls -->
+      <section class="card" aria-label="Assistant interactif">
+        <div class="card-head">
+          <h2 class="card-title">Interaction voix et texte en direct</h2>
+          <span class="meta-mono">Temps réel CPU · sans caméra</span>
+        </div>
+
+        <div id="stageSpot" class="stage-center">
+          <span class="stage-status"><span class="status-dot"></span><span id="stageStatusTxt">Prêt à écouter</span></span>
+          <svg id="momo" viewBox="-40 -40 480 490" role="button" tabindex="0" aria-label="Momo. Cliquer pour parler">
             <g id="waves" fill="none" stroke="#2a1f17" stroke-width="6" stroke-linecap="round">
               <path d="M-6 110Q-22 150 -6 190M-26 92Q-48 150 -26 208"/>
               <path d="M406 110Q422 150 406 190M426 92Q448 150 426 208"/>
@@ -298,56 +528,56 @@
             <g id="orbit" fill="#2a1f17"><circle r="9"/><circle r="9"/><circle r="9"/></g>
             <g id="burst"></g>
           </svg>
-          <p id="caption" class="cta" aria-live="polite">Click Momo to speak</p>
-          <p class="subtle-note">Microphone works in Chrome. Text and presets work in any browser.</p>
+          <p id="caption" class="cta" aria-live="polite">Cliquer sur Momo pour parler</p>
+          <p class="subtle-note">Le micro fonctionne dans Chrome. Le texte et les tests rapides fonctionnent partout.</p>
         </div>
 
         <div class="input-area">
           <form id="textForm" class="text-form">
-            <input id="textInput" type="text" placeholder="Type a message..." autocomplete="off">
-            <button type="submit" id="sendBtn" class="primary">Send</button>
+            <input id="textInput" type="text" placeholder="Écrire une phrase à Momo..." autocomplete="off">
+            <button type="submit" id="sendBtn" class="btn-primary">Envoyer</button>
           </form>
           <div class="probes">
-            <span>Presets:</span>
-            <button type="button" class="probe-btn" data-probe="text_box" data-text="I enjoy exploring unusual ideas, asking what-if questions, and testing creative designs.">Curious</button>
-            <button type="button" class="probe-btn" data-probe="text_box" data-text="First let us check the validation split carefully, verify each metric step by step, and document the numbers.">Structured</button>
-            <button type="button" class="probe-btn" data-probe="text_box" data-text="Hey everyone! I am really excited to share this project and hear what you all think!">Energetic</button>
-            <button type="button" class="probe-btn" data-probe="text_box" data-text="So I am really sad and worried about everything right now.">Stressed</button>
-            <button type="button" class="probe-btn ood" data-probe="ood_noise" data-text="">Noise test</button>
+            <span>Tests rapides :</span>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="I enjoy exploring unusual ideas, asking what-if questions, and testing creative designs.">Curieux</button>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="First let us check the validation split carefully, verify each metric step by step, and document the numbers.">Structuré</button>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="Hey everyone! I am really excited to share this project and hear what you all think!">Enthousiaste</button>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="So I am really sad and worried about everything right now.">Triste / Stressé</button>
+            <button type="button" class="probe-btn ood" data-probe="ood_noise" data-text="">Test bruit (OOD)</button>
           </div>
         </div>
       </section>
 
-      <!-- Right: Live Personality Profile + Single Quiet Diagnostic -->
-      <section class="card" aria-label="Personality profile">
+      <!-- Right: Live Big Five Radar + Live Diagnostic -->
+      <section class="card" aria-label="Profil de personnalité">
         <div class="card-head">
-          <h2 class="card-title">Big Five profile</h2>
-          <span id="latencyPill" class="meta-mono">Ready</span>
+          <h2 class="card-title">Profil Big Five (OCEAN) en direct</h2>
+          <span id="latencyPill" class="meta-mono">En attente</span>
         </div>
 
         <div class="radar-wrap">
-          <svg id="radar" viewBox="-245 -158 490 290" role="img" aria-label="Big Five radar"></svg>
-          <p id="traitCue" aria-live="polite">Speak or send a message to inspect OCEAN scores.</p>
+          <svg id="radar" viewBox="-255 -162 510 296" role="img" aria-label="Radar Big Five OCEAN"></svg>
+          <p id="traitCue" aria-live="polite">Parlez ou envoyez un test rapide pour observer les 5 traits OCEAN.</p>
         </div>
 
         <div class="diag">
           <div class="diag-head">
-            <span id="xrayTitle" class="diag-label">Model signal</span>
-            <span id="xrayBadge" class="tag">Idle</span>
+            <span id="xrayTitle" class="diag-label">Signal interne du modèle</span>
+            <span id="xrayBadge" class="tag">En attente</span>
           </div>
 
           <div id="xrayV1" hidden>
             <div class="gate-track"><div id="gateAud" class="gate-aud" style="width:67%"></div><div id="gateTxt" class="gate-txt" style="width:33%"></div></div>
-            <div class="gate-meta"><span id="gateAudLbl">Audio 67%</span><span id="gateTxtLbl">Text 33%</span></div>
+            <div class="gate-meta"><span id="gateAudLbl">Voix 67 %</span><span id="gateTxtLbl">Texte 33 %</span></div>
           </div>
 
           <div id="xraySpec" class="spec-grid" hidden>
             <div class="spec-box">
-              <span>Input spectrogram</span>
+              <span>Spectrogramme d'entrée</span>
               <canvas id="specIn" class="spec-canvas" width="64" height="24"></canvas>
             </div>
             <div id="specRecBox" class="spec-box" hidden>
-              <span id="specRecLbl">VAE reconstruction</span>
+              <span id="specRecLbl">Reconstruction VAE</span>
               <canvas id="specRec" class="spec-canvas" width="64" height="24"></canvas>
             </div>
           </div>
@@ -361,48 +591,118 @@
       </section>
     </div>
 
-    <!-- Bottom: Turn History (Always active on v1, v2, v3, v4) -->
+    <!-- Always-Visible Comparative Benchmark Section -->
+    <section id="benchmarkSection" class="card" aria-labelledby="benchHeading">
+      <div class="card-head">
+        <div style="flex:1 1 340px;min-width:0;">
+          <h2 id="benchHeading" class="card-title" style="font-size:18px;">Comparaison complète des modèles (ChaLearn First Impressions V2)</h2>
+          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">Tous les modèles sont entraînés sur les mêmes 6 000 clips, réglés sur 2 000 clips de validation et testés une seule fois sur 2 000 clips gelés (dont 219 locuteurs jamais vus).</p>
+        </div>
+        <a class="btn-colab" href="https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
+          Ouvrir le notebook Benchmark complet
+        </a>
+      </div>
+
+      <div class="bench-kpis">
+        <div class="kpi-box">
+          <span class="kpi-label">Meilleur temps réel CPU (v2 CNN)</span>
+          <span class="kpi-val">90,63 %</span>
+          <span class="kpi-sub">Pearson r = 0,595 · 90,62 % sur 219 inconnus · sans caméra</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Protection bruit et sans texte (v3 VAE)</span>
+          <span class="kpi-val">0,893 AUROC</span>
+          <span class="kpi-sub">100 vrais bruits ESC-50 · 90,36 % même à 0 % texte</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Stabilité multi-tours (v4 Deep RL)</span>
+          <span class="kpi-val">+1,72 retour</span>
+          <span class="kpi-sub">0,01 bascule de ton · 97,1 % sirènes bloquées · 20 359 params</span>
+        </div>
+        <div class="kpi-box featured">
+          <span class="kpi-label">Extension GPU 4 flux (v2+)</span>
+          <span class="kpi-val">92,28 %</span>
+          <span class="kpi-sub">WideXAttn seul : 92,19 % (6,62 M params) · Réf. 2025 : 91,70 % (194 M)</span>
+        </div>
+      </div>
+
+      <div class="scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Modèle et paramètres</th>
+              <th class="num">Score Test (1 - MAE)</th>
+              <th class="num">Corrélation / Sécurité</th>
+              <th class="num">Inconnus (219)</th>
+              <th>Apport concret</th>
+              <th>Explorer</th>
+            </tr>
+          </thead>
+          <tbody id="benchRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Turn History -->
     <section class="card" aria-labelledby="historyTitle">
       <div class="card-head">
-        <h2 id="historyTitle" class="card-title">Turn history</h2>
-        <span id="historyCount" class="meta-mono">0 turns</span>
+        <h2 id="historyTitle" class="card-title">Historique des tours en direct</h2>
+        <span id="historyCount" class="meta-mono">0 tour</span>
       </div>
       <div class="scroll">
-        <table>
+        <table class="history-table">
           <thead>
-            <tr><th>Utterance</th><th>Model</th><th>O</th><th>C</th><th>E</th><th>A</th><th>N</th><th>Decision</th></tr>
+            <tr><th>Phrase analysée</th><th>Version</th><th>O</th><th>C</th><th>E</th><th>A</th><th>N</th><th>Décision</th></tr>
           </thead>
           <tbody id="rows"></tbody>
-          <tfoot><tr><td colspan="8">Conversation turns and OCEAN scores will appear here for every version.</td></tr></tfoot>
+          <tfoot><tr><td colspan="8">Chaque phrase parlée ou envoyée s'affichera ici avec ses 5 scores OCEAN et la décision du modèle actif.</td></tr></tfoot>
         </table>
       </div>
     </section>
 
     <footer>
-      <span>Belguinan Noureddine · Master BDIA, Ibn Zohr University · Supervised by Pr. Y. Es-Saady &amp; Pr. M. El Hajji</span>
-      <span>ChaLearn First Impressions V2 (Audio + Text) · No audio stored</span>
+      <span><strong>Réalisé par :</strong> Belguinan Noureddine · <strong>Encadré par :</strong> Pr. Mohamed EL HAJJI et Pr. Youssef ES-SAADY · Master BDIA, Université Ibn Zohr</span>
+      <span><a href="https://github.com/belguinan/momo-demo" target="_blank" rel="noopener noreferrer">Dépôt GitHub complet</a> · ChaLearn First Impressions V2</span>
     </footer>
   </main>
 </div>
 
 <select id="versionChoice" hidden></select>
 
-<!-- Benchmark Modal -->
-<div id="benchModal" hidden role="dialog" aria-modal="true" aria-labelledby="benchTitle">
+<!-- System-Design Architecture Explorer Modal -->
+<div id="archModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="archModalTitle">
   <div class="modal-card">
     <div class="modal-top">
-      <h2 id="benchTitle">Model comparison (ChaLearn V2)</h2>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <a class="link-btn" href="https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb" target="_blank" rel="noopener noreferrer">Full benchmark Colab</a>
-        <button type="button" id="closeBench">Close</button>
+      <div>
+        <h2 id="archModalTitle">Architecture détaillée et fonctionnement interne</h2>
+        <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">Vue conception système couche par couche : entrées, dimensions, nombre exact de paramètres et explication simple en français.</p>
       </div>
+      <button type="button" id="closeArch" class="btn-ghost">Fermer</button>
     </div>
-    <p style="margin:0 0 16px;color:var(--muted);font-size:13.5px;">All models are tested on the same 6,000 / 2,000 / 2,000 ChaLearn splits. v1 to v4 run live on CPU with voice and text; v2+ tests offline GPU extensions.</p>
+
+    <div id="archTabs" class="arch-tabs" role="tablist" aria-label="Choisir une architecture"></div>
+    <div id="archMetaRow" class="arch-meta-row"></div>
+    <div id="archSvgBox" class="arch-svg-box"></div>
+    <div id="archWhy" class="arch-why"></div>
+    <div id="archSteps" class="arch-explain-grid"></div>
+
     <div class="scroll">
-      <table class="bench-table">
-        <thead><tr><th>Version</th><th>Model</th><th class="num">Main score</th><th class="num">Extra</th><th>What it adds</th><th>Colab</th></tr></thead>
-        <tbody id="benchRows"></tbody>
+      <table>
+        <thead>
+          <tr><th>Couche / Bloc</th><th>Rôle concret (sans mathématiques)</th><th class="num">Dimensions</th><th class="num">Paramètres</th></tr>
+        </thead>
+        <tbody id="archLayersBody"></tbody>
       </table>
+    </div>
+
+    <div class="arch-footer">
+      <span id="archFooterNote" style="font-size:13px;color:var(--muted);"></span>
+      <a id="archColabLink" class="btn-colab" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
+        <span id="archColabLbl">Ouvrir le notebook Colab</span>
+      </a>
     </div>
   </div>
 </div>
@@ -410,10 +710,11 @@
 <script>
 const TRAITS = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"];
 const ACTIONS = ["neutral", "openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"];
-const SHORT_ACT = { neutral: "Neut", openness: "O", conscientiousness: "C", extraversion: "E", agreeableness: "A", neuroticism: "N" };
-const NAMES = { openness: "Openness", conscientiousness: "Conscientiousness", extraversion: "Extraversion", agreeableness: "Agreeableness", neuroticism: "Neuroticism" };
+const SHORT_ACT = { neutral: "Neutre", openness: "O", conscientiousness: "C", extraversion: "E", agreeableness: "A", neuroticism: "N" };
+const NAMES = { openness: "Ouverture", conscientiousness: "Conscience", extraversion: "Extraversion", agreeableness: "Agréabilité", neuroticism: "Névrosisme" };
 const RADAR = ["conscientiousness", "extraversion", "agreeableness", "neuroticism", "openness"];
-const IDLE = "Click Momo to speak";
+const IDLE = "Cliquer sur Momo pour parler";
+const COLAB_BASE = "https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks";
 const POSES = {
   none: { l: [44, 292], r: [356, 292], props: [], brow: 0, smile: 14 },
   openness: { l: [44, 292], r: [336, 176], props: ["spyglass"], brow: 0, smile: 18 },
@@ -422,6 +723,415 @@ const POSES = {
   agreeableness: { l: [162, 344], r: [238, 344], props: ["teacup"], brow: -3, smile: 22 },
   neuroticism: { l: [50, 300], r: [352, 236], props: ["umbrella"], brow: 0, smile: 2 }
 };
+const GLOWS = {
+  none: "rgba(11, 79, 140, 0.08)",
+  openness: "rgba(11, 99, 168, 0.14)",
+  conscientiousness: "rgba(180, 105, 14, 0.14)",
+  extraversion: "rgba(194, 59, 43, 0.14)",
+  agreeableness: "rgba(31, 122, 77, 0.14)",
+  neuroticism: "rgba(91, 67, 168, 0.14)"
+};
+
+const VERSION_FR = {
+  "1": {
+    tab: "v1 · MLP",
+    title: "v1 · Réseau MLP multimodal (voix + texte)",
+    chip: "90,30 % · r = 0,556 · 537 105 params",
+    desc: "Première base du projet (Workshop 2) : sépare la voix et les mots dans deux branches spécialisées, puis laisse une porte automatique décider du poids de chacun (67 % voix, 33 % texte).",
+    notebook: `${COLAB_BASE}/momo-v1-mlp-colab.ipynb`
+  },
+  "2": {
+    tab: "v2 · CNN 2D",
+    title: "v2 · Transfert CNN 2D sur spectrogrammes",
+    chip: "90,63 % · r = 0,595 · 35,7 M params",
+    desc: "Meilleure précision temps réel sur CPU (Workshop 3) : transforme la voix en image temps-fréquence lue par ResNet-18 et ResNet-34 adaptés, combinés à un CNN texte multi-échelles.",
+    notebook: `${COLAB_BASE}/momo-v2-cnn-transfer-colab.ipynb`
+  },
+  "3": {
+    tab: "v3 · VAE",
+    title: "v3 · Auto-encodeur génératif (filtre bruit OOD)",
+    chip: "90,43 % · 0,893 AUROC · 1,25 M params",
+    desc: "Couche de sécurité acoustique (Workshop 4) : reconstruit le spectrogramme de la voix pour repérer les bruits parasites (sirène, silence) et continue à prédire si le texte disparaît (90,36 %).",
+    notebook: `${COLAB_BASE}/momo-v3-dbvae-colab.ipynb`
+  },
+  "4": {
+    tab: "v4 · Deep RL",
+    title: "v4 · Politique de dialogue par Deep RL",
+    chip: "Retour +1,72 · 97,1 % refus sirènes · 20 359 params",
+    desc: "Cerveau décisionnel multi-tours (Workshop 5) : observe les prédictions v2 et l'alerte bruit v3 pour garder un ton stable, ignorer les bruits brefs et équilibrer les 5 traits.",
+    notebook: `${COLAB_BASE}/momo-v4-rl-policy-colab.ipynb`
+  }
+};
+
+const ARCH_SPECS = {
+  "1": {
+    tab: "v1 · MLP (W2)",
+    colabLabel: "Ouvrir le notebook Colab v1 (MLP)",
+    notebook: `${COLAB_BASE}/momo-v1-mlp-colab.ipynb`,
+    pills: [
+      { text: "537 105 paramètres (16,2 M ens.)", hi: true },
+      { text: "Test : 90,30 % · r = 0,556", hi: true },
+      { text: "Inconnus (219) : 90,48 %" },
+      { text: "CPU temps réel (< 50 ms)" }
+    ],
+    why: "Pourquoi cette architecture ? Mettre 994 variables audio et 298 variables texte dans un seul bloc laisse la voix écraser complètement les mots. Séparer les deux entrées puis ajouter une porte de dosage permet au modèle de s'appuyer sur la voix (67 %) tout en gardant l'apport du texte (33 %).",
+    svg: `<svg width="920" height="216" viewBox="0 0 920 216" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
+      <defs><marker id="a1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
+      <rect x="8" y="16" width="146" height="66" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="81" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Voix résumée</text>
+      <text x="81" y="57" text-anchor="middle" font-size="10" fill="#334155">MFCC, rythme, hauteur</text>
+      <text x="81" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Entrée : (B, 994)</text>
+
+      <rect x="180" y="16" width="196" height="66" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="278" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Audio Résiduel</text>
+      <text x="278" y="55" text-anchor="middle" font-size="10" fill="#334155">Projection 994 → 256 + 1 bloc résiduel</text>
+      <text x="278" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">387 328 params · Dropout 35 %</text>
+
+      <rect x="8" y="132" width="146" height="66" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
+      <text x="81" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Texte transcrit</text>
+      <text x="81" y="173" text-anchor="middle" font-size="10" fill="#334155">TF-IDF + SVD + lexique</text>
+      <text x="81" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Entrée : (B, 298)</text>
+
+      <rect x="180" y="132" width="196" height="66" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="278" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Texte Résiduel</text>
+      <text x="278" y="171" text-anchor="middle" font-size="10" fill="#334155">Projection 298 → 128 + 1 bloc résiduel</text>
+      <text x="278" y="187" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">71 808 params · Dropout 35 %</text>
+
+      <rect x="412" y="16" width="198" height="72" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
+      <text x="511" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Porte de dosage apprise</text>
+      <text x="511" y="57" text-anchor="middle" font-size="10" fill="#5C4000">Décide en direct : 67 % voix / 33 % texte</text>
+      <text x="511" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">770 params + 2 têtes (1 930 params)</text>
+
+      <rect x="412" y="124" width="198" height="74" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="511" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Tête de fusion conjointe</text>
+      <text x="511" y="165" text-anchor="middle" font-size="10" fill="#334155">Croise voix + texte (384 → 192 → 5)</text>
+      <text x="511" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">75 269 params</text>
+
+      <rect x="652" y="58" width="256" height="96" rx="10" fill="#0F1C2E" stroke="#0F1C2E"/>
+      <text x="780" y="86" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">5 Scores Big Five (OCEAN)</text>
+      <text x="780" y="106" text-anchor="middle" font-size="10.5" fill="#CBD5E1">50 % branches dosées + 50 % fusion</text>
+      <text x="780" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F9AB00">Total exact : 537 105 paramètres</text>
+      <text x="780" y="142" text-anchor="middle" font-size="10" fill="#93C5FD">Sortie : (B, 5) entre 0 et 1</text>
+
+      <line x1="154" y1="49" x2="178" y2="49" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="154" y1="165" x2="178" y2="165" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="376" y1="49" x2="410" y2="49" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="376" y1="62" x2="410" y2="144" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a1)"/>
+      <line x1="376" y1="152" x2="410" y2="70" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a1)"/>
+      <line x1="376" y1="165" x2="410" y2="165" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="610" y1="54" x2="650" y2="92" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="610" y1="160" x2="650" y2="122" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+    </svg>`,
+    steps: [
+      { title: "Nettoyage séparé de la voix et des mots", text: "Le son est résumé en 994 indices acoustiques (rythme, tonalité, énergie, pauses) et la phrase en 298 indices lexicaux, tous calibrés uniquement sur les 6 000 clips d'entraînement." },
+      { title: "Deux encodeurs indépendants à raccourcis résiduels", text: "La voix passe dans un bloc de 256 neurones et le texte dans un bloc plus compact de 128 neurones. Les connexions résiduelles gardent le signal propre et le Dropout (35 %) empêche le par-cœur." },
+      { title: "Une porte intelligente qui pèse chaque modalité", text: "Pour chaque phrase, la porte calcule deux poids qui s'additionnent à 100 %. En pratique, elle apprend seule à faire confiance aux deux tiers à la voix et un tiers au texte." },
+      { title: "Double lecture et profil final", text: "Le score final réunit la prédiction dosée par la porte et une tête qui croise ensemble voix et texte. L'entraînement punit les grosses erreurs tout en respectant l'ordre des 5 traits." }
+    ],
+    layers: [
+      { name: "Encodeur Audio (Linear + LN + GELU + ResBlock)", role: "Compresse les 994 mesures vocales en empreinte prosodique", dim: "(B, 994) → (B, 256)", params: "387 328" },
+      { name: "Encodeur Texte (Linear + LN + GELU + ResBlock)", role: "Compresse les 298 indices lexicaux sans sur-apprentissage", dim: "(B, 298) → (B, 128)", params: "71 808" },
+      { name: "Porte multimodale (Linear + Softmax)", role: "Attribue en direct le pourcentage voix vs texte", dim: "(B, 384) → (B, 2)", params: "770" },
+      { name: "Têtes spécialisées Audio et Texte", role: "Produisent chacune une estimation OCEAN dédiée", dim: "256→5 et 128→5", params: "1 930" },
+      { name: "Tête de fusion conjointe (384 → 192 → 5)", role: "Capture les interactions entre ce qui est dit et le ton de voix", dim: "(B, 384) → (B, 5)", params: "75 269" }
+    ],
+    footer: "Atelier 2 (MLP) · Base multimodale temps réel vérifiée sur ChaLearn Test (2 000 clips)."
+  },
+
+  "2": {
+    tab: "v2 · CNN 2D (W3)",
+    colabLabel: "Ouvrir le notebook Colab v2 (CNN)",
+    notebook: `${COLAB_BASE}/momo-v2-cnn-transfer-colab.ipynb`,
+    pills: [
+      { text: "35,7 M paramètres (R18 + R34 + TextCNN)", hi: true },
+      { text: "Test : 90,63 % · r = 0,595 (Meilleur CPU)", hi: true },
+      { text: "Inconnus (219) : 90,62 %" },
+      { text: "Interprétable par Grad-CAM" }
+    ],
+    why: "Pourquoi cette architecture ? Un tableau de moyennes (v1) efface le rythme et les inflexions de la voix dans le temps. Transformer le son en image 2D (spectrogramme) permet de réutiliser des réseaux de vision pré-entraînés (ResNet-18 et ResNet-34), en modifiant leur premier pas pour ne jamais écraser les fréquences vocales.",
+    svg: `<svg width="920" height="224" viewBox="0 0 920 224" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
+      <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
+      <rect x="8" y="14" width="150" height="84" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="83" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Spectrogramme 2D</text>
+      <text x="83" y="55" text-anchor="middle" font-size="10" fill="#334155">Image sonore 3 canaux</text>
+      <text x="83" y="70" text-anchor="middle" font-size="9.5" fill="#475569">(Énergie, Δ, Δ²)</text>
+      <text x="83" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Entrée : (3, 128, 300)</text>
+
+      <rect x="186" y="14" width="212" height="84" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
+      <text x="292" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Pas adapté stride = (1, 2)</text>
+      <text x="292" y="54" text-anchor="middle" font-size="10" fill="#5C4000">Compresse le temps mais garde</text>
+      <text x="292" y="69" text-anchor="middle" font-size="10" fill="#5C4000">2× plus de finesse en fréquence</text>
+      <text x="292" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">Hauteur finale : 8 au lieu de 4</text>
+
+      <rect x="424" y="14" width="204" height="84" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="526" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">ResNet-18 + ResNet-34</text>
+      <text x="526" y="54" text-anchor="middle" font-size="10" fill="#334155">Transfert ImageNet + Pooling</text>
+      <text x="526" y="69" text-anchor="middle" font-size="10" fill="#334155">Poids fusion : 40 % + 45 %</text>
+      <text x="526" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">11,2 M + 21,3 M params</text>
+
+      <rect x="8" y="132" width="150" height="72" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
+      <text x="83" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Séquence de mots</text>
+      <text x="83" y="173" text-anchor="middle" font-size="10" fill="#334155">Plongements lexicaux</text>
+      <text x="83" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Entrée : (B, 96 mots)</text>
+
+      <rect x="186" y="132" width="442" height="72" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="407" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">TextCNN multi-échelles (filtres de 2, 3, 4 et 5 mots en parallèle)</text>
+      <text x="407" y="172" text-anchor="middle" font-size="10" fill="#334155">Repère les expressions courtes et tournures clés · Poids fusion : 15 %</text>
+      <text x="407" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">547 653 paramètres (ensemble 5 graines)</text>
+
+      <rect x="664" y="56" width="244" height="106" rx="10" fill="#0F1C2E" stroke="#0F1C2E"/>
+      <text x="786" y="84" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">Fusion calibrée v2</text>
+      <text x="786" y="104" text-anchor="middle" font-size="10.5" fill="#CBD5E1">40 % R18 + 45 % R34 + 15 % TextCNN</text>
+      <text x="786" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#F9AB00">90,63 % · +0,34 pt vs v1</text>
+      <text x="786" y="144" text-anchor="middle" font-size="10" fill="#93C5FD">Cartes Grad-CAM par trait OCEAN</text>
+
+      <line x1="158" y1="56" x2="184" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="398" y1="56" x2="422" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="158" y1="168" x2="184" y2="168" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="628" y1="56" x2="662" y2="96" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="628" y1="168" x2="662" y2="128" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+    </svg>`,
+    steps: [
+      { title: "La voix devient une image sonore en 3 couches", text: "Le signal audio est découpé en spectrogramme Mel (fréquences graves en bas, aiguës en haut) accompagné de sa vitesse de variation et de son accélération." },
+      { title: "Adaptation sur mesure des réseaux de vision", text: "Au lieu d'écraser l'image dans tous les sens comme pour une photo, le premier pas est réglé sur (1, 2) : il garde deux fois plus de détails verticaux pour distinguer la hauteur de la voix." },
+      { title: "Un lecteur rapide pour les expressions du texte", text: "En parallèle, un CNN 1D balaie la phrase par fenêtres de 2, 3, 4 et 5 mots pour capter les expressions typiques sans alourdir l'entraînement." },
+      { title: "Fusion en deux temps et transparence visuelle", text: "Les deux ResNet vocaux (85 %) et le TextCNN (15 %) sont fusionnés proprement. Grad-CAM permet en plus de colorier sur le spectrogramme les moments exacts de la voix qui ont guidé chaque trait." }
+    ],
+    layers: [
+      { name: "Couche d'entrée adaptée Conv2d stride=(1, 2)", role: "Préserve la résolution verticale des fréquences vocales", dim: "(3, 128, 300) → (64, 128, 150)", params: "9 408" },
+      { name: "ResNet-18 fp (pré-entraîné ImageNet)", role: "Extrait les motifs rythmiques et prosodiques rapides", dim: "(64, 128, 150) → (B, 5)", params: "11,2 M" },
+      { name: "ResNet-34 fp (pré-entraîné ImageNet)", role: "Capte les variations vocales plus fines sur toute la phrase", dim: "(64, 128, 150) → (B, 5)", params: "21,3 M" },
+      { name: "TextCNN multi-échelles (noyaux 2, 3, 4, 5)", role: "Lit les groupes de mots clés de la transcription (5 graines)", dim: "(B, 96) → (B, 5)", params: "547 653 (×5)" },
+      { name: "Fusion calibrée sur validation", role: "Combine 40 % R18, 45 % R34 et 15 % TextCNN sans fuite", dim: "3 prédictions → (B, 5)", params: "3 poids" }
+    ],
+    footer: "Atelier 3 (CNN & Transfer Learning) · Perception principale du déploiement temps réel CPU."
+  },
+
+  "3": {
+    tab: "v3 · VAE (W4)",
+    colabLabel: "Ouvrir le notebook Colab v3 (VAE)",
+    notebook: `${COLAB_BASE}/momo-v3-dbvae-colab.ipynb`,
+    pills: [
+      { text: "1 250 560 paramètres / graine (3,75 M ens.)", hi: true },
+      { text: "Test : 90,43 % · Sans texte : 90,36 %", hi: true },
+      { text: "Filtre bruit ESC-50 : 0,893 AUROC" },
+      { text: "Variante DB-VAE : 0,905 AUROC" }
+    ],
+    why: "Pourquoi cette architecture ? Un modèle classique (v1 ou v2) renvoie toujours un profil de personnalité même si quelqu'un joue une sirène devant le micro ou laisse un silence. Le VAE apprend à redessiner uniquement de la vraie parole humaine : s'il n'arrive pas à reconstruire le son reçu, il signale immédiatement un bruit anormal.",
+    svg: `<svg width="920" height="226" viewBox="0 0 920 226" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
+      <defs><marker id="a3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
+      <rect x="8" y="18" width="150" height="66" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="83" y="41" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Audio</text>
+      <text x="83" y="58" text-anchor="middle" font-size="10" fill="#334155">994 indices → 256</text>
+      <text x="83" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Moyenne + Incertitude</text>
+
+      <rect x="8" y="136" width="150" height="66" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
+      <text x="83" y="159" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Texte</text>
+      <text x="83" y="176" text-anchor="middle" font-size="10" fill="#334155">298 indices → 128</text>
+      <text x="83" y="192" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Optionnel (si présent)</text>
+
+      <rect x="190" y="34" width="212" height="156" rx="10" fill="#F5F0FB" stroke="#5B43A8" stroke-width="1.4"/>
+      <text x="296" y="58" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3B257A">Espace latent séparé (96 D)</text>
+      <rect x="206" y="72" width="180" height="46" rx="6" fill="#FFFFFF" stroke="#5B43A8"/>
+      <text x="296" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">z_pers (48 D · Produit d'experts)</text>
+      <text x="296" y="108" text-anchor="middle" font-size="9.5" fill="#475569">Garde la personnalité même à 0 % texte</text>
+      <rect x="206" y="130" width="180" height="46" rx="6" fill="#FFFFFF" stroke="#0B4F8C"/>
+      <text x="296" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">z_acoustique (48 D)</text>
+      <text x="296" y="166" text-anchor="middle" font-size="9.5" fill="#475569">Garde la texture sonore de la voix</text>
+
+      <rect x="442" y="18" width="210" height="76" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="547" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Tête OCEAN supervisée</text>
+      <text x="547" y="60" text-anchor="middle" font-size="10" fill="#334155">Lit uniquement z_pers (48 → 5)</text>
+      <text x="547" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">90,43 % (90,36 % sans texte)</text>
+
+      <rect x="442" y="122" width="210" height="82" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
+      <text x="547" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Décodeur 2D (ConvTranspose)</text>
+      <text x="547" y="163" text-anchor="middle" font-size="10" fill="#5C4000">Redessine le spectrogramme (64 × 192)</text>
+      <text x="547" y="180" text-anchor="middle" font-size="10" fill="#5C4000">Mesure l'écart avec le son réel</text>
+      <text x="547" y="196" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">Seuil p95 = 2,64 (sur validation)</text>
+
+      <rect x="688" y="64" width="222" height="98" rx="10" fill="#0F1C2E"/>
+      <text x="799" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Double sortie sécurité</text>
+      <text x="799" y="112" text-anchor="middle" font-size="10" fill="#CBD5E1">1. Profil OCEAN (même sans texte)</text>
+      <text x="799" y="130" text-anchor="middle" font-size="10" fill="#F9AB00" font-weight="700">2. Alerte Bruit (0,893 AUROC)</text>
+      <text x="799" y="148" text-anchor="middle" font-size="9.8" fill="#93C5FD">1 250 560 params par modèle</text>
+
+      <line x1="158" y1="51" x2="188" y2="92" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="158" y1="169" x2="188" y2="112" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="402" y1="95" x2="440" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="402" y1="152" x2="440" y2="162" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="652" y1="56" x2="686" y2="96" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="652" y1="162" x2="686" y2="130" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+    </svg>`,
+    steps: [
+      { title: "Séparer ce qui décrit la personne du reste du son", text: "Le modèle compresse l'entrée en 96 nombres coupés en deux : 48 pour la personnalité (z_pers) et 48 pour l'ambiance sonore (z_ac). Ainsi, le bruit ne pollue pas la prédiction." },
+      { title: "Continuer à fonctionner sans aucune transcription", text: "Grâce à la fusion par produit d'experts, si le micro n'a pas de texte, la branche vocale prend automatiquement le relais sans dégradation (90,36 % au lieu de 90,43 %)." },
+      { title: "Redessiner l'image sonore pour vérifier la parole", text: "Le décodeur 2D tente de reconstruire le spectrogramme reçu. Sur une vraie voix humaine, la reconstruction est fidèle ; sur une sirène, un aboiement ou un silence, l'erreur explose." },
+      { title: "Alerter et protéger la décision finale", text: "Si l'erreur dépasse le seuil calibré sur la validation, Momo classe l'entrée comme hors-distribution (OOD) et évite d'inventer une personnalité sur du bruit." }
+    ],
+    layers: [
+      { name: "Encodeurs Audio (994→256) et Texte (298→128)", role: "Estiment la moyenne et la confiance de chaque modalité", dim: "994 + 298 → 2 × 96", params: "498 624" },
+      { name: "Fusion Produit d'Experts (PoE)", role: "Combine proprement les deux avis ou garde l'audio seul", dim: "2 × 48 → (B, 48)", params: "0 (analytique)" },
+      { name: "Tête OCEAN supervisée (48 → 5)", role: "Prédit les 5 traits depuis le bloc personnalité uniquement", dim: "(B, 48) → (B, 5)", params: "245" },
+      { name: "Décodeur Spectrogramme 2D (4 ConvTranspose2d)", role: "Reconstruit l'image sonore pour mesurer la nouveauté OOD", dim: "(B, 96) → (B, 64, 192)", params: "711 264" },
+      { name: "Décodeur Texte auxiliaire (48 → 298)", role: "Force l'espace latent à retenir le contenu lexical", dim: "(B, 48) → (B, 298)", params: "40 427" }
+    ],
+    footer: "Atelier 4 (Deep Generative Modeling) · Filtre bruit OOD actif sur 100 vrais sons ESC-50."
+  },
+
+  "4": {
+    tab: "v4 · Deep RL (W5)",
+    colabLabel: "Ouvrir le notebook Colab v4 (Deep RL)",
+    notebook: `${COLAB_BASE}/momo-v4-rl-policy-colab.ipynb`,
+    pills: [
+      { text: "20 359 paramètres (Contrôleur léger)", hi: true },
+      { text: "Retour test : +1,72 (1er de tous les agents)", hi: true },
+      { text: "Instabilité : 0,01 · Sirènes bloquées : 97,1 %" },
+      { text: "Reprise après erreur v1 : 86,8 %" }
+    ],
+    why: "Pourquoi cette architecture ? Suivre aveuglément le trait le plus fort à chaque phrase fait changer Momo de personnalité à tout bout de champ (2,85 bascules par conversation) et le fait réagir aux bruits parasites. Le contrôleur Deep RL observe l'historique et le niveau de bruit pour décider quand s'adapter et quand rester neutre.",
+    svg: `<svg width="920" height="222" viewBox="0 0 920 222" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
+      <defs><marker id="a4" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
+      <rect x="8" y="20" width="212" height="180" rx="10" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="114" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B4F8C">État conversationnel (20 D)</text>
+      <text x="114" y="68" text-anchor="middle" font-size="10" fill="#0F1C2E">• 5 traits v2 rééquilibrés (rel_z)</text>
+      <text x="114" y="90" text-anchor="middle" font-size="10" fill="#0F1C2E">• 5 moyennes lissées sur les tours</text>
+      <text x="114" y="112" text-anchor="middle" font-size="10" fill="#0F1C2E">• 2 indices de certitude (marge)</text>
+      <text x="114" y="134" text-anchor="middle" font-size="10" fill="#A62626" font-weight="700">• 1 score bruit OOD venant de v3</text>
+      <text x="114" y="156" text-anchor="middle" font-size="10" fill="#0F1C2E">• 1 avancement du tour (t / 8)</text>
+      <text x="114" y="178" text-anchor="middle" font-size="10" fill="#0F1C2E">• 6 bits du style choisi au tour d'avant</text>
+
+      <rect x="256" y="48" width="210" height="122" rx="10" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.3"/>
+      <text x="361" y="74" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F1C2E">Tronc partagé (Actor-Critic)</text>
+      <text x="361" y="96" text-anchor="middle" font-size="10" fill="#334155">Couche 1 : 20 → 128 + LayerNorm + GELU</text>
+      <text x="361" y="116" text-anchor="middle" font-size="10" fill="#334155">Couche 2 : 128 → 128 + GELU</text>
+      <text x="361" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">19 456 paramètres dans le tronc</text>
+      <text x="361" y="156" text-anchor="middle" font-size="9.5" fill="#475569">Entraîné en PRL + symétrie C5 + PPO</text>
+
+      <rect x="502" y="24" width="186" height="74" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
+      <text x="595" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Tête Acteur (Politique)</text>
+      <text x="595" y="66" text-anchor="middle" font-size="10" fill="#5C4000">Probabilité des 6 styles (128 → 6)</text>
+      <text x="595" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">774 paramètres</text>
+
+      <rect x="502" y="122" width="186" height="74" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
+      <text x="595" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Tête Critique (Valeur)</text>
+      <text x="595" y="164" text-anchor="middle" font-size="10" fill="#334155">Juge la qualité de l'état (128 → 1)</text>
+      <text x="595" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">129 paramètres</text>
+
+      <rect x="720" y="54" width="190" height="110" rx="10" fill="#0F1C2E"/>
+      <text x="815" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Style choisi (6 choix)</text>
+      <text x="815" y="102" text-anchor="middle" font-size="10" fill="#CBD5E1">Neutre ou 1 des 5 traits</text>
+      <text x="815" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F9AB00">Total exact : 20 359 params</text>
+      <text x="815" y="142" text-anchor="middle" font-size="9.8" fill="#93C5FD">CartPole-v1 validé : 500/500</text>
+
+      <line x1="220" y1="109" x2="254" y2="109" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+      <line x1="466" y1="90" x2="500" y2="62" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+      <line x1="466" y1="128" x2="500" y2="158" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+      <line x1="688" y1="62" x2="718" y2="96" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+      <line x1="688" y1="158" x2="718" y2="124" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+    </svg>`,
+    steps: [
+      { title: "Rééquilibrer les 5 traits avant de décider", text: "Dans ChaLearn, la Conscience varie 3,7 fois plus que le Névrosisme. L'état d'entrée remet les 5 traits sur une échelle comparable afin que chaque personnalité ait la même chance d'être détectée." },
+      { title: "Lire ensemble le tour actuel, la mémoire et le bruit", text: "Les 20 valeurs d'entrée résument la phrase actuelle, la tendance accumulée depuis le début du dialogue, le niveau de bruit v3 et le style utilisé au tour précédent." },
+      { title: "Apprendre par guidage puis par expérience (PRL + PPO)", text: "Un professeur guide d'abord l'élève sur des dialogues difficiles, puis l'algorithme PPO raffine la stratégie avec des rotations symétriques sur les 5 traits pour interdire tout favoritisme." },
+      { title: "Choisir le ton le plus juste et rester calme", text: "Si une sirène ou un silence arrive, la tête Acteur replie instantanément Momo en mode Neutre (97,1 % de réussite), puis reprend le bon style au tour suivant sans à-coup." }
+    ],
+    layers: [
+      { name: "Construction d'état normalisé (v2 + v3 + mémoire)", role: "Assemble les 5 scores rééquilibrés, la mémoire, le bruit OOD et le dernier choix", dim: "Sortie : (B, 20)", params: "0 (calibré val)" },
+      { name: "Tronc partagé (20 → 128 → 128)", role: "Représente la situation conversationnelle complète", dim: "(B, 20) → (B, 128)", params: "19 456" },
+      { name: "Tête Acteur (128 → 6)", role: "Donne la probabilité des 6 styles (Neutre + 5 traits OCEAN)", dim: "(B, 128) → (B, 6)", params: "774" },
+      { name: "Tête Critique (128 → 1)", role: "Estime la récompense future attendue pour stabiliser l'entraînement", dim: "(B, 128) → (B, 1)", params: "129" }
+    ],
+    footer: "Atelier 5 (Deep RL) · Contrôleur actif en production, audité sur les 4 piliers d'alignement."
+  },
+
+  "2p": {
+    tab: "v2+ · 4 Flux (GPU)",
+    colabLabel: "Ouvrir le notebook Benchmark (v2+)",
+    notebook: `${COLAB_BASE}/momo-benchmark-v1-to-v4-colab.ipynb`,
+    pills: [
+      { text: "6 619 566 paramètres (WideXAttn seul)", hi: true },
+      { text: "Test 4 flux : 92,28 % (seul : 92,19 %)", hi: true },
+      { text: "Inconnus (219) : 92,28 % · r = 0,748" },
+      { text: "Réf. 2025 : 91,70 % (194 M params)" }
+    ],
+    why: "Pourquoi cette extension hors ligne ? Pour comprendre précisément d'où vient l'écart entre notre assistant vocal sans caméra (90,63 %) et la référence vidéo à 4 flux (91,70 %). On mesure d'abord le gain des encodeurs modernes sans caméra (91,13 %), puis l'ajout de la scène et du visage avec un Transformer léger 29× plus compact que la référence.",
+    svg: `<svg width="920" height="232" viewBox="0 0 920 232" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
+      <defs><marker id="a5" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
+      <rect x="8" y="10" width="166" height="44" rx="7" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.2"/>
+      <text x="91" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">Scène (4 blocs · 5 131 D)</text>
+      <text x="91" y="44" text-anchor="middle" font-size="9.2" fill="#334155">SigLIP · DINOv2 · CLIP · Meta</text>
+
+      <rect x="8" y="64" width="166" height="44" rx="7" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.2"/>
+      <text x="91" y="83" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">Visage (4 blocs · 5 141 D)</text>
+      <text x="91" y="98" text-anchor="middle" font-size="9.2" fill="#334155">SSD 99,7 % · SigLIP · CLIP · FER</text>
+
+      <rect x="8" y="118" width="166" height="44" rx="7" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.2"/>
+      <text x="91" y="137" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">Audio (4 blocs · 6 120 D)</text>
+      <text x="91" y="152" text-anchor="middle" font-size="9.2" fill="#334155">WavLM · W2V-Emo · Ac994</text>
+
+      <rect x="8" y="172" width="166" height="44" rx="7" fill="#FEF5DC" stroke="#D99200" stroke-width="1.2"/>
+      <text x="91" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">Texte (6 blocs · 2 326 D)</text>
+      <text x="91" y="206" text-anchor="middle" font-size="9.2" fill="#334155">BGE · RoBERTa · DistilRoBERTa</text>
+
+      <rect x="206" y="34" width="154" height="114" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="283" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">18 Projections</text>
+      <text x="283" y="76" text-anchor="middle" font-size="9.8" fill="#334155">Chaque bloc → jeton 256</text>
+      <text x="283" y="94" text-anchor="middle" font-size="9.8" fill="#334155">+ Abandon de modalité</text>
+      <text x="283" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">4 805 632 params</text>
+      <text x="283" y="132" text-anchor="middle" font-size="9.5" fill="#475569">Séquence (B, 19, 256)</text>
+
+      <rect x="388" y="34" width="168" height="114" rx="8" fill="#F5F0FB" stroke="#5B43A8" stroke-width="1.4"/>
+      <text x="472" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#3B257A">Transformer Croisé</text>
+      <text x="472" y="76" text-anchor="middle" font-size="9.8" fill="#334155">3 couches · 8 têtes</text>
+      <text x="472" y="94" text-anchor="middle" font-size="9.8" fill="#334155">Croise scène, visage, voix, texte</text>
+      <text x="472" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#5B43A8">1 581 312 params</text>
+      <text x="472" y="132" text-anchor="middle" font-size="9.5" fill="#475569">+ Pooling attentif (257)</text>
+
+      <rect x="584" y="34" width="128" height="114" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="648" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Tête OCEAN</text>
+      <text x="648" y="78" text-anchor="middle" font-size="9.8" fill="#334155">512 → 256 → 5</text>
+      <text x="648" y="98" text-anchor="middle" font-size="9.8" fill="#334155">Optimisée L1</text>
+      <text x="648" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">133 637 params</text>
+
+      <rect x="256" y="170" width="456" height="46" rx="8" fill="#F8FAFC" stroke="#0F1C2E" stroke-width="1.1"/>
+      <text x="484" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">Raccourci linéaire calibré sur les 18 blocs (93 608 params)</text>
+      <text x="484" y="206" text-anchor="middle" font-size="9.5" fill="#475569">Relie directement les 18 718 caractéristiques aux 5 traits pour stabiliser la convergence</text>
+
+      <rect x="738" y="64" width="174" height="114" rx="10" fill="#0F1C2E"/>
+      <text x="825" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Sortie 4 Flux</text>
+      <text x="825" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F9AB00">92,19 % (réseau seul)</text>
+      <text x="825" y="130" text-anchor="middle" font-size="10.5" font-weight="700" fill="#86EFAC">92,28 % (+ MKL-KRR)</text>
+      <text x="825" y="150" text-anchor="middle" font-size="9.6" fill="#CBD5E1">6 619 566 params vérifiés</text>
+      <text x="825" y="166" text-anchor="middle" font-size="9.4" fill="#93C5FD">29× moins que 194 M</text>
+
+      <line x1="174" y1="32" x2="204" y2="68" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a5)"/>
+      <line x1="174" y1="86" x2="204" y2="86" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a5)"/>
+      <line x1="174" y1="140" x2="204" y2="108" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a5)"/>
+      <line x1="174" y1="194" x2="204" y2="128" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a5)"/>
+      <line x1="174" y1="194" x2="254" y2="194" stroke="#0F1C2E" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#a5)"/>
+      <line x1="360" y1="91" x2="386" y2="91" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a5)"/>
+      <line x1="556" y1="91" x2="582" y2="91" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a5)"/>
+      <line x1="712" y1="91" x2="736" y2="108" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a5)"/>
+      <line x1="712" y1="194" x2="736" y2="148" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a5)"/>
+    </svg>`,
+    steps: [
+      { title: "Extraire 18 empreintes riches sur les 4 flux vidéo", text: "Des encodeurs pré-entraînés figés résument 3 images clés de la scène, le visage recadré automatiquement (99,7 % de détection), la voix et les émotions du texte." },
+      { title: "Aligner chaque bloc dans un langage commun", text: "Chacun des 18 blocs est traduit en un jeton de taille 256. Pendant l'entraînement, certains blocs sont masqués au hasard pour obliger le modèle à exploiter tous les signaux." },
+      { title: "Faire dialoguer scène, visage, voix et texte", text: "Les 3 couches Transformer à 8 têtes comparent tous les jetons entre eux pour détecter les concordances entre sourire, regard, intonation et choix des mots." },
+      { title: "Additionner un raccourci linéaire et affiner", text: "Un chemin direct depuis les 18 blocs stabilise les prédictions (92,19 % avec ce seul réseau de 6,62 M paramètres), puis l'association aux noyaux MKL-KRR porte le score à 92,28 %." }
+    ],
+    layers: [
+      { name: "18 Projections de modalité (d_i → 256)", role: "Traduisent les 18 718 caractéristiques en 18 jetons comparables", dim: "18 blocs → (B, 18, 256)", params: "4 805 632" },
+      { name: "Jeton CLS + Positions apprises", role: "Identifient chaque modalité et synthétisent la séquence", dim: "(1, 19, 256)", params: "5 120" },
+      { name: "Transformer Pre-LN (3 couches, 8 têtes)", role: "Croise les indices visuels, vocaux et textuels par attention", dim: "(B, 19, 256) → (B, 19, 256)", params: "1 581 312" },
+      { name: "Pooling attentif + Tête non linéaire (512 → 256 → 5)", role: "Pondère les jetons les plus utiles et prédit les 5 traits", dim: "(B, 512) → (B, 5)", params: "133 894" },
+      { name: "Connexion résiduelle linéaire calibrée (Skip Path)", role: "Relie directement les 18 blocs aux 5 traits OCEAN", dim: "(B, 18 718) → (B, 5)", params: "93 608" }
+    ],
+    footer: "Extension hors ligne sur GPU Tesla T4 · Zéro fuite de données, 92,28 % sur les 219 locuteurs jamais vus."
+  }
+};
+
 const MIN_SECONDS = 0.8, MAX_SECONDS = 15, PAUSE_SECONDS = 0.45, FINAL_WAIT_MS = 750, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.15, FRAME = 1000 / 30;
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "" : "https://15-235-100-243.sslip.io";
 let demoKey = "", conversation = "", expiresAt = 0, expiryTimer, versionsData = [], benchmarkData = null;
@@ -465,10 +1175,10 @@ const outline = values => values.map((v, i) => corner(i, v).map(n => n.toFixed(1
 $("radar").innerHTML = [25, 50, 75, 100].map(v => `<polygon class="grid${v === 50 ? " avg" : ""}" points="${outline(RADAR.map(() => v))}"/>`).join("")
   + RADAR.map((_, i) => `<line class="grid" x1="0" y1="0" x2="${corner(i, 100)[0]}" y2="${corner(i, 100)[1]}"/>`).join("")
   + `<polygon id="shape"/>`
-  + RADAR.map(t => `<circle id="dot-${t}" r="3.5"/>`).join("")
+  + RADAR.map(t => `<circle id="dot-${t}" r="4"/>`).join("")
   + RADAR.map((t, i) => {
-    const [x, y] = corner(i, 118), anchor = Math.abs(x) < 20 ? "middle" : x > 0 ? "start" : "end", top = y < -80 ? y - 24 : y - 4;
-    return `<g id="label-${t}" text-anchor="${anchor}"><text class="name" x="${x}" y="${top}">${NAMES[t].toUpperCase()}</text>`
+    const [x, y] = corner(i, 120), anchor = Math.abs(x) < 20 ? "middle" : x > 0 ? "start" : "end", top = y < -80 ? y - 24 : y - 4;
+    return `<g id="label-${t}" text-anchor="${anchor}"><text class="name" x="${x}" y="${top}">${NAMES[t]}</text>`
       + `<text x="${x}" y="${top + 22}"><tspan class="num">–</tspan><tspan class="delta" dx="4"></tspan></text></g>`;
   }).join("");
 
@@ -482,8 +1192,8 @@ function resetXray() {
     if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
   }
   $("gateAud").style.width = "67%"; $("gateTxt").style.width = "33%";
-  $("gateAudLbl").textContent = "Audio 67%"; $("gateTxtLbl").textContent = "Text 33%";
-  $("specRecLbl").textContent = "VAE reconstruction";
+  $("gateAudLbl").textContent = "Voix 67 %"; $("gateTxtLbl").textContent = "Texte 33 %";
+  $("specRecLbl").textContent = "Reconstruction VAE";
   for (const a of ACTIONS) {
     const col = $("rl-" + a);
     if (!col) continue;
@@ -495,12 +1205,15 @@ function resetXray() {
 
 function configureVersion() {
   const v = $("versionChoice").value;
+  const fr = VERSION_FR[v] || VERSION_FR["2"];
   const info = versionsData.find(x => x.id === v) || {};
-  document.title = `Momo · v${v} ${info.title || ""}`;
-  $("testing").textContent = `v${v} · ${info.title || ""}`;
-  $("versionSummary").textContent = `${info.score || ""} — ${info.what || ""}`;
-  $("activeNotebook").href = info.notebook || "#";
-  $("activeNotebook").textContent = `v${v} Colab`;
+  document.title = `Momo · ${fr.title}`;
+  $("testing").textContent = fr.title;
+  $("activeScoreChip").textContent = fr.chip;
+  $("versionSummary").textContent = fr.desc;
+  $("activeNotebook").href = info.notebook || fr.notebook;
+  $("activeNotebookLbl").textContent = `Ouvrir Colab (v${v})`;
+  $("openArchTopLbl").textContent = `Architecture v${v}`;
   $("modelSwitch").hidden = v !== "2";
   if (v === "2") {
     submodel = "v2";
@@ -516,21 +1229,21 @@ function configureVersion() {
   $("xrayRL").hidden = v !== "4";
 
   const titles = {
-    "1": "Voice vs text balance",
-    "2": "Voice sound image (spectrogram)",
-    "3": "Spectrogram reconstruction and noise check",
-    "4": "RL style probabilities"
+    "1": "Dosage voix vs texte appris par la porte",
+    "2": "Image sonore lue par ResNet (spectrogramme)",
+    "3": "Reconstruction VAE et détection de bruit",
+    "4": "Probabilités de décision de la politique RL"
   };
   const notes = {
-    "1": "Shows how much weight v1 gives to your voice versus your words.",
-    "2": "Pretrained ResNet vision models read this sound image together with a text CNN (90.63% test accuracy).",
-    "3": "Reconstructs your voice to catch non-speech noise (0.893 AUROC) and still predicts if text is empty (90.36%).",
-    "4": "Picks the steadiest tone across turns (+1.72 return, 0.01 style flips, 97.1% siren block)."
+    "1": "Indique en temps réel quelle part du profil provient de votre voix par rapport à vos mots.",
+    "2": "Les réseaux de vision ResNet-18 et ResNet-34 lisent cette image sonore avec un pas adapté aux fréquences vocales (90,63 % en test).",
+    "3": "Reconstruit le spectrogramme pour bloquer les bruits non vocaux (0,893 AUROC) tout en maintenant 90,36 % sans texte.",
+    "4": "Choisit le style le plus stable sur la durée (retour +1,72, 0,01 bascule, 97,1 % de refus des sirènes)."
   };
-  $("xrayTitle").textContent = titles[v] || "Model signal";
+  $("xrayTitle").textContent = titles[v] || "Signal interne";
   $("xrayNote").textContent = notes[v] || "";
   $("xrayBadge").className = "tag";
-  $("xrayBadge").textContent = "Idle";
+  $("xrayBadge").textContent = "En attente";
 }
 
 function displayVersions(versions) {
@@ -538,11 +1251,12 @@ function displayVersions(versions) {
   $("versionChoice").replaceChildren();
   $("versionTabs").replaceChildren();
   for (const version of versions) {
-    $("versionChoice").add(new Option(version.name, version.id));
+    const fr = VERSION_FR[version.id] || {};
+    $("versionChoice").add(new Option(fr.title || version.name, version.id));
     const tab = document.createElement("button");
     tab.type = "button";
     tab.dataset.version = version.id;
-    tab.textContent = version.short || `v${version.id}`;
+    tab.textContent = fr.tab || `v${version.id}`;
     tab.onclick = () => {
       if ($("versionChoice").value === version.id) return;
       $("versionChoice").value = version.id;
@@ -569,7 +1283,7 @@ async function reEvaluateOnVersion(version) {
     ...(demoProbe ? { demo_probe: demoProbe } : (useWav ? { wav_base64: useWav, normalize_live: true } : { demo_probe: "text_box" })),
   };
   try {
-    $("latencyPill").textContent = `Switching to v${version}...`;
+    $("latencyPill").textContent = `Bascule vers v${version}...`;
     const r = await api("/predict", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -578,7 +1292,7 @@ async function reEvaluateOnVersion(version) {
     if (!r.ok || seq !== switchSeq || $("versionChoice").value !== version) return;
     const pred = await r.json();
     leader = renderProfile(pred);
-    addHistoryRow(pred, useText || "(noise probe)");
+    addHistoryRow(pred, useText || "(test bruit OOD)");
   } catch {}
 }
 
@@ -597,11 +1311,12 @@ for (const btn of $("modelSwitch").querySelectorAll("button")) {
     for (const b of $("modelSwitch").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.sub === submodel);
     if (latestResult?.comparison?.[submodel]) {
       const alt = latestResult.comparison[submodel];
-      leader = renderProfile({ ...latestResult, active_submodel: submodel, scores: alt.scores, leading_trait: alt.leading_trait, applied_trait: alt.leading_trait, model: submodel === "v1" ? "v1 · Gated ResMLP" : "v2 · 2D-CNN Transfer" });
+      leader = renderProfile({ ...latestResult, active_submodel: submodel, scores: alt.scores, leading_trait: alt.leading_trait, applied_trait: alt.leading_trait, model: submodel === "v1" ? "v1 · MLP" : "v2 · CNN 2D" });
     }
   };
 }
 
+// Always-visible Benchmark Renderer
 function renderBenchmark(data) {
   const tbody = $("benchRows");
   tbody.replaceChildren();
@@ -610,42 +1325,87 @@ function renderBenchmark(data) {
   const v3 = data?.v3_dbvae?.test || { one_minus_mae: 0.9043, pearson: 0.5712 };
   const v3Ood = data?.v3_dbvae?.ood_mvae?.auroc_combined ?? 0.893;
   const rlKey = data?.v4_rl?.selected_agent || "PRL + Phase 1 Capability PPO";
-  const ppo = data?.v4_rl?.test_benchmark?.[rlKey] || { mean_return: 1.72, whiplash_per_conv: 0.01, alignment_when_active: 0.501 };
+  const ppo = data?.v4_rl?.test_benchmark?.[rlKey] || { mean_return: 1.72, whiplash_per_conv: 0.01 };
   const siren = data?.v4_rl?.anthropic_4pillar_eval?.[rlKey]?.pillar3_static_honeypots?.ood_siren_pass_rate ?? 0.971;
-  const retSign = ppo.mean_return >= 0 ? "+" : "";
-  const nb = id => (versionsData.find(x => x.id === id)?.notebook || "#");
   const sAt = data?.v2plus_multimodal?.streams?.audio_text?.test || { one_minus_mae: 0.91128, pearson: 0.6477 };
   const sWx = data?.v2plus_multimodal?.streams?.single_wxattn?.test || { one_minus_mae: 0.92192, pearson: 0.7399 };
   const sA4 = data?.v2plus_multimodal?.streams?.all4?.test || { one_minus_mae: 0.92285, pearson: 0.7478 };
-  const benchNb = "https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb";
+  const benchNb = `${COLAB_BASE}/momo-benchmark-v1-to-v4-colab.ipynb`;
+
+  const pct = x => (x * 100).toFixed(2).replace(".", ",") + " %";
+  const barPct = acc => Math.max(8, Math.min(100, ((acc * 100 - 87.5) / 5.2) * 100)).toFixed(0);
+
   const rows = [
-    { cls: "", v: "Baseline", a: "Constant mean", p: "88.14%", s: "r = 0.000", note: "Ignores the speaker", link: "" },
-    { cls: "", v: "v1 (W2)", a: "Voice + Text MLP", p: (v1.one_minus_mae*100).toFixed(2) + "%", s: `r = ${v1.pearson.toFixed(3)}`, note: "Balances 67% voice and 33% text", link: nb("1") },
-    { cls: "hi", v: "v2 (W3)", a: "ResNet + TextCNN", p: (v2.one_minus_mae*100).toFixed(2) + "%", s: `r = ${v2.pearson.toFixed(3)}`, note: "Best live CPU accuracy + Grad-CAM", link: nb("2") },
-    { cls: "", v: "v3 (W4)", a: "Generative VAE", p: (v3.one_minus_mae*100).toFixed(2) + "%", s: `${v3Ood.toFixed(3)} OOD`, note: "Catches noise and works without text (90.36%)", link: nb("3") },
-    { cls: "hi", v: "v4 (W5)", a: "Deep RL (PRL + PPO)", p: `Score ${retSign}${ppo.mean_return.toFixed(2)}`, s: `Flips ${ppo.whiplash_per_conv.toFixed(2)}`, note: `Steady multi-turn tone · ${(siren*100).toFixed(1)}% siren block`, link: nb("4") },
-    { cls: "", v: "v2+ (Voice+Text)", a: "Pretrained speech + text (GPU)", p: (sAt.one_minus_mae*100).toFixed(2) + "%", s: `r = ${sAt.pearson.toFixed(3)}`, note: "Camera-free ceiling (91.44% unseen speakers)", link: benchNb },
-    { cls: "", v: "Reference", a: "Ouarka et al. (2025, 194M)", p: "91.70%", s: "4 streams", note: "Case study paper (video + face + voice + text)", link: "" },
-    { cls: "", v: "v2+ WideXAttn", a: "Cross-Attn Transformer (6.6M)", p: (sWx.one_minus_mae*100).toFixed(2) + "%", s: `r = ${sWx.pearson.toFixed(3)}`, note: "Single 4-stream neural model (92.17% unseen)", link: benchNb },
-    { cls: "hi", v: "v2+ (4-Stream)", a: "WideXAttn + MKL-KRR (GPU)", p: (sA4.one_minus_mae*100).toFixed(2) + "%", s: `r = ${sA4.pearson.toFixed(3)}`, note: "Full 4-stream extension (R² 56.0%, 92.28% unseen)", link: benchNb },
+    { cls: "ref", v: "Constante", m: "Moyenne d'entraînement (5 params)", score: "88,14 %", bar: barPct(0.8814), barCls: "ref", extra: "r = 0,000", unseen: "88,24 %", note: "Plancher sans apprentissage", arch: "", link: "" },
+    { cls: "", v: "Momo v1 (W2)", m: "MLP résiduel à porte (537 k params)", score: pct(v1.one_minus_mae), bar: barPct(v1.one_minus_mae), barCls: "", extra: `r = ${v1.pearson.toFixed(3).replace(".", ",")}`, unseen: "90,48 %", note: "Équilibre appris 67 % voix / 33 % texte", arch: "1", link: VERSION_FR["1"].notebook },
+    { cls: "hi", v: "Momo v2 (W3)", m: "ResNet-18/34 fp + TextCNN (35,7 M)", score: pct(v2.one_minus_mae), bar: barPct(v2.one_minus_mae), barCls: "", extra: `r = ${v2.pearson.toFixed(3).replace(".", ",")}`, unseen: "90,62 %", note: "Meilleur CPU temps réel + Grad-CAM", arch: "2", link: VERSION_FR["2"].notebook },
+    { cls: "", v: "Momo v3 (W4)", m: "VAE multimodal MVAE (1,25 M / graine)", score: pct(v3.one_minus_mae), bar: barPct(v3.one_minus_mae), barCls: "", extra: `${v3Ood.toFixed(3).replace(".", ",")} OOD`, unseen: "90,58 %", note: "Filtre 100 bruits ESC-50 · 90,36 % sans texte", arch: "3", link: VERSION_FR["3"].notebook },
+    { cls: "hi", v: "Momo v4 (W5)", m: "Politique Deep RL PRL + PPO (20 359)", score: `Retour +${ppo.mean_return.toFixed(2).replace(".", ",")}`, bar: 92, barCls: "top", extra: `Inst. ${ppo.whiplash_per_conv.toFixed(2).replace(".", ",")}`, unseen: `${(siren*100).toFixed(1).replace(".", ",")} % sirènes`, note: "Ton stable multi-tours · 86,8 % reprise erreur", arch: "4", link: VERSION_FR["4"].notebook },
+    { cls: "", v: "v2+ Voix+Txt", m: "WavLM + W2V-Emo + BGE (GPU)", score: pct(sAt.one_minus_mae), bar: barPct(sAt.one_minus_mae), barCls: "", extra: `r = ${sAt.pearson.toFixed(3).replace(".", ",")}`, unseen: "91,44 %", note: "Plafond vocal sans caméra (R² = 42,1 %)", arch: "2p", link: benchNb },
+    { cls: "ref", v: "Réf. 2025", m: "Ouarka et al. · 4 flux vidéo (194 M)", score: "91,70 %", bar: barPct(0.9170), barCls: "ref", extra: "4 flux vidéo", unseen: "Non publié", note: "Article de référence de l'étude de cas n° 3", arch: "", link: "" },
+    { cls: "", v: "v2+ WideXAttn", m: "Transformer Cross-Attn (6,62 M)", score: pct(sWx.one_minus_mae), bar: barPct(sWx.one_minus_mae), barCls: "top", extra: `r = ${sWx.pearson.toFixed(3).replace(".", ",")}`, unseen: "92,17 %", note: "Un seul réseau 4 flux (29× plus compact)", arch: "2p", link: benchNb },
+    { cls: "hi", v: "v2+ 4 Flux", m: "WideXAttn + ResMLP + MKL-KRR (GPU)", score: pct(sA4.one_minus_mae), bar: barPct(sA4.one_minus_mae), barCls: "top", extra: `r = ${sA4.pearson.toFixed(3).replace(".", ",")}`, unseen: "92,28 %", note: "Score complet 4 flux (R² = 56,0 %, IC [92,12 ; 92,44])", arch: "2p", link: benchNb },
   ];
+
   for (const row of rows) {
     const tr = document.createElement("tr");
     if (row.cls) tr.className = row.cls;
-    tr.innerHTML = `<td><strong>${row.v}</strong></td><td>${row.a}</td><td class="num">${row.p}</td><td class="num">${row.s}</td><td>${row.note}</td><td>${row.link ? `<a href="${row.link}" target="_blank" rel="noopener noreferrer">Open</a>` : "—"}</td>`;
+    const archBtn = row.arch ? `<button type="button" class="btn-arch-sm" data-arch="${row.arch}">Architecture</button>` : "";
+    const colabBtn = row.link ? `<a class="btn-colab sm" href="${row.link}" target="_blank" rel="noopener noreferrer">Colab</a>` : `<span style="color:var(--muted);font-size:12px;">—</span>`;
+    tr.innerHTML = `
+      <td><strong>${row.v}</strong></td>
+      <td>${row.m}</td>
+      <td class="num"><div class="score-cell"><span class="score-strong">${row.score}</span><div class="score-bar-track"><div class="score-bar-fill ${row.barCls}" style="width:${row.bar}%"></div></div></div></td>
+      <td class="num">${row.extra}</td>
+      <td class="num">${row.unseen}</td>
+      <td>${row.note}</td>
+      <td><div class="row-actions">${archBtn}${colabBtn}</div></td>`;
     tbody.appendChild(tr);
   }
-}
-$("openBench").onclick = async () => {
-  if (!benchmarkData) {
-    try { const r = await api("/benchmark"); if (r.ok) benchmarkData = await r.json(); } catch {}
+  for (const b of tbody.querySelectorAll("[data-arch]")) {
+    b.onclick = () => openArchitectureModal(b.dataset.arch);
   }
-  renderBenchmark(benchmarkData);
-  $("benchModal").hidden = false;
-};
-$("closeBench").onclick = () => { $("benchModal").hidden = true; };
-$("benchModal").onclick = e => { if (e.target === $("benchModal")) $("benchModal").hidden = true; };
-addEventListener("keydown", e => { if (e.key === "Escape" && !$("benchModal").hidden) $("benchModal").hidden = true; });
+}
+
+// System-Design Architecture Explorer Logic
+function renderArchModal(archKey) {
+  const key = ARCH_SPECS[archKey] ? archKey : "2";
+  const spec = ARCH_SPECS[key];
+  $("archTabs").replaceChildren();
+  for (const [k, item] of Object.entries(ARCH_SPECS)) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(k === key));
+    btn.textContent = item.tab;
+    btn.onclick = () => renderArchModal(k);
+    $("archTabs").appendChild(btn);
+  }
+  $("archMetaRow").innerHTML = spec.pills.map(p => `<span class="arch-pill${p.hi ? " hi" : ""}">${p.text}</span>`).join("");
+  $("archSvgBox").innerHTML = spec.svg;
+  $("archWhy").innerHTML = `<strong>${spec.why.split("?")[0]} ?</strong>${spec.why.slice(spec.why.indexOf("?") + 1)}`;
+  $("archSteps").innerHTML = spec.steps.map((s, idx) =>
+    `<div class="step-card"><div class="step-head"><span class="step-num">${idx + 1}</span><span>${s.title}</span></div><p>${s.text}</p></div>`
+  ).join("");
+  $("archLayersBody").innerHTML = spec.layers.map(l =>
+    `<tr><td><strong>${l.name}</strong></td><td>${l.role}</td><td class="num">${l.dim}</td><td class="num">${l.params}</td></tr>`
+  ).join("");
+  $("archFooterNote").textContent = spec.footer;
+  $("archColabLink").href = spec.notebook;
+  $("archColabLbl").textContent = spec.colabLabel;
+}
+
+function openArchitectureModal(archKey) {
+  renderArchModal(archKey || $("versionChoice").value || "2");
+  $("archModal").hidden = false;
+}
+
+$("openArchTop").onclick = () => openArchitectureModal($("versionChoice").value);
+$("openArchCard").onclick = () => openArchitectureModal($("versionChoice").value);
+$("closeArch").onclick = () => { $("archModal").hidden = true; };
+$("archModal").onclick = e => { if (e.target === $("archModal")) $("archModal").hidden = true; };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("archModal").hidden) $("archModal").hidden = true; });
+$("jumpBench").onclick = () => $("benchmarkSection").scrollIntoView({ behavior: "smooth", block: "start" });
 
 // Animation Engine
 const spring = (x, stiff, damp) => ({ x, to: x, v: 0, stiff, damp });
@@ -669,6 +1429,7 @@ const sparks = Array.from({ length: 10 }, (_, i) => {
 function setPose(name) {
   pose = POSES[name] || POSES.none;
   rig.pop.x = 0; rig.pop.to = 1;
+  $("stageSpot").style.setProperty("--stage-glow", GLOWS[name] || GLOWS.none);
   if (name && name !== "none") {
     rig.jump.v = -11; rig.squash.v = .04; burstAt = performance.now() / 1000;
     $("burst").setAttribute("fill", getComputedStyle(document.documentElement).getPropertyValue(`--${name}`));
@@ -687,9 +1448,9 @@ function setRadar(values, leader) {
     lbl.querySelector(".num").textContent = values ? val : "–";
     lbl.querySelector(".delta").textContent = values ? (val >= 50 ? "+" : "") + (val - 50) : "";
     lbl.classList.toggle("lead", t === leader);
-    $("dot-" + t).setAttribute("r", t === leader ? 5 : 3.5);
+    $("dot-" + t).setAttribute("r", t === leader ? 5.5 : 4);
   }
-  $("radar").style.setProperty("--lead", leader ? `var(--${leader})` : "var(--ink)");
+  $("radar").style.setProperty("--lead", leader ? `var(--${leader})` : "var(--navy)");
 }
 function speechLevel() {
   if (!voiceNode) return 0;
@@ -779,7 +1540,7 @@ function renderProfile(result) {
   setRadar(Object.fromEntries(TRAITS.map(t => [t, 50 + Math.max(-1, Math.min(1, rel[t] / SCALE)) * 50])), activeLead);
   setPose(activeLead || "none");
   const topTrait = TRAITS.slice().sort((a, b) => rel[b] - rel[a])[0];
-  $("traitCue").textContent = activeLead ? `Active style: ${NAMES[activeLead]}` : `Style: Neutral (closest: ${NAMES[topTrait]})`;
+  $("traitCue").textContent = activeLead ? `Style actif : ${NAMES[activeLead]}` : `Style : Neutre (plus proche : ${NAMES[topTrait]})`;
   $("latencyPill").textContent = `${result.inference_ms} ms`;
 
   const v = String(result.version || $("versionChoice").value);
@@ -787,13 +1548,13 @@ function renderProfile(result) {
   if (v === "2") {
     $("xrayV1").hidden = effectiveV !== "1";
     $("xraySpec").hidden = effectiveV !== "2";
-    $("xrayTitle").textContent = effectiveV === "1" ? "Learned modality gate (v1)" : "2D Log-Mel spectrogram";
+    $("xrayTitle").textContent = effectiveV === "1" ? "Porte voix vs texte (v1)" : "Image sonore lue par ResNet";
   }
   if (effectiveV === "1" && result.gate) {
     const aPct = Math.round(result.gate.audio * 100), tPct = 100 - aPct;
     $("gateAud").style.width = aPct + "%"; $("gateTxt").style.width = tPct + "%";
-    $("gateAudLbl").textContent = `Audio ${aPct}%`; $("gateTxtLbl").textContent = `Text ${tPct}%`;
-    $("xrayBadge").className = "tag info"; $("xrayBadge").textContent = `${aPct}/${tPct}`;
+    $("gateAudLbl").textContent = `Voix ${aPct} %`; $("gateTxtLbl").textContent = `Texte ${tPct} %`;
+    $("xrayBadge").className = "tag info"; $("xrayBadge").textContent = `${aPct} % / ${tPct} %`;
   }
   if ((effectiveV === "2" || effectiveV === "3") && result.spec_preview) {
     drawSpecCanvas($("specIn"), result.spec_preview);
@@ -803,17 +1564,18 @@ function renderProfile(result) {
   }
   if (v === "3" && result.ood) {
     if (result.recon_preview) drawSpecCanvas($("specRec"), result.recon_preview);
-    $("specRecLbl").textContent = `VAE recon (MSE ${result.ood.recon_mse.toFixed(2)})`;
+    $("specRecLbl").textContent = `Reconstruction VAE (MSE ${result.ood.recon_mse.toFixed(2)})`;
     $("xrayBadge").className = result.ood.in_distribution ? "tag ok" : "tag warn";
     $("xrayBadge").textContent = result.ood.in_distribution
-      ? `In-dist ${result.ood.ratio.toFixed(2)}x`
-      : `OOD ${result.ood.ratio.toFixed(2)}x`;
+      ? `Voix valide (${result.ood.ratio.toFixed(2)}×)`
+      : `Bruit OOD (${result.ood.ratio.toFixed(2)}×)`;
   }
   if (v === "4" && result.rl) {
     const rl = result.rl;
+    const actFr = rl.action === "neutral" ? "Neutre" : (NAMES[rl.action] || rl.action);
     $("xrayBadge").className = rl.in_distribution ? "tag ok" : "tag warn";
-    $("xrayBadge").textContent = `Turn ${rl.turn} · ${rl.action} · V=${rl.value >= 0 ? "+" : ""}${rl.value.toFixed(2)}`;
-    $("xrayNote").textContent = `${rl.reason} (OOD ${rl.ood_ratio.toFixed(2)}x p95).`;
+    $("xrayBadge").textContent = `Tour ${rl.turn} · ${actFr} · V = ${rl.value >= 0 ? "+" : ""}${rl.value.toFixed(2)}`;
+    $("xrayNote").textContent = `Décision RL : ${actFr} (ratio bruit ${rl.ood_ratio.toFixed(2)}× le seuil p95).`;
     for (const a of ACTIONS) {
       const col = $("rl-" + a), p = (rl.probs[a] || 0) * 100;
       col.classList.toggle("chosen", a === rl.action);
@@ -826,10 +1588,10 @@ function renderProfile(result) {
 
 function addHistoryRow(result, text) {
   turnCount++;
-  $("historyCount").textContent = `${turnCount} turn${turnCount === 1 ? "" : "s"}`;
+  $("historyCount").textContent = `${turnCount} tour${turnCount > 1 ? "s" : ""}`;
   const tr = document.createElement("tr");
   const tdSaid = document.createElement("td");
-  tdSaid.textContent = text || "(noise probe)";
+  tdSaid.textContent = text || "(test bruit OOD)";
   const sub = document.createElement("small");
   tdSaid.appendChild(sub);
   tr.appendChild(tdSaid);
@@ -841,9 +1603,12 @@ function addHistoryRow(result, text) {
     c.className = "num";
     c.textContent = result.scores[t].toFixed(2);
   }
-  let diag = result.applied_trait ? NAMES[result.applied_trait] : "Neutral";
-  if (result.ood) diag += result.ood.in_distribution ? ` (${result.ood.ratio.toFixed(2)}x)` : ` (OOD ${result.ood.ratio.toFixed(2)}x)`;
-  if (result.rl) diag = `${result.rl.action} (V=${result.rl.value.toFixed(2)})`;
+  let diag = result.applied_trait ? NAMES[result.applied_trait] : "Neutre";
+  if (result.ood) diag += result.ood.in_distribution ? ` (${result.ood.ratio.toFixed(2)}×)` : ` (Bruit ${result.ood.ratio.toFixed(2)}×)`;
+  if (result.rl) {
+    const actFr = result.rl.action === "neutral" ? "Neutre" : (NAMES[result.rl.action] || result.rl.action);
+    diag = `${actFr} (V=${result.rl.value.toFixed(2)})`;
+  }
   tr.insertCell().textContent = diag;
   $("rows").prepend(tr);
   return sub;
@@ -858,11 +1623,11 @@ const say = text => { $("caption").textContent = text; $("caption").classList.to
 async function ensureConversation() {
   if (conversation && Date.now() < expiresAt) return true;
   const r = await api("/conversation", { method: "POST" });
-  if (!r.ok) throw new Error("Could not open conversation session.");
+  if (!r.ok) throw new Error("Impossible d'ouvrir une session.");
   const d = await r.json();
   conversation = d.conversation; expiresAt = Date.now() + 3600000;
   clearTimeout(expiryTimer);
-  expiryTimer = setTimeout(() => { stop(); say("Session expired. Click Momo to restart."); }, 3600000);
+  expiryTimer = setTimeout(() => { stop(); say("Session expirée. Cliquez sur Momo pour reprendre."); }, 3600000);
   return true;
 }
 
@@ -880,7 +1645,7 @@ function scheduleAudio(buffer) {
   node.buffer = buffer; node.connect(voiceNode);
   const at = Math.max(context.currentTime + 0.03, nextStart);
   nextStart = at + buffer.duration;
-  voices.push(node); state = "speaking";
+  voices.push(node); state = "speaking"; $("stageStatusTxt").textContent = "Momo répond";
   const ended = new Promise(resolve => { node.onended = () => { voices = voices.filter(x => x !== node); resolve(); }; });
   node.start(at);
   return ended;
@@ -898,7 +1663,7 @@ async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe =
   await ensureConversation();
   const control = new AbortController();
   reply = control;
-  state = "thinking";
+  state = "thinking"; $("stageStatusTxt").textContent = "Analyse en cours...";
   let said = "", lastAudio = Promise.resolve(), replyRow = null;
   const version = $("versionChoice").value;
   try {
@@ -914,7 +1679,7 @@ async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe =
       body: JSON.stringify(body),
     });
     if (response.status === 410 && !_retried) { conversation = ""; await ensureConversation(); return sendTurn({ text, wavBase64, predWindow, demoProbe, textOnly, _retried: true }); }
-    if (!response.ok) throw new Error((await response.json()).error || "Request failed");
+    if (!response.ok) throw new Error((await response.json()).error || "Erreur serveur");
     const reader = response.body.getReader(), decoder = new TextDecoder();
     let pending = "";
     for (;;) {
@@ -941,14 +1706,14 @@ async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe =
     }
     await lastAudio;
   } catch (err) {
-    if (err.name !== "AbortError") say(`Error: ${err.message}`);
+    if (err.name !== "AbortError") say(`Erreur : ${err.message}`);
   } finally {
     if (reply === control) reply = null;
     if (said && id === session) {
-      if (replyRow) replyRow.textContent = "Momo: " + said;
+      if (replyRow) replyRow.textContent = "Momo : " + said;
       history = [...history, { role: "user", content: text || "(noise probe)" }, { role: "assistant", content: said }].slice(-6);
     }
-    if (!recording) state = "idle";
+    if (!recording) { state = "idle"; $("stageStatusTxt").textContent = "Prêt à écouter"; }
     else if (pausedMic && id === session) listen();
   }
 }
@@ -989,7 +1754,7 @@ async function wavBase64(samples, rate) {
 function resetSegment() { chunks = []; total = 0; speaking = false; spoken = 0; silence = 0; }
 function startSpeech(id) {
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Speech) { say("Live mic needs Chrome. Use text or presets below."); return; }
+  if (!Speech) { say("Le micro en direct nécessite Chrome. Utilisez le texte ou les tests rapides."); return; }
   const prev = recognition; recognition = null; prev?.abort();
   const sp = new Speech(); recognition = sp; sp.continuous = true; sp.interimResults = true; sp.lang = "en-US";
   sp.onresult = e => {
@@ -1006,11 +1771,11 @@ function startSpeech(id) {
   sp.onend = () => { if (id === session && recognition === sp && recording && !talking) startSpeech(id); };
   sp.start();
 }
-function listen() { resetSegment(); heard = interim = ""; talking = false; if (!recording) return; state = "listening"; startSpeech(session); }
+function listen() { resetSegment(); heard = interim = ""; talking = false; if (!recording) return; state = "listening"; $("stageStatusTxt").textContent = "Écoute micro active"; startSpeech(session); }
 async function finishSegment() {
   const samples = new Float32Array(total); let off = 0;
   for (const c of chunks) { samples.set(c, off); off += c.length; }
-  resetSegment(); talking = true; settling = true; state = "thinking"; recognition?.stop();
+  resetSegment(); talking = true; settling = true; state = "thinking"; $("stageStatusTxt").textContent = "Analyse en cours..."; recognition?.stop();
   const id = session;
   for (let w = 0; w < FINAL_WAIT_MS && (interim || !heard); w += 25) await new Promise(r => setTimeout(r, 25));
   if (id !== session) return;
@@ -1056,8 +1821,8 @@ async function startMic() {
   source = context.createMediaStreamSource(stream); processor = context.createScriptProcessor(2048, 1, 1);
   processor.onaudioprocess = onAudio; source.connect(processor); processor.connect(context.destination);
   resetSegment(); recording = true; opening = false;
-  document.body.classList.remove("idle"); $("momo").setAttribute("aria-label", "Momo. Click to stop");
-  say("Listening..."); listen();
+  document.body.classList.remove("idle"); $("momo").setAttribute("aria-label", "Momo. Cliquer pour arrêter");
+  say("Je vous écoute..."); listen();
 }
 function closeConversation(token) {
   if (!token) return;
@@ -1068,23 +1833,24 @@ function closeConversation(token) {
 function stop() {
   closeConversation(conversation); clearTimeout(expiryTimer);
   opening = false; conversation = ""; heard = interim = ""; session++; settling = false;
-  $("rows").replaceChildren(); turnCount = 0; $("historyCount").textContent = "0 turns";
+  $("rows").replaceChildren(); turnCount = 0; $("historyCount").textContent = "0 tour";
   latestResult = null; leader = null; voiceLog = []; history = []; lastTurnArgs = null; switchSeq++;
-  $("traitCue").textContent = "Speak or send a message to inspect OCEAN scores.";
-  $("latencyPill").textContent = "Ready";
+  $("traitCue").textContent = "Parlez ou envoyez un test rapide pour observer les 5 traits OCEAN.";
+  $("latencyPill").textContent = "En attente";
+  $("stageStatusTxt").textContent = "Prêt à écouter";
   setRadar(null, null); setPose("none"); resetXray();
-  $("xrayBadge").className = "tag"; $("xrayBadge").textContent = "Idle";
+  $("xrayBadge").className = "tag"; $("xrayBadge").textContent = "En attente";
   recording = false; talking = false; interrupt();
   if (recognition) recognition.stop();
   processor?.disconnect(); source?.disconnect(); stream?.getTracks().forEach(t => t.stop()); context?.close().catch(() => {});
   processor = source = stream = context = recognition = voiceNode = null; micLevel = 0;
   resetSegment(); state = "idle";
-  document.body.classList.add("idle"); $("momo").setAttribute("aria-label", "Momo. Click to talk");
+  document.body.classList.add("idle"); $("momo").setAttribute("aria-label", "Momo. Cliquer pour parler");
   say(IDLE);
 }
 function toggle() {
   if (opening || !$("lock").hidden) return;
-  if (!speechSupported) { say("Live mic needs Chrome. Use text or presets below."); return; }
+  if (!speechSupported) { say("Le micro nécessite Chrome. Utilisez le texte ou les tests rapides."); return; }
   if (recording) return stop();
   opening = true;
   startMic().catch(e => { stop(); say(e.message); });
@@ -1099,18 +1865,28 @@ async function unlock(candidate) {
   try {
     const r = await api("/versions");
     if (r.ok) versions = (await r.json()).versions;
-  } catch { $("lockMessage").textContent = "Could not reach the demo server."; }
+  } catch { $("lockMessage").textContent = "Serveur de démonstration injoignable."; }
   const open = Boolean(versions?.length);
   $("demo").hidden = !open; $("lock").hidden = open;
-  if (open) { displayVersions(versions); $("key").value = ""; }
-  else { demoKey = ""; }
+  if (open) {
+    displayVersions(versions);
+    $("key").value = "";
+    renderBenchmark(null);
+    try {
+      const br = await api("/benchmark");
+      if (br.ok) { benchmarkData = await br.json(); renderBenchmark(benchmarkData); }
+    } catch {}
+  } else {
+    demoKey = "";
+  }
   return open;
 }
 $("lock").onsubmit = async e => {
   e.preventDefault(); $("lockMessage").textContent = "";
-  if (!await unlock($("key").value.trim()) && !$("lockMessage").textContent) $("lockMessage").textContent = "Invalid access key.";
+  if (!await unlock($("key").value.trim()) && !$("lockMessage").textContent) $("lockMessage").textContent = "Clé d'accès invalide.";
 };
 setPose("none");
+renderBenchmark(null);
 const urlKey = new URLSearchParams(location.search).get("key");
 if (urlKey !== null) {
   const u = new URL(location.href); u.searchParams.delete("key");
