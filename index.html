@@ -207,6 +207,26 @@
     padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.9);
     border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--ink-soft);
   }
+  .stage-controls {
+    position: absolute; top: 12px; right: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mini-pill-btn {
+    padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(255,255,255,0.92); border: 1px solid var(--border); color: var(--ink-soft);
+  }
+  .mini-pill-btn:hover { color: var(--navy); border-color: var(--navy); background: #FFFFFF; }
+  .mini-pill-btn[aria-pressed="false"] { opacity: 0.65; }
+
+  .voice-tags-bar {
+    display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+    min-height: 22px; font-size: 12px; color: var(--muted);
+  }
+  .vtag {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    background: var(--navy-soft); color: var(--navy); font: 600 11px/1.3 var(--mono);
+  }
+  .vtag.tts { background: var(--note-bg); color: var(--note-ink); }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
   body.idle .status-dot { background: #94A3B8; }
 
@@ -242,15 +262,24 @@
     border-radius: 9px; background: var(--subtle); font-size: 14px;
   }
   .text-form input:focus { background: var(--surface); border-color: var(--navy); outline: none; }
-  .probes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-  .probes span { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+  .probes-head { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: -4px; }
+  .probes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
   .probe-btn {
-    padding: 5px 11px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft);
+    padding: 7px 6px; font-size: 12px; font-weight: 600; color: var(--ink-soft);
     background: var(--subtle); border-color: var(--border); border-radius: 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .probe-btn:hover { color: var(--navy); border-color: var(--navy); background: var(--navy-soft); }
   .probe-btn.ood { color: var(--warn-ink); background: var(--warn-bg); border-color: rgba(166, 38, 38, 0.22); }
   .probe-btn.ood:hover { background: #FAD7D7; border-color: var(--warn-ink); }
+  @media (max-width: 560px) {
+    .probes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .probe-btn.ood { grid-column: 1 / -1; }
+  }
 
   /* Radar */
   .radar-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0; }
@@ -497,6 +526,10 @@
 
         <div id="stageSpot" class="stage-center">
           <span class="stage-status"><span class="status-dot"></span><span id="stageStatusTxt">Prêt à écouter</span></span>
+          <div class="stage-controls">
+            <button type="button" id="langBtn" class="mini-pill-btn" title="Langue du microphone">Micro : EN</button>
+            <button type="button" id="soundBtn" class="mini-pill-btn" aria-pressed="true" title="Voix ElevenLabs">Voix : ON</button>
+          </div>
           <svg id="momo" viewBox="-40 -40 480 490" role="button" tabindex="0" aria-label="Momo. Cliquer pour parler">
             <g id="waves" fill="none" stroke="#2a1f17" stroke-width="6" stroke-linecap="round">
               <path d="M-6 110Q-22 150 -6 190M-26 92Q-48 150 -26 208"/>
@@ -529,21 +562,22 @@
             <g id="burst"></g>
           </svg>
           <p id="caption" class="cta" aria-live="polite">Cliquer sur Momo pour parler</p>
-          <p class="subtle-note">Le micro fonctionne dans Chrome. Le texte et les tests rapides fonctionnent partout.</p>
+          <div id="voiceTagsBar" class="voice-tags-bar" aria-live="polite"></div>
+          <p class="subtle-note">Le micro fonctionne dans Chrome. Le texte et les tests rapides parlent aussi via ElevenLabs.</p>
         </div>
 
         <div class="input-area">
           <form id="textForm" class="text-form">
-            <input id="textInput" type="text" placeholder="Écrire une phrase à Momo..." autocomplete="off">
+            <input id="textInput" type="text" placeholder="Écrire une phrase à Momo (FR ou EN)..." autocomplete="off">
             <button type="submit" id="sendBtn" class="btn-primary">Envoyer</button>
           </form>
+          <span class="probes-head">Tests rapides en un clic :</span>
           <div class="probes">
-            <span>Tests rapides :</span>
             <button type="button" class="probe-btn" data-probe="text_box" data-text="I enjoy exploring unusual ideas, asking what-if questions, and testing creative designs.">Curieux</button>
             <button type="button" class="probe-btn" data-probe="text_box" data-text="First let us check the validation split carefully, verify each metric step by step, and document the numbers.">Structuré</button>
             <button type="button" class="probe-btn" data-probe="text_box" data-text="Hey everyone! I am really excited to share this project and hear what you all think!">Enthousiaste</button>
             <button type="button" class="probe-btn" data-probe="text_box" data-text="So I am really sad and worried about everything right now.">Triste / Stressé</button>
-            <button type="button" class="probe-btn ood" data-probe="ood_noise" data-text="">Test bruit (OOD)</button>
+            <button type="button" class="probe-btn ood" data-probe="ood_noise" data-text="">Bruit OOD</button>
           </div>
         </div>
       </section>
@@ -664,7 +698,7 @@
 
     <footer>
       <span><strong>Réalisé par :</strong> Belguinan Noureddine · <strong>Encadré par :</strong> Pr. Mohamed EL HAJJI et Pr. Youssef ES-SAADY · Master BDIA, Université Ibn Zohr</span>
-      <span><a href="https://github.com/belguinan/momo-demo" target="_blank" rel="noopener noreferrer">Dépôt GitHub complet</a> · ChaLearn First Impressions V2</span>
+      <span><a href="https://github.com/belguinan/momo-demo" target="_blank" rel="noopener noreferrer">Dépôt GitHub complet</a> · ChaLearn First Impressions V2 · <a href="#" id="logoutBtn">Verrouiller</a></span>
     </footer>
   </main>
 </div>
@@ -1134,11 +1168,49 @@ const ARCH_SPECS = {
 
 const MIN_SECONDS = 0.8, MAX_SECONDS = 15, PAUSE_SECONDS = 0.45, FINAL_WAIT_MS = 750, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.15, FRAME = 1000 / 30;
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "" : "https://15-235-100-243.sslip.io";
+const KEY_STORAGE = "momo_demo_access_key";
 let demoKey = "", conversation = "", expiresAt = 0, expiryTimer, versionsData = [], benchmarkData = null;
 const api = (path, options = {}) => fetch(API + path, { ...options, headers: { ...options.headers, "X-Demo-Key": demoKey } });
 const $ = id => document.getElementById(id);
 const speechSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
-let submodel = "v2", turnCount = 0;
+let submodel = "v2", turnCount = 0, voiceEnabled = true, speechLang = "en-US";
+
+$("soundBtn").onclick = () => {
+  voiceEnabled = !voiceEnabled;
+  $("soundBtn").setAttribute("aria-pressed", String(voiceEnabled));
+  $("soundBtn").textContent = voiceEnabled ? "Voix : ON" : "Voix : OFF";
+  if (!voiceEnabled) interrupt();
+};
+$("langBtn").onclick = () => {
+  speechLang = speechLang === "en-US" ? "fr-FR" : "en-US";
+  $("langBtn").textContent = speechLang === "en-US" ? "Micro : EN" : "Micro : FR";
+  if (recording && recognition) startSpeech(session);
+};
+function ensureAudioPlayback() {
+  if (!voiceEnabled) return;
+  if (!context) {
+    context = new AudioContext({ sampleRate: VOICE_RATE });
+    voiceNode = context.createAnalyser();
+    voiceNode.fftSize = 1024;
+    speechData = new Float32Array(1024);
+    voiceNode.connect(context.destination);
+  }
+  if (context.state === "suspended") context.resume().catch(() => {});
+}
+function renderVoiceTags(promptMode, tags) {
+  const bar = $("voiceTagsBar");
+  if (!bar) return;
+  const parts = [];
+  if (promptMode) {
+    const lbl = promptMode === "neutral" ? "Neutre" : (NAMES[promptMode] || promptMode);
+    parts.push(`<span class="vtag">Prompt LLM : ${lbl}</span>`);
+  }
+  if (tags && tags.length) {
+    const uniq = [...new Set(tags)];
+    parts.push(`<span class="vtag tts">ElevenLabs : ${uniq.join(" ")}</span>`);
+  }
+  bar.innerHTML = parts.join("");
+}
 
 function magmaRGB(t) {
   const x = Math.max(0, Math.min(1, t));
@@ -1681,7 +1753,7 @@ async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe =
     if (response.status === 410 && !_retried) { conversation = ""; await ensureConversation(); return sendTurn({ text, wavBase64, predWindow, demoProbe, textOnly, _retried: true }); }
     if (!response.ok) throw new Error((await response.json()).error || "Erreur serveur");
     const reader = response.body.getReader(), decoder = new TextDecoder();
-    let pending = "";
+    let pending = "", collectedTags = [], activePromptMode = null;
     for (;;) {
       const { done, value } = await reader.read();
       if (id !== session) return;
@@ -1695,9 +1767,15 @@ async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe =
         if (item.error) throw new Error(item.error);
         if (item.prediction) {
           leader = renderProfile(item.prediction);
+          activePromptMode = item.prediction.prompt_mode || item.prediction.applied_trait || "neutral";
+          renderVoiceTags(activePromptMode, collectedTags);
           replyRow = addHistoryRow(item.prediction, text);
         }
         if (item.text) {
+          if (item.tags && item.tags.length) {
+            collectedTags = collectedTags.concat(item.tags);
+            renderVoiceTags(activePromptMode, collectedTags);
+          }
           said = (said + " " + item.text.replace(/\[[^\]]*\]\s*/g, "")).trim();
           say(said);
         }
@@ -1724,13 +1802,15 @@ $("textForm").onsubmit = async e => {
   if (!txt) return;
   $("textInput").value = "";
   $("sendBtn").disabled = true;
-  try { await sendTurn({ text: txt, demoProbe: "text_box", textOnly: !recording }); }
+  ensureAudioPlayback();
+  try { await sendTurn({ text: txt, demoProbe: "text_box", textOnly: !voiceEnabled }); }
   finally { $("sendBtn").disabled = false; }
 };
 for (const btn of document.querySelectorAll(".probe-btn")) {
   btn.onclick = async () => {
     btn.disabled = true;
-    try { await sendTurn({ text: btn.dataset.text || "", demoProbe: btn.dataset.probe, textOnly: !recording }); }
+    ensureAudioPlayback();
+    try { await sendTurn({ text: btn.dataset.text || "", demoProbe: btn.dataset.probe, textOnly: !voiceEnabled }); }
     finally { btn.disabled = false; }
   };
 }
@@ -1756,7 +1836,7 @@ function startSpeech(id) {
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Speech) { say("Le micro en direct nécessite Chrome. Utilisez le texte ou les tests rapides."); return; }
   const prev = recognition; recognition = null; prev?.abort();
-  const sp = new Speech(); recognition = sp; sp.continuous = true; sp.interimResults = true; sp.lang = "en-US";
+  const sp = new Speech(); recognition = sp; sp.continuous = true; sp.interimResults = true; sp.lang = speechLang;
   sp.onresult = e => {
     if (id !== session || recognition !== sp || (!speaking && !settling)) return;
     let live = "";
@@ -1816,8 +1896,12 @@ async function startMic() {
   await ensureConversation();
   const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   if (id !== session) { mic.getTracks().forEach(t => t.stop()); return; }
-  stream = mic; context = new AudioContext({ sampleRate: VOICE_RATE }); await context.resume();
-  voiceNode = context.createAnalyser(); voiceNode.fftSize = 1024; speechData = new Float32Array(1024); voiceNode.connect(context.destination);
+  stream = mic;
+  if (!context) {
+    context = new AudioContext({ sampleRate: VOICE_RATE });
+    voiceNode = context.createAnalyser(); voiceNode.fftSize = 1024; speechData = new Float32Array(1024); voiceNode.connect(context.destination);
+  }
+  await context.resume();
   source = context.createMediaStreamSource(stream); processor = context.createScriptProcessor(2048, 1, 1);
   processor.onaudioprocess = onAudio; source.connect(processor); processor.connect(context.destination);
   resetSegment(); recording = true; opening = false;
@@ -1859,16 +1943,18 @@ $("momo").onclick = toggle;
 $("caption").onclick = () => { if (!recording && $("caption").classList.contains("cta")) toggle(); };
 $("momo").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
 
-async function unlock(candidate) {
+async function unlock(candidate, fromStorage = false) {
   demoKey = candidate;
-  let versions;
+  let versions, status = 0;
   try {
     const r = await api("/versions");
+    status = r.status;
     if (r.ok) versions = (await r.json()).versions;
-  } catch { $("lockMessage").textContent = "Serveur de démonstration injoignable."; }
+  } catch { if (!fromStorage) $("lockMessage").textContent = "Serveur de démonstration injoignable."; }
   const open = Boolean(versions?.length);
   $("demo").hidden = !open; $("lock").hidden = open;
   if (open) {
+    try { localStorage.setItem(KEY_STORAGE, candidate); } catch {}
     displayVersions(versions);
     $("key").value = "";
     renderBenchmark(null);
@@ -1878,12 +1964,24 @@ async function unlock(candidate) {
     } catch {}
   } else {
     demoKey = "";
+    if (status === 401) {
+      try { localStorage.removeItem(KEY_STORAGE); } catch {}
+    }
   }
   return open;
 }
 $("lock").onsubmit = async e => {
   e.preventDefault(); $("lockMessage").textContent = "";
-  if (!await unlock($("key").value.trim()) && !$("lockMessage").textContent) $("lockMessage").textContent = "Clé d'accès invalide.";
+  if (!await unlock($("key").value.trim(), false) && !$("lockMessage").textContent) $("lockMessage").textContent = "Clé d'accès invalide.";
+};
+$("logoutBtn").onclick = e => {
+  e.preventDefault();
+  stop();
+  demoKey = "";
+  try { localStorage.removeItem(KEY_STORAGE); } catch {}
+  $("demo").hidden = true;
+  $("lock").hidden = false;
+  $("lockMessage").textContent = "";
 };
 setPose("none");
 renderBenchmark(null);
@@ -1891,7 +1989,11 @@ const urlKey = new URLSearchParams(location.search).get("key");
 if (urlKey !== null) {
   const u = new URL(location.href); u.searchParams.delete("key");
   window.history.replaceState(null, "", u.pathname + u.search + u.hash);
-  if (urlKey) unlock(urlKey);
+  if (urlKey) unlock(urlKey, false);
+} else {
+  let savedKey = "";
+  try { savedKey = localStorage.getItem(KEY_STORAGE) || ""; } catch {}
+  if (savedKey) unlock(savedKey, true);
 }
 </script>
 </body>
