@@ -1,30 +1,40 @@
-# Momo · Unified Multimodal Personality-Adaptive Assistant
+# Momo · Personality-Adaptive Voice Assistant
 
 **Master Big Data & Intelligence Artificielle · Université Ibn Zohr (2026/2027)**  
 **Réalisé par :** Belguinan Noureddine  
 **Encadré par :** Pr. Mohamed EL HAJJI & Pr. Youssef ES-SAADY
 
-Live interactive demo: **[https://belguinan.github.io/momo-demo/](https://belguinan.github.io/momo-demo/)**  
-Master Benchmark Handout (v1 to v4): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb)
+- **Live interactive demo:** [https://belguinan.github.io/momo-demo/](https://belguinan.github.io/momo-demo/)
+- **Full comparison notebook (v1 to v4 + v2+):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb)
 
-## One Unified Fil Rouge Across Workshops 2 to 5
+## What This Project Does
 
-All four Momo versions share the exact same problem, dataset, and anti-leakage evaluation protocol: **ChaLearn First Impressions V2** (`6,000` train / `2,000` val / `2,000` test clips, `219` completely unseen speakers in test, Big Five **OCEAN** traits, **Audio + Text only**, zero camera/video):
+Momo listens to a short spoken message (or reads a typed message), estimates the speaker's five Big Five (**OCEAN**) personality impressions, and adapts its tone in real time.
 
-| Version | Workshop & Architecture | Test `1 - MAE` | Pearson `r` | `R²` | Unseen (219) | Key Architectural Capability | Colab Notebook |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- | :---: |
-| **Baseline** | Constant Train Mean | `88.14%` | `0.000` | `0.0%` | `88.24%` | Zero individual signal (naive floor) | - |
-| **Momo v1** | **W2 · Multimodal Gated ResMLP** | `90.30%` | `0.556` | `31.1%` | `90.48%` | Learned modality gate (`66.6%` Audio / `33.4%` Text), Quantile scaling, Huber+Profile loss | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v1-mlp-colab.ipynb) |
-| **Momo v2** | **W3 · 2D-CNN Transfer (`ResNet-18/34 fp` + `PureTextCNN`)** | **`90.63%`** | **`0.595`** | **`35.5%`** | **`90.62%`** | Frequency-preserving `stride=(1,2)` 2D Mel spectrograms (`[Mel, Δ, Δ²]`) + Grad-CAM (`[+0.18%, +0.49%]` CI vs v1) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v2-cnn-transfer-colab.ipynb) |
-| **Momo v3** | **W4 · Disentangled PoE `MVAE` (deployed) / `DB-VAE`** | `90.43%` | `0.571` | `32.8%` | `90.58%` | 2D ConvTranspose reconstruction, missing-ASR imputation (`90.36%` audio-only), Real ESC-50 OOD (`0.893` AUROC; DB-VAE variant `90.45%`, `0.905` AUROC) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v3-dbvae-colab.ipynb) |
-| **Momo v4** | **W5 · Deep RL (`PRL + C5-Symmetric PPO` vs `Dueling DQN`)** | **`+1.72` Ret** | **`0.01` Whip** | **`97.1%` Siren** | **`86.8%` Replay** | Multi-turn MDP over balanced relative OCEAN+OOD state (`rel_z`): Pedagogical RL + C5 cyclic symmetry (Val-selected, `P=1.000` CI vs all baselines, balanced `11.6%-23.8%` across all 5 traits) + Lab 2 `CartPole-v1` (`500/500`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v4-rl-policy-colab.ipynb) |
-| **Momo v2+ (Audio+Text)** | **GPU Foundation Speech+Text (`WavLM` + `W2V-Emo` + `BGE` + `v2`)** | `91.13%` | `0.648` | `42.1%` | `91.44%` | Camera-free foundation ceiling (`[+0.38%, +0.60%]` paired CI vs v2, `P=1.000`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb) |
-| *Reference* | *Ouarka, Ait Baha, Es-Saady & El Hajji (2025, 194M)* | *`91.70%`* | - | - | - | *4-stream Full Video + Face (`91.05%`) + Scene (`91.19%`) + Audio (`90.05%`) + Text (`88.33%`)* | - |
-| **Momo v2+ (`WideXAttn`)** | **4-Stream Cross-Attention Transformer (`6.62M` trainable)** | `92.19%` | `0.740` | `54.9%` | `92.17%` | Single pure PyTorch neural model (`95% CI [92.03%, 92.35%]`) over frozen Vision+Face+Speech+Text foundations | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb) |
-| **Momo v2+ (4-Stream)** | **4-Stream Multimodal (`WideXAttn` + `ResMLP` + `MKL-KRR`)** | **`92.28%`** | **`0.748`** | **`56.0%`** | **`92.28%`** | Text `89.05%`, Audio `91.13%`, Face `91.60%`, Scene `91.75%`, 4-Stream `95% CI [92.12%, 92.44%]` (`O 92.16 · C 92.94 · E 92.31 · A 91.99 · N 92.02`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb) |
+Instead of building separate unrelated projects for each workshop, **every version improves the exact same assistant on the same dataset** (**ChaLearn First Impressions V2**: `6,000` train / `2,000` validation / `2,000` test clips, including `219` completely unseen speakers):
 
-## What Is Inside This Repository
+1. **Momo v1 (Workshop 2 · MLP)** — First working baseline from summary voice and text features (`90.30%`).
+2. **Momo v2 (Workshop 3 · CNN Transfer)** — Turns the voice into a 2D sound image (spectrogram) and uses pretrained ResNet models plus a text CNN (`90.63%`, best live CPU accuracy).
+3. **Momo v3 (Workshop 4 · Generative VAE)** — Reconstructs the voice spectrogram to catch non-speech noise (sirens, silence) and keeps working even when the transcript is empty (`90.43%`, `0.893` noise AUROC).
+4. **Momo v4 (Workshop 5 · Deep RL)** — Uses reinforcement learning to keep Momo's tone steady over a multi-turn conversation and ignore brief noises (`+1.72` return, `0.01` sudden tone flips, `97.1%` siren block).
+5. **Momo v2+ (Offline GPU Extension)** — Tests pretrained foundation models without a camera (`91.13%`), then with all 4 video streams (`92.28%`, `92.19%` with a single `6.62M`-parameter Cross-Attention Transformer).
 
-- `index.html` & `assets/`: Minimalist live interactive frontend served on GitHub Pages with seamless live version switching (`v1` to `v4`), Personality Profile Radar, Turn History, per-version live Architecture X-Ray, 1-Click Sentiment & OOD Probes, and Unified Benchmark modal.
-- `notebooks/`: 1 Master Benchmark Handout (`momo-benchmark-v1-to-v4-colab.ipynb`) + 4 standalone executed workshop Colab notebooks in clear French prose with inline SVG architecture diagrams, diagnostic ablations, readable landscape charts, and interactive test cells.
-- `notebooks/data/`: Verified evaluation and visualization pack allowing every notebook to run standalone on any fresh Colab runtime.
+## Benchmark Summary (ChaLearn V2 Test · 2,000 clips)
+
+| Version | Model | Test `1 - MAE` | Pearson `r` | Unseen (`219`) | What It Adds | Colab Notebook |
+| :--- | :--- | :---: | :---: | :---: | :--- | :---: |
+| **Baseline** | Constant train mean | `88.14%` | `0.000` | `88.24%` | Naive floor (ignores speaker) | - |
+| **Momo v1 (W2)** | Voice + Text MLP | `90.30%` | `0.556` | `90.48%` | Balances `67%` voice and `33%` text | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v1-mlp-colab.ipynb) |
+| **Momo v2 (W3)** | ResNet-18/34 + TextCNN | **`90.63%`** | **`0.595`** | **`90.62%`** | Best live CPU accuracy + Grad-CAM | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v2-cnn-transfer-colab.ipynb) |
+| **Momo v3 (W4)** | Generative VAE (MVAE) | `90.43%` | `0.571` | `90.58%` | `0.893` noise AUROC, `90.36%` without text | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v3-dbvae-colab.ipynb) |
+| **Momo v4 (W5)** | Deep RL (PRL + PPO) | **`+1.72` score** | **`0.01` flips** | **`97.1%` sirens** | Steady multi-turn tone + CartPole `500/500` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-v4-rl-policy-colab.ipynb) |
+| **Momo v2+ (Voice+Text)** | Pretrained speech + text (GPU) | `91.13%` | `0.648` | `91.44%` | Camera-free ceiling (`R² = 42.1%`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb) |
+| *Reference* | *Ouarka et al. (2025, 194M)* | *`91.70%`* | - | - | *Case study paper (4 video streams)* | - |
+| **Momo v2+ (WideXAttn)** | Cross-Attn Transformer (`6.62M`) | `92.19%` | `0.740` | `92.17%` | Single 4-stream neural model | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb) |
+| **Momo v2+ (4-Stream)** | WideXAttn + ResMLP + MKL-KRR | **`92.28%`** | **`0.748`** | **`92.28%`** | Full 4-stream model (`R² = 56.0%`, CI `[92.12%, 92.44%]`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb) |
+
+## Repository Structure
+
+- `index.html` & `assets/` — Live web interface on GitHub Pages. Switch between `v1`, `v2`, `v3`, and `v4` at any time, inspect the Big Five radar, test 1-click presets or noise probes, and review turn history.
+- `notebooks/` — Five standalone French Colab notebooks (`v1` through `v4` plus the unified comparison notebook). Every notebook downloads its evaluation data automatically and runs end to end on a fresh Colab session.
+- `notebooks/data/` — Saved predictions, metrics, and compact checkpoints used by the notebooks.
