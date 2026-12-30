@@ -4,7 +4,8 @@
 **Réalisé par :** Belguinan Noureddine  
 **Encadré par :** Pr. Mohamed EL HAJJI & Pr. Youssef ES-SAADY
 
-Live interactive demo: **[https://belguinan.github.io/momo-demo/](https://belguinan.github.io/momo-demo/)**
+Live interactive demo: **[https://belguinan.github.io/momo-demo/](https://belguinan.github.io/momo-demo/)**  
+Master Benchmark Handout (v1 to v4): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb)
 
 ## One Unified Fil Rouge Across Workshops 2 to 5
 
@@ -22,5 +23,5 @@ All four Momo versions share the exact same problem, dataset, and anti-leakage e
 ## What Is Inside This Repository
 
 - `index.html` & `assets/`: Minimalist live interactive frontend served on GitHub Pages with seamless live version switching (`v1` to `v4`), Personality Profile Radar, Turn History, per-version live Architecture X-Ray, 1-Click Sentiment & OOD Probes, and Unified Benchmark modal.
-- `notebooks/`: 4 standalone, executed Colab notebooks in clear French prose with inline SVG architecture diagrams, diagnostic ablations, readable landscape charts, and interactive test cells.
+- `notebooks/`: 1 Master Benchmark Handout (`momo-benchmark-v1-to-v4-colab.ipynb`) + 4 standalone executed workshop Colab notebooks in clear French prose with inline SVG architecture diagrams, diagnostic ablations, readable landscape charts, and interactive test cells.
 - `notebooks/data/`: Verified evaluation and visualization pack allowing every notebook to run standalone on any fresh Colab runtime.
