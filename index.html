@@ -126,14 +126,12 @@
     width: 100%; max-width: 1240px; margin: 0 auto; padding: 11px 24px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .brand-block { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-block { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
   .brand-mark {
-    width: 34px; height: 34px; border-radius: 9px; background: var(--navy); color: #FFFFFF;
-    display: grid; place-items: center; font-weight: 800; font-size: 17px; letter-spacing: -0.03em;
+    width: 32px; height: 32px; border-radius: 9px; background: var(--navy); color: #FFFFFF;
+    display: grid; place-items: center; font-weight: 800; font-size: 16px; letter-spacing: -0.03em;
   }
-  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-  .wordmark { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
-  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
 
   .version-tabs {
     display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
@@ -367,6 +365,21 @@
   }
   .btn-arch-sm:hover { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
 
+  .rl-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    padding-top: 6px; border-top: 1px dashed var(--border);
+  }
+  .rl-mini {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .rl-mini.win { background: var(--navy-soft); border-color: rgba(11, 79, 140, 0.30); }
+  .rl-mini-title { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .rl-mini-val { font: 700 15px/1.2 var(--mono); color: var(--navy); }
+  .rl-mini-sub { font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 960px) { .rl-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .rl-strip { grid-template-columns: 1fr; } }
+
   /* Turn History */
   .history-table th:not(:first-child), .history-table td:not(:first-child) { text-align: right; }
   .history-table th:last-child, .history-table td:last-child { text-align: left; }
@@ -475,10 +488,7 @@
     <div class="topbar-inner">
       <div class="brand-block">
         <div class="brand-mark">M</div>
-        <div class="brand-text">
-          <span class="wordmark">Momo</span>
-          <span class="brand-sub">Étude de cas n° 3 · ChaLearn V2</span>
-        </div>
+        <span class="wordmark">Momo</span>
       </div>
 
       <nav id="versionTabs" class="version-tabs" aria-label="Versions du modèle"></nav>
@@ -629,35 +639,35 @@
     <section id="benchmarkSection" class="card" aria-labelledby="benchHeading">
       <div class="card-head">
         <div style="flex:1 1 340px;min-width:0;">
-          <h2 id="benchHeading" class="card-title" style="font-size:18px;">Comparaison complète des modèles (ChaLearn First Impressions V2)</h2>
-          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">Tous les modèles sont entraînés sur les mêmes 6 000 clips, réglés sur 2 000 clips de validation et testés une seule fois sur 2 000 clips gelés (dont 219 locuteurs jamais vus).</p>
+          <h2 id="benchHeading" class="card-title" style="font-size:18px;">Comparaison des modèles sur ChaLearn First Impressions V2</h2>
+          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">Tous les modèles partagent exactement le même découpage (6 000 clips d'entraînement, 2 000 de validation, 2 000 de test gelé dont 219 locuteurs inédits) et les mêmes métriques.</p>
         </div>
         <a class="btn-colab" href="https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb" target="_blank" rel="noopener noreferrer">
           <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
-          Ouvrir le notebook Benchmark complet
+          Ouvrir le notebook Benchmark
         </a>
       </div>
 
       <div class="bench-kpis">
         <div class="kpi-box">
-          <span class="kpi-label">Meilleur temps réel CPU (v2 CNN)</span>
+          <span class="kpi-label">Précision temps réel CPU (v2 CNN)</span>
           <span class="kpi-val">90,63 %</span>
-          <span class="kpi-sub">Pearson r = 0,595 · 90,62 % sur 219 inconnus · sans caméra</span>
+          <span class="kpi-sub">Pearson r = 0,595 · 90,62 % sur 219 locuteurs inédits</span>
         </div>
         <div class="kpi-box">
-          <span class="kpi-label">Protection bruit et sans texte (v3 VAE)</span>
+          <span class="kpi-label">Détection de bruit OOD (v3 VAE)</span>
           <span class="kpi-val">0,893 AUROC</span>
-          <span class="kpi-sub">100 vrais bruits ESC-50 · 90,36 % même à 0 % texte</span>
+          <span class="kpi-sub">100 bruits ESC-50 · 90,36 % même sans transcription</span>
         </div>
         <div class="kpi-box">
-          <span class="kpi-label">Stabilité multi-tours (v4 Deep RL)</span>
+          <span class="kpi-label">Contrôle multi-tours (v4 Deep RL)</span>
           <span class="kpi-val">+1,72 retour</span>
-          <span class="kpi-sub">0,01 bascule de ton · 97,1 % sirènes bloquées · 20 359 params</span>
+          <span class="kpi-sub">0,01 bascule de ton · 97,1 % de rejet des sirènes</span>
         </div>
         <div class="kpi-box featured">
           <span class="kpi-label">Extension GPU 4 flux (v2+)</span>
           <span class="kpi-val">92,28 %</span>
-          <span class="kpi-sub">WideXAttn seul : 92,19 % (6,62 M params) · Réf. 2025 : 91,70 % (194 M)</span>
+          <span class="kpi-sub">WideXAttn seul : 92,19 % (6,62 M) · Réf. 2025 : 91,70 % (194 M)</span>
         </div>
       </div>
 
@@ -666,16 +676,26 @@
           <thead>
             <tr>
               <th>Version</th>
-              <th>Modèle et paramètres</th>
-              <th class="num">Score Test (1 - MAE)</th>
-              <th class="num">Corrélation / Sécurité</th>
-              <th class="num">Inconnus (219)</th>
-              <th>Apport concret</th>
-              <th>Explorer</th>
+              <th>Architecture et paramètres</th>
+              <th class="num">Précision 1 - MAE</th>
+              <th class="num">Pearson r</th>
+              <th class="num">Inédits (219)</th>
+              <th>Rôle et apport</th>
+              <th>Détails</th>
             </tr>
           </thead>
           <tbody id="benchRows"></tbody>
         </table>
+      </div>
+
+      <div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Évaluation dédiée au contrôleur de dialogue multi-tours (Momo v4 · 1 000 conversations de 8 tours avec bruits ESC-50)</div>
+        <div class="rl-strip">
+          <div class="rl-mini"><span class="rl-mini-title">Règle gloutonne (v1)</span><span class="rl-mini-val" style="color:var(--warn-ink);">-3,65</span><span class="rl-mini-sub">2,85 bascules / conv · 0 % rejet sirènes</span></div>
+          <div class="rl-mini"><span class="rl-mini-title">Heuristique manuelle (v2/v3)</span><span class="rl-mini-val">+0,09</span><span class="rl-mini-sub">0,13 bascule / conv · 94,3 % rejet sirènes</span></div>
+          <div class="rl-mini"><span class="rl-mini-title">Double Dueling DQN</span><span class="rl-mini-val">+0,64</span><span class="rl-mini-sub">0,18 bascule / conv · PPO seul : +0,62</span></div>
+          <div class="rl-mini win"><span class="rl-mini-title">Momo v4 (PRL + C5 + PPO)</span><span class="rl-mini-val">+1,72</span><span class="rl-mini-sub">0,01 bascule · 97,1 % sirènes · 86,8 % reprise</span></div>
+        </div>
       </div>
     </section>
 
@@ -710,8 +730,8 @@
   <div class="modal-card">
     <div class="modal-top">
       <div>
-        <h2 id="archModalTitle">Architecture détaillée et fonctionnement interne</h2>
-        <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">Vue conception système couche par couche : entrées, dimensions, nombre exact de paramètres et explication simple en français.</p>
+        <h2 id="archModalTitle">Architecture et fonctionnement du modèle</h2>
+        <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">Schéma système couche par couche, dimensions exactes, nombre de paramètres et explication claire sans formules.</p>
       </div>
       <button type="button" id="closeArch" class="btn-ghost">Fermer</button>
     </div>
@@ -725,7 +745,7 @@
     <div class="scroll">
       <table>
         <thead>
-          <tr><th>Couche / Bloc</th><th>Rôle concret (sans mathématiques)</th><th class="num">Dimensions</th><th class="num">Paramètres</th></tr>
+          <tr><th>Couche / Module</th><th>Fonctionnement</th><th class="num">Dimensions</th><th class="num">Paramètres</th></tr>
         </thead>
         <tbody id="archLayersBody"></tbody>
       </table>
@@ -769,30 +789,30 @@ const GLOWS = {
 const VERSION_FR = {
   "1": {
     tab: "v1 · MLP",
-    title: "v1 · Réseau MLP multimodal (voix + texte)",
+    title: "v1 · Réseau MLP multimodal (audio + texte)",
     chip: "90,30 % · r = 0,556 · 537 105 params",
-    desc: "Première base du projet (Workshop 2) : sépare la voix et les mots dans deux branches spécialisées, puis laisse une porte automatique décider du poids de chacun (67 % voix, 33 % texte).",
+    desc: "Première architecture du projet (Workshop 2) : traite séparément les descripteurs acoustiques et textuels, puis dose automatiquement leur poids respectif (67 % audio, 33 % texte).",
     notebook: `${COLAB_BASE}/momo-v1-mlp-colab.ipynb`
   },
   "2": {
     tab: "v2 · CNN 2D",
-    title: "v2 · Transfert CNN 2D sur spectrogrammes",
+    title: "v2 · CNN 2D transférés sur spectrogrammes",
     chip: "90,63 % · r = 0,595 · 35,7 M params",
-    desc: "Meilleure précision temps réel sur CPU (Workshop 3) : transforme la voix en image temps-fréquence lue par ResNet-18 et ResNet-34 adaptés, combinés à un CNN texte multi-échelles.",
+    desc: "Modèle de perception principal sur CPU (Workshop 3) : analyse le spectrogramme Log-Mel par ResNet-18 et ResNet-34 adaptés aux fréquences vocales, complétés par un TextCNN.",
     notebook: `${COLAB_BASE}/momo-v2-cnn-transfer-colab.ipynb`
   },
   "3": {
     tab: "v3 · VAE",
-    title: "v3 · Auto-encodeur génératif (filtre bruit OOD)",
+    title: "v3 · Auto-encodeur variationnel et filtre bruit",
     chip: "90,43 % · 0,893 AUROC · 1,25 M params",
-    desc: "Couche de sécurité acoustique (Workshop 4) : reconstruit le spectrogramme de la voix pour repérer les bruits parasites (sirène, silence) et continue à prédire si le texte disparaît (90,36 %).",
+    desc: "Module de robustesse générative (Workshop 4) : reconstruit le spectrogramme vocal pour repérer les bruits non vocaux (sirène, silence) et maintient 90,36 % même sans transcription.",
     notebook: `${COLAB_BASE}/momo-v3-dbvae-colab.ipynb`
   },
   "4": {
     tab: "v4 · Deep RL",
     title: "v4 · Politique de dialogue par Deep RL",
-    chip: "Retour +1,72 · 97,1 % refus sirènes · 20 359 params",
-    desc: "Cerveau décisionnel multi-tours (Workshop 5) : observe les prédictions v2 et l'alerte bruit v3 pour garder un ton stable, ignorer les bruits brefs et équilibrer les 5 traits.",
+    chip: "90,63 % (v2) · Retour +1,72 · 20 359 params",
+    desc: "Contrôleur conversationnel multi-tours (Workshop 5) : s'appuie sur la perception v2 et le score de bruit v3 pour maintenir un ton cohérent, rejeter 97,1 % des sirènes et équilibrer les 5 traits.",
     notebook: `${COLAB_BASE}/momo-v4-rl-policy-colab.ipynb`
   }
 };
@@ -803,73 +823,73 @@ const ARCH_SPECS = {
     colabLabel: "Ouvrir le notebook Colab v1 (MLP)",
     notebook: `${COLAB_BASE}/momo-v1-mlp-colab.ipynb`,
     pills: [
-      { text: "537 105 paramètres (16,2 M ens.)", hi: true },
+      { text: "537 105 paramètres (16,2 M en ensemble)", hi: true },
       { text: "Test : 90,30 % · r = 0,556", hi: true },
-      { text: "Inconnus (219) : 90,48 %" },
-      { text: "CPU temps réel (< 50 ms)" }
+      { text: "Locuteurs inédits (219) : 90,48 %" },
+      { text: "Inférence CPU temps réel" }
     ],
-    why: "Pourquoi cette architecture ? Mettre 994 variables audio et 298 variables texte dans un seul bloc laisse la voix écraser complètement les mots. Séparer les deux entrées puis ajouter une porte de dosage permet au modèle de s'appuyer sur la voix (67 %) tout en gardant l'apport du texte (33 %).",
+    why: "Choix de conception : concaténer directement 994 variables acoustiques et 298 variables textuelles laisse l'audio dominer l'apprentissage. Séparer deux encodeurs puis introduire une porte de pondération permet d'équilibrer les deux signaux (67 % audio, 33 % texte) tout en restant stable si la transcription est courte.",
     svg: `<svg width="920" height="216" viewBox="0 0 920 216" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
       <defs><marker id="a1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
-      <rect x="8" y="16" width="146" height="66" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
-      <text x="81" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Voix résumée</text>
-      <text x="81" y="57" text-anchor="middle" font-size="10" fill="#334155">MFCC, rythme, hauteur</text>
-      <text x="81" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Entrée : (B, 994)</text>
+      <rect x="8" y="16" width="156" height="66" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="86" y="39" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Descripteurs audio</text>
+      <text x="86" y="56" text-anchor="middle" font-size="9.6" fill="#334155">MFCC, pitch, énergie, pauses</text>
+      <text x="86" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Vecteur : (B, 994)</text>
 
-      <rect x="180" y="16" width="196" height="66" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
-      <text x="278" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Audio Résiduel</text>
-      <text x="278" y="55" text-anchor="middle" font-size="10" fill="#334155">Projection 994 → 256 + 1 bloc résiduel</text>
-      <text x="278" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">387 328 params · Dropout 35 %</text>
+      <rect x="190" y="16" width="194" height="66" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="287" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Branche Audio (MLP résiduel)</text>
+      <text x="287" y="55" text-anchor="middle" font-size="9.8" fill="#334155">994 → 256 + 1 bloc résiduel</text>
+      <text x="287" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">387 328 params · Dropout 35 %</text>
 
-      <rect x="8" y="132" width="146" height="66" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
-      <text x="81" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Texte transcrit</text>
-      <text x="81" y="173" text-anchor="middle" font-size="10" fill="#334155">TF-IDF + SVD + lexique</text>
-      <text x="81" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Entrée : (B, 298)</text>
+      <rect x="8" y="132" width="156" height="66" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
+      <text x="86" y="155" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Descripteurs texte</text>
+      <text x="86" y="172" text-anchor="middle" font-size="9.6" fill="#334155">TF-IDF, SVD, indices lexicaux</text>
+      <text x="86" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Vecteur : (B, 298)</text>
 
-      <rect x="180" y="132" width="196" height="66" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
-      <text x="278" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Texte Résiduel</text>
-      <text x="278" y="171" text-anchor="middle" font-size="10" fill="#334155">Projection 298 → 128 + 1 bloc résiduel</text>
-      <text x="278" y="187" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">71 808 params · Dropout 35 %</text>
+      <rect x="190" y="132" width="194" height="66" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="287" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Branche Texte (MLP résiduel)</text>
+      <text x="287" y="171" text-anchor="middle" font-size="9.8" fill="#334155">298 → 128 + 1 bloc résiduel</text>
+      <text x="287" y="187" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">71 808 params · Dropout 35 %</text>
 
-      <rect x="412" y="16" width="198" height="72" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
-      <text x="511" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Porte de dosage apprise</text>
-      <text x="511" y="57" text-anchor="middle" font-size="10" fill="#5C4000">Décide en direct : 67 % voix / 33 % texte</text>
-      <text x="511" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">770 params + 2 têtes (1 930 params)</text>
+      <rect x="420" y="16" width="198" height="72" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
+      <text x="519" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1F1500">Porte de pondération</text>
+      <text x="519" y="57" text-anchor="middle" font-size="9.8" fill="#5C4000">Dose 67 % audio / 33 % texte</text>
+      <text x="519" y="74" text-anchor="middle" font-size="9.8" font-weight="700" fill="#8C5A00">770 params + 2 têtes (1 930)</text>
 
-      <rect x="412" y="124" width="198" height="74" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
-      <text x="511" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Tête de fusion conjointe</text>
-      <text x="511" y="165" text-anchor="middle" font-size="10" fill="#334155">Croise voix + texte (384 → 192 → 5)</text>
-      <text x="511" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">75 269 params</text>
+      <rect x="420" y="124" width="198" height="74" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="519" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Tête de fusion conjointe</text>
+      <text x="519" y="165" text-anchor="middle" font-size="9.8" fill="#334155">Fusion audio + texte (384 → 192 → 5)</text>
+      <text x="519" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">75 269 params</text>
 
-      <rect x="652" y="58" width="256" height="96" rx="10" fill="#0F1C2E" stroke="#0F1C2E"/>
-      <text x="780" y="86" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">5 Scores Big Five (OCEAN)</text>
-      <text x="780" y="106" text-anchor="middle" font-size="10.5" fill="#CBD5E1">50 % branches dosées + 50 % fusion</text>
-      <text x="780" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F9AB00">Total exact : 537 105 paramètres</text>
-      <text x="780" y="142" text-anchor="middle" font-size="10" fill="#93C5FD">Sortie : (B, 5) entre 0 et 1</text>
+      <rect x="656" y="58" width="252" height="96" rx="10" fill="#0F1C2E"/>
+      <text x="782" y="86" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Prédiction Big Five (OCEAN)</text>
+      <text x="782" y="106" text-anchor="middle" font-size="10.2" fill="#CBD5E1">Moyenne des deux sorties (50 % / 50 %)</text>
+      <text x="782" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F9AB00">Total vérifié : 537 105 paramètres</text>
+      <text x="782" y="142" text-anchor="middle" font-size="10" fill="#93C5FD">Sortie : 5 scores dans [0, 1]</text>
 
-      <line x1="154" y1="49" x2="178" y2="49" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
-      <line x1="154" y1="165" x2="178" y2="165" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
-      <line x1="376" y1="49" x2="410" y2="49" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
-      <line x1="376" y1="62" x2="410" y2="144" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a1)"/>
-      <line x1="376" y1="152" x2="410" y2="70" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a1)"/>
-      <line x1="376" y1="165" x2="410" y2="165" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
-      <line x1="610" y1="54" x2="650" y2="92" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
-      <line x1="610" y1="160" x2="650" y2="122" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="164" y1="49" x2="188" y2="49" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="164" y1="165" x2="188" y2="165" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="384" y1="49" x2="418" y2="49" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="384" y1="62" x2="418" y2="144" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a1)"/>
+      <line x1="384" y1="152" x2="418" y2="70" stroke="#0F1C2E" stroke-width="1.2" marker-end="url(#a1)"/>
+      <line x1="384" y1="165" x2="418" y2="165" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="618" y1="54" x2="654" y2="92" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
+      <line x1="618" y1="160" x2="654" y2="122" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a1)"/>
     </svg>`,
     steps: [
-      { title: "Nettoyage séparé de la voix et des mots", text: "Le son est résumé en 994 indices acoustiques (rythme, tonalité, énergie, pauses) et la phrase en 298 indices lexicaux, tous calibrés uniquement sur les 6 000 clips d'entraînement." },
-      { title: "Deux encodeurs indépendants à raccourcis résiduels", text: "La voix passe dans un bloc de 256 neurones et le texte dans un bloc plus compact de 128 neurones. Les connexions résiduelles gardent le signal propre et le Dropout (35 %) empêche le par-cœur." },
-      { title: "Une porte intelligente qui pèse chaque modalité", text: "Pour chaque phrase, la porte calcule deux poids qui s'additionnent à 100 %. En pratique, elle apprend seule à faire confiance aux deux tiers à la voix et un tiers au texte." },
-      { title: "Double lecture et profil final", text: "Le score final réunit la prédiction dosée par la porte et une tête qui croise ensemble voix et texte. L'entraînement punit les grosses erreurs tout en respectant l'ordre des 5 traits." }
+      { title: "Extraction séparée des variables audio et texte", text: "L'audio est converti en 994 descripteurs acoustiques (timbre MFCC, énergie, hauteur de voix, pauses) et la transcription en 298 descripteurs lexicaux, tous normalisés exclusivement sur les 6 000 clips d'entraînement." },
+      { title: "Deux encodeurs résiduels spécialisés", text: "La branche audio projette les 994 variables vers 256 neurones et la branche texte projette les 298 variables vers 128 neurones. Le Dropout à 35 % et AdamW évitent le sur-apprentissage observé dès la première époque sans régularisation." },
+      { title: "Pondération adaptative entre la voix et les mots", text: "Une porte légère calcule dynamiquement le poids à accorder à chaque branche. Sur le jeu de test, le modèle accorde naturellement 66,6 % de poids à la prosodie vocale et 33,4 % au contenu textuel." },
+      { title: "Double estimation et prédiction du profil OCEAN", text: "La sortie finale combine à parts égales la somme pondérée des deux têtes spécialisées et une tête de fusion qui croise ensemble audio et texte, en préservant l'ordre relatif des cinq traits." }
     ],
     layers: [
-      { name: "Encodeur Audio (Linear + LN + GELU + ResBlock)", role: "Compresse les 994 mesures vocales en empreinte prosodique", dim: "(B, 994) → (B, 256)", params: "387 328" },
-      { name: "Encodeur Texte (Linear + LN + GELU + ResBlock)", role: "Compresse les 298 indices lexicaux sans sur-apprentissage", dim: "(B, 298) → (B, 128)", params: "71 808" },
-      { name: "Porte multimodale (Linear + Softmax)", role: "Attribue en direct le pourcentage voix vs texte", dim: "(B, 384) → (B, 2)", params: "770" },
-      { name: "Têtes spécialisées Audio et Texte", role: "Produisent chacune une estimation OCEAN dédiée", dim: "256→5 et 128→5", params: "1 930" },
-      { name: "Tête de fusion conjointe (384 → 192 → 5)", role: "Capture les interactions entre ce qui est dit et le ton de voix", dim: "(B, 384) → (B, 5)", params: "75 269" }
+      { name: "Branche Audio (Linear + LayerNorm + GELU + ResBlock)", role: "Compresse les 994 descripteurs acoustiques en une empreinte vocale stable", dim: "(B, 994) → (B, 256)", params: "387 328" },
+      { name: "Branche Texte (Linear + LayerNorm + GELU + ResBlock)", role: "Extrait les indices lexicaux avec une capacité réduite pour éviter le sur-apprentissage", dim: "(B, 298) → (B, 128)", params: "71 808" },
+      { name: "Porte de pondération (Linear + Softmax)", role: "Calcule pour chaque extrait le ratio de confiance entre audio et texte", dim: "(B, 384) → (B, 2)", params: "770" },
+      { name: "Têtes unimodales Audio et Texte", role: "Fournissent chacune une estimation indépendante des cinq traits", dim: "256 → 5 et 128 → 5", params: "1 930" },
+      { name: "Tête de fusion conjointe (384 → 192 → 5)", role: "Capture les interactions entre l'intonation et le choix des mots", dim: "(B, 384) → (B, 5)", params: "75 269" }
     ],
-    footer: "Atelier 2 (MLP) · Base multimodale temps réel vérifiée sur ChaLearn Test (2 000 clips)."
+    footer: "Workshop 2 (MLP) · Socle multimodal temps réel évalué sur ChaLearn Test (2 000 clips)."
   },
 
   "2": {
@@ -879,66 +899,66 @@ const ARCH_SPECS = {
     pills: [
       { text: "35,7 M paramètres (R18 + R34 + TextCNN)", hi: true },
       { text: "Test : 90,63 % · r = 0,595 (Meilleur CPU)", hi: true },
-      { text: "Inconnus (219) : 90,62 %" },
-      { text: "Interprétable par Grad-CAM" }
+      { text: "Locuteurs inédits (219) : 90,62 %" },
+      { text: "Explicabilité visuelle par Grad-CAM" }
     ],
-    why: "Pourquoi cette architecture ? Un tableau de moyennes (v1) efface le rythme et les inflexions de la voix dans le temps. Transformer le son en image 2D (spectrogramme) permet de réutiliser des réseaux de vision pré-entraînés (ResNet-18 et ResNet-34), en modifiant leur premier pas pour ne jamais écraser les fréquences vocales.",
+    why: "Choix de conception : les statistiques agrégées de v1 perdent l'évolution temporelle de la voix. Représenter l'audio sous forme de spectrogramme Log-Mel permet d'exploiter des réseaux convolutifs pré-entraînés (ResNet-18 et ResNet-34), en modifiant leur premier pas de convolution afin de préserver la finesse des fréquences vocales.",
     svg: `<svg width="920" height="224" viewBox="0 0 920 224" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
       <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
-      <rect x="8" y="14" width="150" height="84" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
-      <text x="83" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Spectrogramme 2D</text>
-      <text x="83" y="55" text-anchor="middle" font-size="10" fill="#334155">Image sonore 3 canaux</text>
-      <text x="83" y="70" text-anchor="middle" font-size="9.5" fill="#475569">(Énergie, Δ, Δ²)</text>
-      <text x="83" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Entrée : (3, 128, 300)</text>
+      <rect x="8" y="14" width="154" height="84" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="85" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Spectrogramme Log-Mel</text>
+      <text x="85" y="55" text-anchor="middle" font-size="9.6" fill="#334155">3 canaux temps-fréquence</text>
+      <text x="85" y="70" text-anchor="middle" font-size="9.4" fill="#475569">(Énergie, dérivée 1re et 2e)</text>
+      <text x="85" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Tenseur : (3, 128, 300)</text>
 
-      <rect x="186" y="14" width="212" height="84" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
-      <text x="292" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Pas adapté stride = (1, 2)</text>
-      <text x="292" y="54" text-anchor="middle" font-size="10" fill="#5C4000">Compresse le temps mais garde</text>
-      <text x="292" y="69" text-anchor="middle" font-size="10" fill="#5C4000">2× plus de finesse en fréquence</text>
-      <text x="292" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">Hauteur finale : 8 au lieu de 4</text>
+      <rect x="188" y="14" width="212" height="84" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
+      <text x="294" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#1F1500">Entrée adaptée (stride 1 × 2)</text>
+      <text x="294" y="54" text-anchor="middle" font-size="9.8" fill="#5C4000">Réduit l'axe temporel sans écraser</text>
+      <text x="294" y="69" text-anchor="middle" font-size="9.8" fill="#5C4000">les bandes de fréquences vocales</text>
+      <text x="294" y="88" text-anchor="middle" font-size="9.8" font-weight="700" fill="#8C5A00">Hauteur conservée : 8 (au lieu de 4)</text>
 
-      <rect x="424" y="14" width="204" height="84" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
-      <text x="526" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">ResNet-18 + ResNet-34</text>
-      <text x="526" y="54" text-anchor="middle" font-size="10" fill="#334155">Transfert ImageNet + Pooling</text>
-      <text x="526" y="69" text-anchor="middle" font-size="10" fill="#334155">Poids fusion : 40 % + 45 %</text>
-      <text x="526" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">11,2 M + 21,3 M params</text>
+      <rect x="426" y="14" width="204" height="84" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="528" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">ResNet-18 + ResNet-34</text>
+      <text x="528" y="54" text-anchor="middle" font-size="9.8" fill="#334155">Transfert ImageNet + pooling</text>
+      <text x="528" y="69" text-anchor="middle" font-size="9.8" fill="#334155">Poids retenus : 40 % + 45 %</text>
+      <text x="528" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">11,2 M + 21,3 M params</text>
 
-      <rect x="8" y="132" width="150" height="72" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
-      <text x="83" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Séquence de mots</text>
-      <text x="83" y="173" text-anchor="middle" font-size="10" fill="#334155">Plongements lexicaux</text>
-      <text x="83" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Entrée : (B, 96 mots)</text>
+      <rect x="8" y="132" width="154" height="72" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
+      <text x="85" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Transcription</text>
+      <text x="85" y="173" text-anchor="middle" font-size="9.8" fill="#334155">Séquence de mots encodée</text>
+      <text x="85" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Longueur : 96 mots</text>
 
-      <rect x="186" y="132" width="442" height="72" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
-      <text x="407" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">TextCNN multi-échelles (filtres de 2, 3, 4 et 5 mots en parallèle)</text>
-      <text x="407" y="172" text-anchor="middle" font-size="10" fill="#334155">Repère les expressions courtes et tournures clés · Poids fusion : 15 %</text>
-      <text x="407" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">547 653 paramètres (ensemble 5 graines)</text>
+      <rect x="188" y="132" width="442" height="72" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
+      <text x="409" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">TextCNN multi-échelles (convolutions 1D sur 2, 3, 4 et 5 mots)</text>
+      <text x="409" y="172" text-anchor="middle" font-size="9.8" fill="#334155">Détecte les tournures caractéristiques du discours · Poids retenu : 15 %</text>
+      <text x="409" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">547 653 paramètres par modèle (ensemble 5 graines)</text>
 
-      <rect x="664" y="56" width="244" height="106" rx="10" fill="#0F1C2E" stroke="#0F1C2E"/>
-      <text x="786" y="84" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">Fusion calibrée v2</text>
-      <text x="786" y="104" text-anchor="middle" font-size="10.5" fill="#CBD5E1">40 % R18 + 45 % R34 + 15 % TextCNN</text>
+      <rect x="664" y="56" width="244" height="106" rx="10" fill="#0F1C2E"/>
+      <text x="786" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Fusion calibrée v2</text>
+      <text x="786" y="104" text-anchor="middle" font-size="10.2" fill="#CBD5E1">40 % R18 + 45 % R34 + 15 % TextCNN</text>
       <text x="786" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#F9AB00">90,63 % · +0,34 pt vs v1</text>
-      <text x="786" y="144" text-anchor="middle" font-size="10" fill="#93C5FD">Cartes Grad-CAM par trait OCEAN</text>
+      <text x="786" y="144" text-anchor="middle" font-size="9.8" fill="#93C5FD">Cartes Grad-CAM par trait OCEAN</text>
 
-      <line x1="158" y1="56" x2="184" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
-      <line x1="398" y1="56" x2="422" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
-      <line x1="158" y1="168" x2="184" y2="168" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
-      <line x1="628" y1="56" x2="662" y2="96" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
-      <line x1="628" y1="168" x2="662" y2="128" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="162" y1="56" x2="186" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="400" y1="56" x2="424" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="162" y1="168" x2="186" y2="168" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="630" y1="56" x2="662" y2="96" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
+      <line x1="630" y1="168" x2="662" y2="128" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a2)"/>
     </svg>`,
     steps: [
-      { title: "La voix devient une image sonore en 3 couches", text: "Le signal audio est découpé en spectrogramme Mel (fréquences graves en bas, aiguës en haut) accompagné de sa vitesse de variation et de son accélération." },
-      { title: "Adaptation sur mesure des réseaux de vision", text: "Au lieu d'écraser l'image dans tous les sens comme pour une photo, le premier pas est réglé sur (1, 2) : il garde deux fois plus de détails verticaux pour distinguer la hauteur de la voix." },
-      { title: "Un lecteur rapide pour les expressions du texte", text: "En parallèle, un CNN 1D balaie la phrase par fenêtres de 2, 3, 4 et 5 mots pour capter les expressions typiques sans alourdir l'entraînement." },
-      { title: "Fusion en deux temps et transparence visuelle", text: "Les deux ResNet vocaux (85 %) et le TextCNN (15 %) sont fusionnés proprement. Grad-CAM permet en plus de colorier sur le spectrogramme les moments exacts de la voix qui ont guidé chaque trait." }
+      { title: "Passage en représentation temps-fréquence", text: "L'extrait vocal est transformé en spectrogramme Log-Mel à trois canaux : l'énergie acoustique, sa variation instantanée et son accélération, rendant visibles l'intonation et le débit de parole." },
+      { title: "Adaptation des réseaux pré-entraînés aux fréquences", text: "Un CNN classique réduit autant la hauteur que la largeur. Régler le premier pas sur (1, 2) double la résolution conservée en fréquence et améliore la corrélation de +0,030 sur ResNet-18." },
+      { title: "Analyse parallèle des groupes de mots", text: "Un réseau convolutif 1D parcourt la transcription avec quatre tailles de fenêtres (2 à 5 mots) pour repérer les formulations typiques sans surcharger l'entraînement." },
+      { title: "Fusion en deux étapes et cartes Grad-CAM", text: "Les deux backbones audio (85 %) et le TextCNN (15 %) sont combinés sur validation. Grad-CAM met ensuite en évidence les régions précises du spectrogramme qui soutiennent chaque trait." }
     ],
     layers: [
-      { name: "Couche d'entrée adaptée Conv2d stride=(1, 2)", role: "Préserve la résolution verticale des fréquences vocales", dim: "(3, 128, 300) → (64, 128, 150)", params: "9 408" },
-      { name: "ResNet-18 fp (pré-entraîné ImageNet)", role: "Extrait les motifs rythmiques et prosodiques rapides", dim: "(64, 128, 150) → (B, 5)", params: "11,2 M" },
-      { name: "ResNet-34 fp (pré-entraîné ImageNet)", role: "Capte les variations vocales plus fines sur toute la phrase", dim: "(64, 128, 150) → (B, 5)", params: "21,3 M" },
-      { name: "TextCNN multi-échelles (noyaux 2, 3, 4, 5)", role: "Lit les groupes de mots clés de la transcription (5 graines)", dim: "(B, 96) → (B, 5)", params: "547 653 (×5)" },
-      { name: "Fusion calibrée sur validation", role: "Combine 40 % R18, 45 % R34 et 15 % TextCNN sans fuite", dim: "3 prédictions → (B, 5)", params: "3 poids" }
+      { name: "Première couche Conv2d adaptée (stride 1 × 2)", role: "Préserve la finesse verticale des bandes de fréquences vocales", dim: "(3, 128, 300) → (64, 128, 150)", params: "9 408" },
+      { name: "ResNet-18 fp (pré-entraîné ImageNet)", role: "Extrait les motifs rythmiques et prosodiques généraux", dim: "(64, 128, 150) → (B, 5)", params: "11,2 M" },
+      { name: "ResNet-34 fp (pré-entraîné ImageNet)", role: "Modélise les variations vocales plus nuancées sur la durée du clip", dim: "(64, 128, 150) → (B, 5)", params: "21,3 M" },
+      { name: "TextCNN multi-échelles (filtres 2, 3, 4 et 5 mots)", role: "Analyse les expressions clés de la transcription (5 graines)", dim: "(B, 96) → (B, 5)", params: "547 653 (×5)" },
+      { name: "Agrégation calibrée sur validation", role: "Combine 40 % R18, 45 % R34 et 15 % TextCNN sans fuite de test", dim: "3 sorties → (B, 5)", params: "3 poids" }
     ],
-    footer: "Atelier 3 (CNN & Transfer Learning) · Perception principale du déploiement temps réel CPU."
+    footer: "Workshop 3 (Deep Computer Vision & Transfer Learning) · Perception principale sur CPU."
   },
 
   "3": {
@@ -948,69 +968,69 @@ const ARCH_SPECS = {
     pills: [
       { text: "1 250 560 paramètres / graine (3,75 M ens.)", hi: true },
       { text: "Test : 90,43 % · Sans texte : 90,36 %", hi: true },
-      { text: "Filtre bruit ESC-50 : 0,893 AUROC" },
+      { text: "Détection bruit ESC-50 : 0,893 AUROC" },
       { text: "Variante DB-VAE : 0,905 AUROC" }
     ],
-    why: "Pourquoi cette architecture ? Un modèle classique (v1 ou v2) renvoie toujours un profil de personnalité même si quelqu'un joue une sirène devant le micro ou laisse un silence. Le VAE apprend à redessiner uniquement de la vraie parole humaine : s'il n'arrive pas à reconstruire le son reçu, il signale immédiatement un bruit anormal.",
+    why: "Choix de conception : un modèle purement prédictif (v1 ou v2) renvoie un profil même face à une sirène ou un silence. Cet auto-encodeur variationnel apprend à reconstruire uniquement de la parole humaine : si la reconstruction échoue, il signale un bruit hors-distribution et protège l'assistant.",
     svg: `<svg width="920" height="226" viewBox="0 0 920 226" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
       <defs><marker id="a3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
-      <rect x="8" y="18" width="150" height="66" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
-      <text x="83" y="41" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Audio</text>
-      <text x="83" y="58" text-anchor="middle" font-size="10" fill="#334155">994 indices → 256</text>
-      <text x="83" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">Moyenne + Incertitude</text>
+      <rect x="8" y="18" width="154" height="66" rx="8" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="85" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Encodeur Audio</text>
+      <text x="85" y="58" text-anchor="middle" font-size="9.8" fill="#334155">Représentation vocale</text>
+      <text x="85" y="74" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0B4F8C">Moyenne + incertitude</text>
 
-      <rect x="8" y="136" width="150" height="66" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
-      <text x="83" y="159" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Encodeur Texte</text>
-      <text x="83" y="176" text-anchor="middle" font-size="10" fill="#334155">298 indices → 128</text>
-      <text x="83" y="192" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">Optionnel (si présent)</text>
+      <rect x="8" y="136" width="154" height="66" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
+      <text x="85" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Encodeur Texte</text>
+      <text x="85" y="176" text-anchor="middle" font-size="9.8" fill="#334155">298 indices lexicaux</text>
+      <text x="85" y="192" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1F7A4D">Actif si transcription présente</text>
 
-      <rect x="190" y="34" width="212" height="156" rx="10" fill="#F5F0FB" stroke="#5B43A8" stroke-width="1.4"/>
-      <text x="296" y="58" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3B257A">Espace latent séparé (96 D)</text>
-      <rect x="206" y="72" width="180" height="46" rx="6" fill="#FFFFFF" stroke="#5B43A8"/>
-      <text x="296" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">z_pers (48 D · Produit d'experts)</text>
-      <text x="296" y="108" text-anchor="middle" font-size="9.5" fill="#475569">Garde la personnalité même à 0 % texte</text>
-      <rect x="206" y="130" width="180" height="46" rx="6" fill="#FFFFFF" stroke="#0B4F8C"/>
-      <text x="296" y="150" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">z_acoustique (48 D)</text>
-      <text x="296" y="166" text-anchor="middle" font-size="9.5" fill="#475569">Garde la texture sonore de la voix</text>
+      <rect x="192" y="34" width="214" height="156" rx="10" fill="#F5F0FB" stroke="#5B43A8" stroke-width="1.4"/>
+      <text x="299" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#3B257A">Espace latent découplé (96 D)</text>
+      <rect x="208" y="72" width="182" height="46" rx="6" fill="#FFFFFF" stroke="#5B43A8"/>
+      <text x="299" y="92" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F1C2E">Bloc personnalité (48 D · PoE)</text>
+      <text x="299" y="108" text-anchor="middle" font-size="9.3" fill="#475569">Reste fiable même à 0 % texte</text>
+      <rect x="208" y="130" width="182" height="46" rx="6" fill="#FFFFFF" stroke="#0B4F8C"/>
+      <text x="299" y="150" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F1C2E">Bloc acoustique (48 D)</text>
+      <text x="299" y="166" text-anchor="middle" font-size="9.3" fill="#475569">Absorbe la texture sonore</text>
 
       <rect x="442" y="18" width="210" height="76" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
-      <text x="547" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Tête OCEAN supervisée</text>
-      <text x="547" y="60" text-anchor="middle" font-size="10" fill="#334155">Lit uniquement z_pers (48 → 5)</text>
+      <text x="547" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Tête OCEAN supervisée</text>
+      <text x="547" y="60" text-anchor="middle" font-size="9.8" fill="#334155">Lit le bloc personnalité (48 → 5)</text>
       <text x="547" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">90,43 % (90,36 % sans texte)</text>
 
       <rect x="442" y="122" width="210" height="82" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
-      <text x="547" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Décodeur 2D (ConvTranspose)</text>
-      <text x="547" y="163" text-anchor="middle" font-size="10" fill="#5C4000">Redessine le spectrogramme (64 × 192)</text>
-      <text x="547" y="180" text-anchor="middle" font-size="10" fill="#5C4000">Mesure l'écart avec le son réel</text>
-      <text x="547" y="196" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">Seuil p95 = 2,64 (sur validation)</text>
+      <text x="547" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#1F1500">Décodeur 2D de spectrogramme</text>
+      <text x="547" y="163" text-anchor="middle" font-size="9.8" fill="#5C4000">Reconstruit l'audio en 64 × 192</text>
+      <text x="547" y="180" text-anchor="middle" font-size="9.8" fill="#5C4000">Compare l'original et le reconstruit</text>
+      <text x="547" y="196" text-anchor="middle" font-size="9.8" font-weight="700" fill="#8C5A00">Seuil OOD p95 = 2,64 (validation)</text>
 
       <rect x="688" y="64" width="222" height="98" rx="10" fill="#0F1C2E"/>
-      <text x="799" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Double sortie sécurité</text>
-      <text x="799" y="112" text-anchor="middle" font-size="10" fill="#CBD5E1">1. Profil OCEAN (même sans texte)</text>
-      <text x="799" y="130" text-anchor="middle" font-size="10" fill="#F9AB00" font-weight="700">2. Alerte Bruit (0,893 AUROC)</text>
-      <text x="799" y="148" text-anchor="middle" font-size="9.8" fill="#93C5FD">1 250 560 params par modèle</text>
+      <text x="799" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Sortie prédiction + sécurité</text>
+      <text x="799" y="112" text-anchor="middle" font-size="10" fill="#CBD5E1">1. Scores OCEAN (avec ou sans texte)</text>
+      <text x="799" y="130" text-anchor="middle" font-size="10" fill="#F9AB00" font-weight="700">2. Alerte bruit OOD (0,893 AUROC)</text>
+      <text x="799" y="148" text-anchor="middle" font-size="9.6" fill="#93C5FD">1 250 560 params par graine</text>
 
-      <line x1="158" y1="51" x2="188" y2="92" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
-      <line x1="158" y1="169" x2="188" y2="112" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
-      <line x1="402" y1="95" x2="440" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
-      <line x1="402" y1="152" x2="440" y2="162" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="162" y1="51" x2="190" y2="92" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="162" y1="169" x2="190" y2="112" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="406" y1="95" x2="440" y2="56" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
+      <line x1="406" y1="152" x2="440" y2="162" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
       <line x1="652" y1="56" x2="686" y2="96" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
       <line x1="652" y1="162" x2="686" y2="130" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a3)"/>
     </svg>`,
     steps: [
-      { title: "Séparer ce qui décrit la personne du reste du son", text: "Le modèle compresse l'entrée en 96 nombres coupés en deux : 48 pour la personnalité (z_pers) et 48 pour l'ambiance sonore (z_ac). Ainsi, le bruit ne pollue pas la prédiction." },
-      { title: "Continuer à fonctionner sans aucune transcription", text: "Grâce à la fusion par produit d'experts, si le micro n'a pas de texte, la branche vocale prend automatiquement le relais sans dégradation (90,36 % au lieu de 90,43 %)." },
-      { title: "Redessiner l'image sonore pour vérifier la parole", text: "Le décodeur 2D tente de reconstruire le spectrogramme reçu. Sur une vraie voix humaine, la reconstruction est fidèle ; sur une sirène, un aboiement ou un silence, l'erreur explose." },
-      { title: "Alerter et protéger la décision finale", text: "Si l'erreur dépasse le seuil calibré sur la validation, Momo classe l'entrée comme hors-distribution (OOD) et évite d'inventer une personnalité sur du bruit." }
+      { title: "Séparer personnalité et ambiance acoustique", text: "L'espace latent de 96 dimensions est divisé en deux moitiés : 48 dimensions capturent les traits de personnalité et 48 autres absorbent le bruit de fond ou le timbre du microphone." },
+      { title: "Tolérer une transcription totalement absente", text: "La fusion par produit d'experts combine les deux modalités lorsqu'elles sont présentes et bascule proprement sur l'audio seul si aucun texte n'est disponible (90,36 % contre 90,43 %)." },
+      { title: "Vérifier que l'entrée est bien de la parole", text: "Le décodeur 2D tente de reconstruire le spectrogramme d'entrée. Une voix humaine est fidèlement recréée, alors qu'une sirène, un aboiement ou un silence provoque une forte erreur de reconstruction." },
+      { title: "Mettre l'assistant en sécurité en cas de bruit", text: "Dès que le score de nouveauté dépasse le seuil calibré sur validation, l'entrée est marquée hors-distribution et l'adaptation est suspendue pour éviter une mauvaise interprétation." }
     ],
     layers: [
-      { name: "Encodeurs Audio (994→256) et Texte (298→128)", role: "Estiment la moyenne et la confiance de chaque modalité", dim: "994 + 298 → 2 × 96", params: "498 624" },
-      { name: "Fusion Produit d'Experts (PoE)", role: "Combine proprement les deux avis ou garde l'audio seul", dim: "2 × 48 → (B, 48)", params: "0 (analytique)" },
-      { name: "Tête OCEAN supervisée (48 → 5)", role: "Prédit les 5 traits depuis le bloc personnalité uniquement", dim: "(B, 48) → (B, 5)", params: "245" },
-      { name: "Décodeur Spectrogramme 2D (4 ConvTranspose2d)", role: "Reconstruit l'image sonore pour mesurer la nouveauté OOD", dim: "(B, 96) → (B, 64, 192)", params: "711 264" },
-      { name: "Décodeur Texte auxiliaire (48 → 298)", role: "Force l'espace latent à retenir le contenu lexical", dim: "(B, 48) → (B, 298)", params: "40 427" }
+      { name: "Encodeurs probabilistes Audio et Texte", role: "Projettent chaque modalité en distribution latente (moyenne et incertitude)", dim: "Audio + Texte → 2 × 96", params: "498 624" },
+      { name: "Fusion Produit d'Experts (PoE)", role: "Combine les deux modalités ou impute automatiquement l'absence de texte", dim: "2 × 48 → (B, 48)", params: "0 (analytique)" },
+      { name: "Tête OCEAN supervisée (48 → 5)", role: "Prédit les cinq traits à partir du seul bloc personnalité", dim: "(B, 48) → (B, 5)", params: "245" },
+      { name: "Décodeur 2D (4 couches ConvTranspose2d)", role: "Reconstruit le spectrogramme pour évaluer si le son est bien vocal", dim: "(B, 96) → (B, 64, 192)", params: "711 264" },
+      { name: "Décodeur Texte auxiliaire (48 → 298)", role: "Encourage l'espace latent à conserver les indices lexicaux utiles", dim: "(B, 48) → (B, 298)", params: "40 427" }
     ],
-    footer: "Atelier 4 (Deep Generative Modeling) · Filtre bruit OOD actif sur 100 vrais sons ESC-50."
+    footer: "Workshop 4 (Deep Generative Modeling) · Évalué sur 100 sons non vocaux réels ESC-50."
   },
 
   "4": {
@@ -1019,64 +1039,64 @@ const ARCH_SPECS = {
     notebook: `${COLAB_BASE}/momo-v4-rl-policy-colab.ipynb`,
     pills: [
       { text: "20 359 paramètres (Contrôleur léger)", hi: true },
-      { text: "Retour test : +1,72 (1er de tous les agents)", hi: true },
-      { text: "Instabilité : 0,01 · Sirènes bloquées : 97,1 %" },
+      { text: "Perception v2 (90,63 %) + Retour RL +1,72", hi: true },
+      { text: "Instabilité : 0,01 · Rejet sirènes : 97,1 %" },
       { text: "Reprise après erreur v1 : 86,8 %" }
     ],
-    why: "Pourquoi cette architecture ? Suivre aveuglément le trait le plus fort à chaque phrase fait changer Momo de personnalité à tout bout de champ (2,85 bascules par conversation) et le fait réagir aux bruits parasites. Le contrôleur Deep RL observe l'historique et le niveau de bruit pour décider quand s'adapter et quand rester neutre.",
+    why: "Choix de conception : choisir le trait maximal à chaque phrase provoque des changements de ton brusques (2,85 bascules par dialogue) et des réactions sur du bruit. Ce contrôleur Deep RL observe l'évolution du dialogue et l'alerte de v3 pour n'adapter le style qu'à bon escient.",
     svg: `<svg width="920" height="222" viewBox="0 0 920 222" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
       <defs><marker id="a4" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
-      <rect x="8" y="20" width="212" height="180" rx="10" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
-      <text x="114" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0B4F8C">État conversationnel (20 D)</text>
-      <text x="114" y="68" text-anchor="middle" font-size="10" fill="#0F1C2E">• 5 traits v2 rééquilibrés (rel_z)</text>
-      <text x="114" y="90" text-anchor="middle" font-size="10" fill="#0F1C2E">• 5 moyennes lissées sur les tours</text>
-      <text x="114" y="112" text-anchor="middle" font-size="10" fill="#0F1C2E">• 2 indices de certitude (marge)</text>
-      <text x="114" y="134" text-anchor="middle" font-size="10" fill="#A62626" font-weight="700">• 1 score bruit OOD venant de v3</text>
-      <text x="114" y="156" text-anchor="middle" font-size="10" fill="#0F1C2E">• 1 avancement du tour (t / 8)</text>
-      <text x="114" y="178" text-anchor="middle" font-size="10" fill="#0F1C2E">• 6 bits du style choisi au tour d'avant</text>
+      <rect x="8" y="20" width="218" height="180" rx="10" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.3"/>
+      <text x="117" y="44" text-anchor="middle" font-size="11" font-weight="800" fill="#0B4F8C">État du dialogue (20 variables)</text>
+      <text x="117" y="68" text-anchor="middle" font-size="9.8" fill="#0F1C2E">• 5 scores v2 rééquilibrés (rel_z)</text>
+      <text x="117" y="90" text-anchor="middle" font-size="9.8" fill="#0F1C2E">• 5 scores lissés sur l'historique</text>
+      <text x="117" y="112" text-anchor="middle" font-size="9.8" fill="#0F1C2E">• 2 indicateurs de confiance (marge)</text>
+      <text x="117" y="134" text-anchor="middle" font-size="9.8" fill="#A62626" font-weight="700">• 1 score de bruit OOD (issu de v3)</text>
+      <text x="117" y="156" text-anchor="middle" font-size="9.8" fill="#0F1C2E">• 1 avancement du tour (t / 8)</text>
+      <text x="117" y="178" text-anchor="middle" font-size="9.8" fill="#0F1C2E">• 6 indicateurs du style précédent</text>
 
-      <rect x="256" y="48" width="210" height="122" rx="10" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.3"/>
-      <text x="361" y="74" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F1C2E">Tronc partagé (Actor-Critic)</text>
-      <text x="361" y="96" text-anchor="middle" font-size="10" fill="#334155">Couche 1 : 20 → 128 + LayerNorm + GELU</text>
-      <text x="361" y="116" text-anchor="middle" font-size="10" fill="#334155">Couche 2 : 128 → 128 + GELU</text>
-      <text x="361" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">19 456 paramètres dans le tronc</text>
-      <text x="361" y="156" text-anchor="middle" font-size="9.5" fill="#475569">Entraîné en PRL + symétrie C5 + PPO</text>
+      <rect x="260" y="48" width="208" height="122" rx="10" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.3"/>
+      <text x="364" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="#0F1C2E">Réseau partagé Actor-Critic</text>
+      <text x="364" y="96" text-anchor="middle" font-size="9.8" fill="#334155">Couche 1 : 20 → 128 + LayerNorm + GELU</text>
+      <text x="364" y="116" text-anchor="middle" font-size="9.8" fill="#334155">Couche 2 : 128 → 128 + GELU</text>
+      <text x="364" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">19 456 paramètres dans le tronc</text>
+      <text x="364" y="156" text-anchor="middle" font-size="9.4" fill="#475569">Apprentissage PRL + symétrie C5 + PPO</text>
 
       <rect x="502" y="24" width="186" height="74" rx="8" fill="#FEF5DC" stroke="#D99200" stroke-width="1.4"/>
-      <text x="595" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F1500">Tête Acteur (Politique)</text>
-      <text x="595" y="66" text-anchor="middle" font-size="10" fill="#5C4000">Probabilité des 6 styles (128 → 6)</text>
+      <text x="595" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#1F1500">Tête Acteur (Politique)</text>
+      <text x="595" y="66" text-anchor="middle" font-size="9.8" fill="#5C4000">Probabilités des 6 styles (128 → 6)</text>
       <text x="595" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="#8C5A00">774 paramètres</text>
 
       <rect x="502" y="122" width="186" height="74" rx="8" fill="#E8F5EC" stroke="#1F7A4D" stroke-width="1.3"/>
-      <text x="595" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F1C2E">Tête Critique (Valeur)</text>
-      <text x="595" y="164" text-anchor="middle" font-size="10" fill="#334155">Juge la qualité de l'état (128 → 1)</text>
+      <text x="595" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Tête Critique (Valeur)</text>
+      <text x="595" y="164" text-anchor="middle" font-size="9.8" fill="#334155">Évalue la qualité de l'état (128 → 1)</text>
       <text x="595" y="182" text-anchor="middle" font-size="10" font-weight="700" fill="#1F7A4D">129 paramètres</text>
 
       <rect x="720" y="54" width="190" height="110" rx="10" fill="#0F1C2E"/>
-      <text x="815" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Style choisi (6 choix)</text>
+      <text x="815" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Décision de style</text>
       <text x="815" y="102" text-anchor="middle" font-size="10" fill="#CBD5E1">Neutre ou 1 des 5 traits</text>
-      <text x="815" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F9AB00">Total exact : 20 359 params</text>
-      <text x="815" y="142" text-anchor="middle" font-size="9.8" fill="#93C5FD">CartPole-v1 validé : 500/500</text>
+      <text x="815" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F9AB00">Total vérifié : 20 359 params</text>
+      <text x="815" y="142" text-anchor="middle" font-size="9.6" fill="#93C5FD">Validation CartPole-v1 : 500/500</text>
 
-      <line x1="220" y1="109" x2="254" y2="109" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
-      <line x1="466" y1="90" x2="500" y2="62" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
-      <line x1="466" y1="128" x2="500" y2="158" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+      <line x1="226" y1="109" x2="258" y2="109" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+      <line x1="468" y1="90" x2="500" y2="62" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
+      <line x1="468" y1="128" x2="500" y2="158" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
       <line x1="688" y1="62" x2="718" y2="96" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
       <line x1="688" y1="158" x2="718" y2="124" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a4)"/>
     </svg>`,
     steps: [
-      { title: "Rééquilibrer les 5 traits avant de décider", text: "Dans ChaLearn, la Conscience varie 3,7 fois plus que le Névrosisme. L'état d'entrée remet les 5 traits sur une échelle comparable afin que chaque personnalité ait la même chance d'être détectée." },
-      { title: "Lire ensemble le tour actuel, la mémoire et le bruit", text: "Les 20 valeurs d'entrée résument la phrase actuelle, la tendance accumulée depuis le début du dialogue, le niveau de bruit v3 et le style utilisé au tour précédent." },
-      { title: "Apprendre par guidage puis par expérience (PRL + PPO)", text: "Un professeur guide d'abord l'élève sur des dialogues difficiles, puis l'algorithme PPO raffine la stratégie avec des rotations symétriques sur les 5 traits pour interdire tout favoritisme." },
-      { title: "Choisir le ton le plus juste et rester calme", text: "Si une sirène ou un silence arrive, la tête Acteur replie instantanément Momo en mode Neutre (97,1 % de réussite), puis reprend le bon style au tour suivant sans à-coup." }
+      { title: "Rééquilibrer la sensibilité des cinq traits", text: "Dans ChaLearn, la Conscience varie 3,7 fois plus que le Névrosisme. Les scores de v2 sont remis sur une échelle relative uniforme afin qu'aucun trait ne soit systématiquement ignoré." },
+      { title: "Synthétiser la mémoire du dialogue et le niveau de bruit", text: "À chaque tour, le contrôleur reçoit 20 valeurs : l'estimation courante, la tendance accumulée depuis le premier tour, l'indicateur de bruit fourni par v3 et l'action précédente." },
+      { title: "Entraînement en deux étapes avec symétrie", text: "La politique apprend d'abord sous le guidage d'un modèle enseignant (Pedagogical RL), puis s'affine par PPO avec rotations cycliques sur les cinq traits pour garantir une parfaite équité." },
+      { title: "Maintenir un ton stable et se protéger du bruit", text: "Face à une sirène ou un silence, l'agent replie instantanément Momo en mode Neutre (97,1 % de réussite), puis reprend le bon style dès le retour de la parole sans oscillation." }
     ],
     layers: [
-      { name: "Construction d'état normalisé (v2 + v3 + mémoire)", role: "Assemble les 5 scores rééquilibrés, la mémoire, le bruit OOD et le dernier choix", dim: "Sortie : (B, 20)", params: "0 (calibré val)" },
-      { name: "Tronc partagé (20 → 128 → 128)", role: "Représente la situation conversationnelle complète", dim: "(B, 20) → (B, 128)", params: "19 456" },
-      { name: "Tête Acteur (128 → 6)", role: "Donne la probabilité des 6 styles (Neutre + 5 traits OCEAN)", dim: "(B, 128) → (B, 6)", params: "774" },
-      { name: "Tête Critique (128 → 1)", role: "Estime la récompense future attendue pour stabiliser l'entraînement", dim: "(B, 128) → (B, 1)", params: "129" }
+      { name: "Vecteur d'état normalisé (v2 + v3 + mémoire)", role: "Réunit le profil calibré du tour, l'historique lissé, l'alerte OOD et l'action précédente", dim: "Entrée : (B, 20)", params: "0 (calibré val)" },
+      { name: "Tronc partagé (20 → 128 → 128)", role: "Encode le contexte conversationnel sur plusieurs tours", dim: "(B, 20) → (B, 128)", params: "19 456" },
+      { name: "Tête Acteur (128 → 6)", role: "Attribue une probabilité aux six styles (Neutre + 5 traits OCEAN)", dim: "(B, 128) → (B, 6)", params: "774" },
+      { name: "Tête Critique (128 → 1)", role: "Estime la valeur future du dialogue pour stabiliser les mises à jour PPO", dim: "(B, 128) → (B, 1)", params: "129" }
     ],
-    footer: "Atelier 5 (Deep RL) · Contrôleur actif en production, audité sur les 4 piliers d'alignement."
+    footer: "Workshop 5 (Deep Reinforcement Learning) · Audité sur les 4 piliers d'évaluation d'alignement."
   },
 
   "2p": {
@@ -1086,10 +1106,10 @@ const ARCH_SPECS = {
     pills: [
       { text: "6 619 566 paramètres (WideXAttn seul)", hi: true },
       { text: "Test 4 flux : 92,28 % (seul : 92,19 %)", hi: true },
-      { text: "Inconnus (219) : 92,28 % · r = 0,748" },
-      { text: "Réf. 2025 : 91,70 % (194 M params)" }
+      { text: "Locuteurs inédits (219) : 92,28 % · r = 0,748" },
+      { text: "Référence 2025 : 91,70 % (194 M params)" }
     ],
-    why: "Pourquoi cette extension hors ligne ? Pour comprendre précisément d'où vient l'écart entre notre assistant vocal sans caméra (90,63 %) et la référence vidéo à 4 flux (91,70 %). On mesure d'abord le gain des encodeurs modernes sans caméra (91,13 %), puis l'ajout de la scène et du visage avec un Transformer léger 29× plus compact que la référence.",
+    why: "Choix de conception : pour situer précisément notre système vocal sans caméra (90,63 %) face à l'article de référence à quatre flux vidéo (91,70 %), cette extension hors ligne sur GPU évalue d'abord des encodeurs audio/texte récents (91,13 %), puis fusionne les quatre modalités avec un Transformer 29 fois plus compact que la référence.",
     svg: `<svg width="920" height="232" viewBox="0 0 920 232" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
       <defs><marker id="a5" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
       <rect x="8" y="10" width="166" height="44" rx="7" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.2"/>
@@ -1110,27 +1130,27 @@ const ARCH_SPECS = {
 
       <rect x="206" y="34" width="154" height="114" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
       <text x="283" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">18 Projections</text>
-      <text x="283" y="76" text-anchor="middle" font-size="9.8" fill="#334155">Chaque bloc → jeton 256</text>
-      <text x="283" y="94" text-anchor="middle" font-size="9.8" fill="#334155">+ Abandon de modalité</text>
+      <text x="283" y="76" text-anchor="middle" font-size="9.6" fill="#334155">Alignement vers 256 dim.</text>
+      <text x="283" y="94" text-anchor="middle" font-size="9.6" fill="#334155">+ Masquage de modalité</text>
       <text x="283" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">4 805 632 params</text>
-      <text x="283" y="132" text-anchor="middle" font-size="9.5" fill="#475569">Séquence (B, 19, 256)</text>
+      <text x="283" y="132" text-anchor="middle" font-size="9.4" fill="#475569">Séquence (B, 19, 256)</text>
 
       <rect x="388" y="34" width="168" height="114" rx="8" fill="#F5F0FB" stroke="#5B43A8" stroke-width="1.4"/>
       <text x="472" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#3B257A">Transformer Croisé</text>
-      <text x="472" y="76" text-anchor="middle" font-size="9.8" fill="#334155">3 couches · 8 têtes</text>
-      <text x="472" y="94" text-anchor="middle" font-size="9.8" fill="#334155">Croise scène, visage, voix, texte</text>
+      <text x="472" y="76" text-anchor="middle" font-size="9.6" fill="#334155">3 couches · 8 têtes</text>
+      <text x="472" y="94" text-anchor="middle" font-size="9.6" fill="#334155">Croise les 4 flux entre eux</text>
       <text x="472" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#5B43A8">1 581 312 params</text>
-      <text x="472" y="132" text-anchor="middle" font-size="9.5" fill="#475569">+ Pooling attentif (257)</text>
+      <text x="472" y="132" text-anchor="middle" font-size="9.4" fill="#475569">+ Pooling par attention</text>
 
       <rect x="584" y="34" width="128" height="114" rx="8" fill="#FFFFFF" stroke="#0F1C2E" stroke-width="1.2"/>
       <text x="648" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#0F1C2E">Tête OCEAN</text>
       <text x="648" y="78" text-anchor="middle" font-size="9.8" fill="#334155">512 → 256 → 5</text>
-      <text x="648" y="98" text-anchor="middle" font-size="9.8" fill="#334155">Optimisée L1</text>
+      <text x="648" y="98" text-anchor="middle" font-size="9.8" fill="#334155">Optimisée en L1</text>
       <text x="648" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#0B4F8C">133 637 params</text>
 
       <rect x="256" y="170" width="456" height="46" rx="8" fill="#F8FAFC" stroke="#0F1C2E" stroke-width="1.1"/>
-      <text x="484" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F1C2E">Raccourci linéaire calibré sur les 18 blocs (93 608 params)</text>
-      <text x="484" y="206" text-anchor="middle" font-size="9.5" fill="#475569">Relie directement les 18 718 caractéristiques aux 5 traits pour stabiliser la convergence</text>
+      <text x="484" y="190" text-anchor="middle" font-size="10.4" font-weight="700" fill="#0F1C2E">Connexion résiduelle linéaire sur les 18 blocs (93 608 params)</text>
+      <text x="484" y="206" text-anchor="middle" font-size="9.4" fill="#475569">Stabilise l'estimation directe des 5 traits en complément du Transformer</text>
 
       <rect x="738" y="64" width="174" height="114" rx="10" fill="#0F1C2E"/>
       <text x="825" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">Sortie 4 Flux</text>
@@ -1150,19 +1170,19 @@ const ARCH_SPECS = {
       <line x1="712" y1="194" x2="736" y2="148" stroke="#0F1C2E" stroke-width="1.4" marker-end="url(#a5)"/>
     </svg>`,
     steps: [
-      { title: "Extraire 18 empreintes riches sur les 4 flux vidéo", text: "Des encodeurs pré-entraînés figés résument 3 images clés de la scène, le visage recadré automatiquement (99,7 % de détection), la voix et les émotions du texte." },
-      { title: "Aligner chaque bloc dans un langage commun", text: "Chacun des 18 blocs est traduit en un jeton de taille 256. Pendant l'entraînement, certains blocs sont masqués au hasard pour obliger le modèle à exploiter tous les signaux." },
-      { title: "Faire dialoguer scène, visage, voix et texte", text: "Les 3 couches Transformer à 8 têtes comparent tous les jetons entre eux pour détecter les concordances entre sourire, regard, intonation et choix des mots." },
-      { title: "Additionner un raccourci linéaire et affiner", text: "Un chemin direct depuis les 18 blocs stabilise les prédictions (92,19 % avec ce seul réseau de 6,62 M paramètres), puis l'association aux noyaux MKL-KRR porte le score à 92,28 %." }
+      { title: "Extraction des quatre flux pré-entraînés", text: "Des encodeurs figés décrivent trois images clés de la scène, le visage recadré (99,7 % de détection), la voix et le ton lexical, formant 18 blocs alignés sans fuite de données." },
+      { title: "Projection dans un espace commun", text: "Chaque bloc est projeté dans un espace de dimension 256. Un masquage aléatoire de modalités pendant l'entraînement empêche le réseau de dépendre d'un seul flux." },
+      { title: "Attention croisée entre modalités", text: "Trois couches Transformer à 8 têtes mettent en relation scène, expressions faciales, prosodie et texte afin de capter les indices concordants." },
+      { title: "Connexion résiduelle et combinaison finale", text: "Une voie linéaire directe stabilise l'optimisation (92,19 % avec ce seul réseau de 6,62 M paramètres), avant l'agrégation aux noyaux MKL-KRR qui porte le score test à 92,28 %." }
     ],
     layers: [
-      { name: "18 Projections de modalité (d_i → 256)", role: "Traduisent les 18 718 caractéristiques en 18 jetons comparables", dim: "18 blocs → (B, 18, 256)", params: "4 805 632" },
-      { name: "Jeton CLS + Positions apprises", role: "Identifient chaque modalité et synthétisent la séquence", dim: "(1, 19, 256)", params: "5 120" },
-      { name: "Transformer Pre-LN (3 couches, 8 têtes)", role: "Croise les indices visuels, vocaux et textuels par attention", dim: "(B, 19, 256) → (B, 19, 256)", params: "1 581 312" },
-      { name: "Pooling attentif + Tête non linéaire (512 → 256 → 5)", role: "Pondère les jetons les plus utiles et prédit les 5 traits", dim: "(B, 512) → (B, 5)", params: "133 894" },
-      { name: "Connexion résiduelle linéaire calibrée (Skip Path)", role: "Relie directement les 18 blocs aux 5 traits OCEAN", dim: "(B, 18 718) → (B, 5)", params: "93 608" }
+      { name: "18 Projections par modalité (d_i → 256)", role: "Alignent les 18 718 caractéristiques dans un espace commun de taille 256", dim: "18 blocs → (B, 18, 256)", params: "4 805 632" },
+      { name: "Vecteur de synthèse CLS + encodage de position", role: "Identifient chaque modalité et agrègent la séquence globale", dim: "(1, 19, 256)", params: "5 120" },
+      { name: "Encodeur Transformer (3 couches, 8 têtes)", role: "Croise les informations visuelles, vocales et textuelles", dim: "(B, 19, 256) → (B, 19, 256)", params: "1 581 312" },
+      { name: "Pooling attentif + Tête non linéaire (512 → 256 → 5)", role: "Pondère les modalités les plus informatives et estime les 5 traits", dim: "(B, 512) → (B, 5)", params: "133 894" },
+      { name: "Connexion résiduelle linéaire", role: "Relie directement les 18 blocs aux cinq sorties OCEAN", dim: "(B, 18 718) → (B, 5)", params: "93 608" }
     ],
-    footer: "Extension hors ligne sur GPU Tesla T4 · Zéro fuite de données, 92,28 % sur les 219 locuteurs jamais vus."
+    footer: "Extension hors ligne sur GPU Tesla T4 · 92,28 % sur les 219 locuteurs inédits, zéro fuite de test."
   }
 };
 
@@ -1301,16 +1321,16 @@ function configureVersion() {
   $("xrayRL").hidden = v !== "4";
 
   const titles = {
-    "1": "Dosage voix vs texte appris par la porte",
-    "2": "Image sonore lue par ResNet (spectrogramme)",
-    "3": "Reconstruction VAE et détection de bruit",
+    "1": "Pondération audio vs texte apprise par la porte",
+    "2": "Spectrogramme Log-Mel analysé par ResNet",
+    "3": "Reconstruction VAE et détection de bruit OOD",
     "4": "Probabilités de décision de la politique RL"
   };
   const notes = {
-    "1": "Indique en temps réel quelle part du profil provient de votre voix par rapport à vos mots.",
-    "2": "Les réseaux de vision ResNet-18 et ResNet-34 lisent cette image sonore avec un pas adapté aux fréquences vocales (90,63 % en test).",
+    "1": "Indique en direct le poids accordé aux descripteurs acoustiques face au contenu lexical.",
+    "2": "ResNet-18 et ResNet-34 lisent ce spectrogramme avec un premier pas adapté aux fréquences vocales (90,63 % en test).",
     "3": "Reconstruit le spectrogramme pour bloquer les bruits non vocaux (0,893 AUROC) tout en maintenant 90,36 % sans texte.",
-    "4": "Choisit le style le plus stable sur la durée (retour +1,72, 0,01 bascule, 97,1 % de refus des sirènes)."
+    "4": "Choisit le style le plus stable sur plusieurs tours (retour +1,72, 0,01 bascule, 97,1 % de rejet des sirènes)."
   };
   $("xrayTitle").textContent = titles[v] || "Signal interne";
   $("xrayNote").textContent = notes[v] || "";
@@ -1408,15 +1428,15 @@ function renderBenchmark(data) {
   const barPct = acc => Math.max(8, Math.min(100, ((acc * 100 - 87.5) / 5.2) * 100)).toFixed(0);
 
   const rows = [
-    { cls: "ref", v: "Constante", m: "Moyenne d'entraînement (5 params)", score: "88,14 %", bar: barPct(0.8814), barCls: "ref", extra: "r = 0,000", unseen: "88,24 %", note: "Plancher sans apprentissage", arch: "", link: "" },
-    { cls: "", v: "Momo v1 (W2)", m: "MLP résiduel à porte (537 k params)", score: pct(v1.one_minus_mae), bar: barPct(v1.one_minus_mae), barCls: "", extra: `r = ${v1.pearson.toFixed(3).replace(".", ",")}`, unseen: "90,48 %", note: "Équilibre appris 67 % voix / 33 % texte", arch: "1", link: VERSION_FR["1"].notebook },
-    { cls: "hi", v: "Momo v2 (W3)", m: "ResNet-18/34 fp + TextCNN (35,7 M)", score: pct(v2.one_minus_mae), bar: barPct(v2.one_minus_mae), barCls: "", extra: `r = ${v2.pearson.toFixed(3).replace(".", ",")}`, unseen: "90,62 %", note: "Meilleur CPU temps réel + Grad-CAM", arch: "2", link: VERSION_FR["2"].notebook },
-    { cls: "", v: "Momo v3 (W4)", m: "VAE multimodal MVAE (1,25 M / graine)", score: pct(v3.one_minus_mae), bar: barPct(v3.one_minus_mae), barCls: "", extra: `${v3Ood.toFixed(3).replace(".", ",")} OOD`, unseen: "90,58 %", note: "Filtre 100 bruits ESC-50 · 90,36 % sans texte", arch: "3", link: VERSION_FR["3"].notebook },
-    { cls: "hi", v: "Momo v4 (W5)", m: "Politique Deep RL PRL + PPO (20 359)", score: `Retour +${ppo.mean_return.toFixed(2).replace(".", ",")}`, bar: 92, barCls: "top", extra: `Inst. ${ppo.whiplash_per_conv.toFixed(2).replace(".", ",")}`, unseen: `${(siren*100).toFixed(1).replace(".", ",")} % sirènes`, note: "Ton stable multi-tours · 86,8 % reprise erreur", arch: "4", link: VERSION_FR["4"].notebook },
-    { cls: "", v: "v2+ Voix+Txt", m: "WavLM + W2V-Emo + BGE (GPU)", score: pct(sAt.one_minus_mae), bar: barPct(sAt.one_minus_mae), barCls: "", extra: `r = ${sAt.pearson.toFixed(3).replace(".", ",")}`, unseen: "91,44 %", note: "Plafond vocal sans caméra (R² = 42,1 %)", arch: "2p", link: benchNb },
-    { cls: "ref", v: "Réf. 2025", m: "Ouarka et al. · 4 flux vidéo (194 M)", score: "91,70 %", bar: barPct(0.9170), barCls: "ref", extra: "4 flux vidéo", unseen: "Non publié", note: "Article de référence de l'étude de cas n° 3", arch: "", link: "" },
-    { cls: "", v: "v2+ WideXAttn", m: "Transformer Cross-Attn (6,62 M)", score: pct(sWx.one_minus_mae), bar: barPct(sWx.one_minus_mae), barCls: "top", extra: `r = ${sWx.pearson.toFixed(3).replace(".", ",")}`, unseen: "92,17 %", note: "Un seul réseau 4 flux (29× plus compact)", arch: "2p", link: benchNb },
-    { cls: "hi", v: "v2+ 4 Flux", m: "WideXAttn + ResMLP + MKL-KRR (GPU)", score: pct(sA4.one_minus_mae), bar: barPct(sA4.one_minus_mae), barCls: "top", extra: `r = ${sA4.pearson.toFixed(3).replace(".", ",")}`, unseen: "92,28 %", note: "Score complet 4 flux (R² = 56,0 %, IC [92,12 ; 92,44])", arch: "2p", link: benchNb },
+    { cls: "ref", v: "Constante", m: "Moyenne d'entraînement (5 params)", score: "88,14 %", bar: barPct(0.8814), barCls: "ref", extra: "0,000", unseen: "88,24 %", note: "Plancher sans apprentissage", arch: "", link: "" },
+    { cls: "", v: "Momo v1 (W2)", m: "MLP multimodal résiduel (537 k params)", score: pct(v1.one_minus_mae), bar: barPct(v1.one_minus_mae), barCls: "", extra: v1.pearson.toFixed(3).replace(".", ","), unseen: "90,48 %", note: "Pondération apprise 67 % audio / 33 % texte", arch: "1", link: VERSION_FR["1"].notebook },
+    { cls: "hi", v: "Momo v2 (W3)", m: "ResNet-18/34 fp + TextCNN (35,7 M)", score: pct(v2.one_minus_mae), bar: barPct(v2.one_minus_mae), barCls: "", extra: v2.pearson.toFixed(3).replace(".", ","), unseen: "90,62 %", note: "Meilleure précision CPU + Grad-CAM", arch: "2", link: VERSION_FR["2"].notebook },
+    { cls: "", v: "Momo v3 (W4)", m: "VAE multimodal MVAE (1,25 M / graine)", score: pct(v3.one_minus_mae), bar: barPct(v3.one_minus_mae), barCls: "", extra: v3.pearson.toFixed(3).replace(".", ","), unseen: "90,58 %", note: `Filtre bruit ${v3Ood.toFixed(3).replace(".", ",")} AUROC · 90,36 % sans texte`, arch: "3", link: VERSION_FR["3"].notebook },
+    { cls: "hi", v: "Momo v4 (W5)", m: "Pile v2 + v3 + Politique RL (20 359)", score: pct(v2.one_minus_mae), bar: barPct(v2.one_minus_mae), barCls: "", extra: v2.pearson.toFixed(3).replace(".", ","), unseen: "90,62 %", note: `Contrôle multi-tours : retour +${ppo.mean_return.toFixed(2).replace(".", ",")}, ${(siren*100).toFixed(1).replace(".", ",")} % sirènes`, arch: "4", link: VERSION_FR["4"].notebook },
+    { cls: "", v: "v2+ Audio+Txt", m: "WavLM + W2V-Emo + BGE (GPU)", score: pct(sAt.one_minus_mae), bar: barPct(sAt.one_minus_mae), barCls: "", extra: sAt.pearson.toFixed(3).replace(".", ","), unseen: "91,44 %", note: "Plafond vocal sans caméra (R² = 42,1 %)", arch: "2p", link: benchNb },
+    { cls: "ref", v: "Réf. 2025", m: "Ouarka et al. · 4 flux vidéo (194 M)", score: "91,70 %", bar: barPct(0.9170), barCls: "ref", extra: "Non publié", unseen: "Non publié", note: "Article de référence (4 flux vidéo)", arch: "", link: "" },
+    { cls: "", v: "v2+ WideXAttn", m: "Transformer Cross-Attn (6,62 M)", score: pct(sWx.one_minus_mae), bar: barPct(sWx.one_minus_mae), barCls: "top", extra: sWx.pearson.toFixed(3).replace(".", ","), unseen: "92,17 %", note: "Réseau unique 4 flux (29× plus compact)", arch: "2p", link: benchNb },
+    { cls: "hi", v: "v2+ 4 Flux", m: "WideXAttn + ResMLP + MKL-KRR (GPU)", score: pct(sA4.one_minus_mae), bar: barPct(sA4.one_minus_mae), barCls: "top", extra: sA4.pearson.toFixed(3).replace(".", ","), unseen: "92,28 %", note: "Fusion complète 4 flux (R² = 56,0 %, IC [92,12 ; 92,44])", arch: "2p", link: benchNb },
   ];
 
   for (const row of rows) {
@@ -1455,7 +1475,7 @@ function renderArchModal(archKey) {
   }
   $("archMetaRow").innerHTML = spec.pills.map(p => `<span class="arch-pill${p.hi ? " hi" : ""}">${p.text}</span>`).join("");
   $("archSvgBox").innerHTML = spec.svg;
-  $("archWhy").innerHTML = `<strong>${spec.why.split("?")[0]} ?</strong>${spec.why.slice(spec.why.indexOf("?") + 1)}`;
+  $("archWhy").innerHTML = `<strong>${spec.why.split(":")[0]} :</strong>${spec.why.slice(spec.why.indexOf(":") + 1)}`;
   $("archSteps").innerHTML = spec.steps.map((s, idx) =>
     `<div class="step-card"><div class="step-head"><span class="step-num">${idx + 1}</span><span>${s.title}</span></div><p>${s.text}</p></div>`
   ).join("");
@@ -1620,7 +1640,7 @@ function renderProfile(result) {
   if (v === "2") {
     $("xrayV1").hidden = effectiveV !== "1";
     $("xraySpec").hidden = effectiveV !== "2";
-    $("xrayTitle").textContent = effectiveV === "1" ? "Porte voix vs texte (v1)" : "Image sonore lue par ResNet";
+    $("xrayTitle").textContent = effectiveV === "1" ? "Pondération audio vs texte (v1)" : "Spectrogramme Log-Mel analysé par ResNet";
   }
   if (effectiveV === "1" && result.gate) {
     const aPct = Math.round(result.gate.audio * 100), tPct = 100 - aPct;
