@@ -391,13 +391,13 @@
 <div id="benchModal" hidden role="dialog" aria-modal="true" aria-labelledby="benchTitle">
   <div class="modal-card">
     <div class="modal-top">
-      <h2 id="benchTitle">ChaLearn V2 benchmark (v1 to v4)</h2>
+      <h2 id="benchTitle">ChaLearn V2 benchmark (v1 to v4 &amp; v2+)</h2>
       <div style="display:flex;gap:8px;align-items:center;">
         <a class="link-btn" href="https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb" target="_blank" rel="noopener noreferrer">Full benchmark Colab</a>
         <button type="button" id="closeBench">Close</button>
       </div>
     </div>
-    <p style="margin:0 0 16px;color:var(--muted);font-size:13.5px;">All four versions use the same 6,000 / 2,000 / 2,000 ChaLearn splits with audio and text only (no video).</p>
+    <p style="margin:0 0 16px;color:var(--muted);font-size:13.5px;">All versions share the same 6,000 / 2,000 / 2,000 ChaLearn splits. v1–v4 run live on CPU with audio+text; v2+ benchmarks GPU foundation extensions.</p>
     <div class="scroll">
       <table class="bench-table">
         <thead><tr><th>Version</th><th>Architecture</th><th class="num">Primary</th><th class="num">Secondary</th><th>Key capability</th><th>Notebook</th></tr></thead>
@@ -614,13 +614,20 @@ function renderBenchmark(data) {
   const siren = data?.v4_rl?.anthropic_4pillar_eval?.[rlKey]?.pillar3_static_honeypots?.ood_siren_pass_rate ?? 0.971;
   const retSign = ppo.mean_return >= 0 ? "+" : "";
   const nb = id => (versionsData.find(x => x.id === id)?.notebook || "#");
+  const sAt = data?.v2plus_multimodal?.streams?.audio_text?.test || { one_minus_mae: 0.91128, pearson: 0.6477 };
+  const sWx = data?.v2plus_multimodal?.streams?.single_wxattn?.test || { one_minus_mae: 0.92192, pearson: 0.7399 };
+  const sA4 = data?.v2plus_multimodal?.streams?.all4?.test || { one_minus_mae: 0.92285, pearson: 0.7478 };
+  const benchNb = "https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb";
   const rows = [
     { cls: "", v: "Baseline", a: "Constant train mean", p: "88.14%", s: "r = 0.000", note: "No speaker signal", link: "" },
     { cls: "", v: "v1 (W2)", a: "Gated ResMLP", p: (v1.one_minus_mae*100).toFixed(2) + "%", s: `r = ${v1.pearson.toFixed(3)}`, note: "67% audio / 33% text gate", link: nb("1") },
-    { cls: "hi", v: "v2 (W3)", a: "ResNet-18/34 fp + TextCNN", p: (v2.one_minus_mae*100).toFixed(2) + "%", s: `r = ${v2.pearson.toFixed(3)}`, note: "Best OCEAN accuracy + Grad-CAM", link: nb("2") },
+    { cls: "hi", v: "v2 (W3)", a: "ResNet-18/34 fp + TextCNN", p: (v2.one_minus_mae*100).toFixed(2) + "%", s: `r = ${v2.pearson.toFixed(3)}`, note: "Best live CPU OCEAN accuracy + Grad-CAM", link: nb("2") },
     { cls: "", v: "v3 (W4)", a: "PoE MVAE (deployed)", p: (v3.one_minus_mae*100).toFixed(2) + "%", s: `${v3Ood.toFixed(3)} OOD`, note: "90.36% no-text (DB-VAE: 90.45%, 0.905 OOD)", link: nb("3") },
     { cls: "hi", v: "v4 (W5)", a: "PRL + C5-Balanced PPO", p: `Ret ${retSign}${ppo.mean_return.toFixed(2)}`, s: `Whip ${ppo.whiplash_per_conv.toFixed(2)}`, note: `Active align ${(ppo.alignment_when_active*100).toFixed(0)}% · ${(siren*100).toFixed(1)}% siren OOD`, link: nb("4") },
+    { cls: "", v: "v2+ (Audio+Text)", a: "WavLM + W2V-Emo + BGE (GPU)", p: (sAt.one_minus_mae*100).toFixed(2) + "%", s: `r = ${sAt.pearson.toFixed(3)}`, note: "Camera-free foundation ceiling (Unseen 91.44%)", link: benchNb },
     { cls: "", v: "Reference", a: "Ouarka et al. (2025, 194M)", p: "91.70%", s: "4 streams", note: "Full video + face + audio + text", link: "" },
+    { cls: "", v: "v2+ WideXAttn", a: "Cross-Attn Transformer (6.6M)", p: (sWx.one_minus_mae*100).toFixed(2) + "%", s: `r = ${sWx.pearson.toFixed(3)}`, note: "Single 4-stream DL model (Unseen 92.17%)", link: benchNb },
+    { cls: "hi", v: "v2+ (4-Stream)", a: "WideXAttn + MKL-KRR (GPU)", p: (sA4.one_minus_mae*100).toFixed(2) + "%", s: `r = ${sA4.pearson.toFixed(3)}`, note: "4-stream multimodal (R² 56.0%, Unseen 92.28%)", link: benchNb },
   ];
   for (const row of rows) {
     const tr = document.createElement("tr");

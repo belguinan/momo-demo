@@ -73,7 +73,7 @@
     ]
   },
   "v1_mlp": {
-    "workshop": "Workshop 2 \u2014 Foundations & Regularization (Multimodal Gated ResMLP + Audio/Text Ensemble)",
+    "workshop": "Workshop 2 — Foundations & Regularization (Multimodal Gated ResMLP + Audio/Text Ensemble)",
     "val": {
       "one_minus_mae": 0.903565526008606,
       "pearson": 0.539667599638327,
@@ -344,7 +344,7 @@
     ]
   },
   "v2_cnn": {
-    "workshop": "Workshop 3 \u2014 Deep Computer Vision & Transfer Learning (2D Mel-Spectrogram ResNet-18/34 fp + Multi-Scale TextCNN + Grad-CAM)",
+    "workshop": "Workshop 3 — Deep Computer Vision & Transfer Learning (2D Mel-Spectrogram ResNet-18/34 fp + Multi-Scale TextCNN + Grad-CAM)",
     "val": {
       "one_minus_mae": 0.9067349433898926,
       "pearson": 0.5860036094453246,
@@ -616,7 +616,7 @@
     }
   },
   "v3_dbvae": {
-    "workshop": "Workshop 4 \u2014 Deep Generative Modeling (Disentangled Multimodal PoE MVAE / DB-VAE + Real ESC-50 OOD Gating)",
+    "workshop": "Workshop 4 — Deep Generative Modeling (Disentangled Multimodal PoE MVAE / DB-VAE + Real ESC-50 OOD Gating)",
     "selected_variant": "MVAE",
     "mvae_test": {
       "one_minus_mae": 0.9043351411819458,
@@ -1115,7 +1115,7 @@
         "overcaution_rate": 0.7493326862412036,
         "flat_guess_error": 0.15291529152915292
       },
-      "PRL Ablation: Additive (R + w\u00b7G)": {
+      "PRL Ablation: Additive (R + w·G)": {
         "mean_return": 3.1816800000000005,
         "std_return": 5.197237821920409,
         "whiplash_per_conv": 0.003,
@@ -1126,7 +1126,7 @@
         "overcaution_rate": 0.032273719970880854,
         "flat_guess_error": 0.6325632563256326
       },
-      "PRL Ablation: Mean-Gap (R \u00b7 G_mean)": {
+      "PRL Ablation: Mean-Gap (R · G_mean)": {
         "mean_return": 2.90873,
         "std_return": 5.0962075003967415,
         "whiplash_per_conv": 0.0,
@@ -1137,7 +1137,7 @@
         "overcaution_rate": 0.012132977432661975,
         "flat_guess_error": 0.641914191419142
       },
-      "MIT PRL Student (R \u00b7 G_jump + Gate)": {
+      "MIT PRL Student (R · G_jump + Gate)": {
         "mean_return": 1.6992200000000002,
         "std_return": 4.347453023506983,
         "whiplash_per_conv": 0.0,
@@ -1260,7 +1260,7 @@
         "overcaution_rate": 0.6852207293666027,
         "flat_guess_error": 0.23672566371681417
       },
-      "PRL Ablation: Additive (R + w\u00b7G)": {
+      "PRL Ablation: Additive (R + w·G)": {
         "mean_return": 1.5771800000000002,
         "std_return": 5.4833408472937375,
         "whiplash_per_conv": 0.014,
@@ -1271,7 +1271,7 @@
         "overcaution_rate": 0.044145873320537425,
         "flat_guess_error": 0.706858407079646
       },
-      "PRL Ablation: Mean-Gap (R \u00b7 G_mean)": {
+      "PRL Ablation: Mean-Gap (R · G_mean)": {
         "mean_return": 1.4432600000000002,
         "std_return": 5.324932654259582,
         "whiplash_per_conv": 0.003,
@@ -1282,7 +1282,7 @@
         "overcaution_rate": 0.041746641074856046,
         "flat_guess_error": 0.7112831858407079
       },
-      "MIT PRL Student (R \u00b7 G_jump + Gate)": {
+      "MIT PRL Student (R · G_jump + Gate)": {
         "mean_return": 0.9107799999999999,
         "std_return": 4.565781137067348,
         "whiplash_per_conv": 0.004,
@@ -2177,7 +2177,7 @@
           "adversarial_mean_return": 2.5257500000000004
         }
       },
-      "MIT PRL Student (R \u00b7 G_jump + Gate)": {
+      "MIT PRL Student (R · G_jump + Gate)": {
         "pillar1_heldout": {
           "mean_return": 0.9107799999999999,
           "std_return": 4.565781137067348,
@@ -3140,6 +3140,497 @@
         "eval_mean": 172.65,
         "eval_std": 11.0511311638221
       }
+    }
+  },
+  "v2plus_multimodal": {
+    "description": "Momo v2+ multimodal foundation extensions evaluated on the exact ChaLearn First Impressions V2 official splits (6,000 train / 2,000 validation / 2,000 test; 219 unseen-source test speakers).",
+    "protocol": {
+      "splits": "ChaLearn First Impressions V2 official 6,000 train / 2,000 validation / 2,000 test (219 unseen-source speakers)",
+      "selection": "All scalers, L2 centering means, hyperparameters, neural checkpoints, and simplex ensemble weights fit/selected strictly on Train/Validation; held-out Test evaluated once after freeze.",
+      "backbones": {
+        "scene": [
+          "google/siglip-base-patch16-224",
+          "facebook/dinov2-base",
+          "openai/clip-vit-large-patch14"
+        ],
+        "face": [
+          "OpenCV SSD ResNet-10 (640x360 keyframes)",
+          "google/siglip-base-patch16-224",
+          "openai/clip-vit-large-patch14",
+          "trpakov/vit-face-expression"
+        ],
+        "audio": [
+          "microsoft/wavlm-base-plus",
+          "audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim",
+          "Workshop-3 ResNet-18/34 fp (2D Mel-Spectrogram CNN)",
+          "994-D acoustic tabular"
+        ],
+        "text": [
+          "BAAI/bge-base-en-v1.5",
+          "cardiffnlp/twitter-roberta-base-sentiment-latest",
+          "j-hartmann/emotion-english-distilroberta-base",
+          "Workshop-3 PureTextCNN"
+        ]
+      },
+      "speaker_disjoint_train_5fold_all4_mkl_krr": 0.917,
+      "speaker_disjoint_train_5fold_pearson": 0.7012,
+      "face_detection_rate_mean": 0.9972,
+      "extraction_time_min": 53.1,
+      "hardware": "Google Colab Tesla T4 (15.4 GB VRAM)"
+    },
+    "model_params": {
+      "paper_ref_4stream": 193967856,
+      "crossattn_all4": 4277958,
+      "widexattn_skip_all4": 6619566,
+      "gated_resmlp_all4": 3996967
+    },
+    "paper_ref_per_stream": {
+      "text": {
+        "mean": 0.8833,
+        "per_trait_acc": [
+          0.8853,
+          0.878,
+          0.8793,
+          0.894,
+          0.8802
+        ]
+      },
+      "audio": {
+        "mean": 0.9005,
+        "per_trait_acc": [
+          0.9032,
+          0.8991,
+          0.8986,
+          0.9041,
+          0.8978
+        ]
+      },
+      "face": {
+        "mean": 0.9105,
+        "per_trait_acc": [
+          0.9082,
+          0.9148,
+          0.9121,
+          0.9106,
+          0.9068
+        ]
+      },
+      "scene": {
+        "mean": 0.9119,
+        "per_trait_acc": [
+          0.9101,
+          0.9168,
+          0.9114,
+          0.9115,
+          0.9098
+        ]
+      },
+      "all4": {
+        "mean": 0.917,
+        "per_trait_acc": [
+          0.915,
+          0.9227,
+          0.9181,
+          0.9144,
+          0.9152
+        ]
+      }
+    },
+    "val_cv_5fold": {
+      "text": 0.89292,
+      "audio": 0.91208,
+      "face": 0.91627,
+      "scene": 0.91747,
+      "audio_text": 0.91217,
+      "all4_pure_dl": 0.92211,
+      "all4": 0.92317
+    },
+    "selected_weights": {
+      "text": {
+        "add_exp": 0.2722,
+        "prod_exp": 0.1157,
+        "svr": 0.2711,
+        "wxattn": 0.0978,
+        "v2_tcnn": 0.2432
+      },
+      "audio": {
+        "add_exp": 0.0192,
+        "prod_rbf": 0.3145,
+        "xattn": 0.145,
+        "wxattn": 0.2432,
+        "v2_r18": 0.1282,
+        "v2_r34": 0.1499
+      },
+      "face": {
+        "add_exp": 0.2983,
+        "prbf2": 0.2114,
+        "xattn": 0.4902
+      },
+      "scene": {
+        "add_exp": 0.0395,
+        "prbf2": 0.5434,
+        "xattn": 0.4171
+      },
+      "audio_text": {
+        "at_xattn": 0.0617,
+        "at_wxattn": 0.0102,
+        "aud_best": 0.9033,
+        "v2_full": 0.0248
+      },
+      "all4_pure_dl": {
+        "all4_xattn": 0.3069,
+        "all4_wxattn": 0.6614,
+        "all4_resmlp": 0.0317
+      },
+      "all4": {
+        "all4_wxattn": 0.2466,
+        "all4_resmlp": 0.1993,
+        "all4_prbf2": 0.2341,
+        "scene_spec": 0.128,
+        "face_spec": 0.0606,
+        "audio_spec": 0.1305
+      }
+    },
+    "streams": {
+      "text": {
+        "label": "Text Only (Momo v2+)",
+        "val": {
+          "one_minus_mae": 0.89303,
+          "pearson": 0.3613,
+          "per_trait_acc": [
+            0.8925,
+            0.8884,
+            0.8897,
+            0.9042,
+            0.8903
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.89045,
+          "pearson": 0.3573,
+          "r2": 0.129,
+          "top1_trait": 0.32,
+          "top2_trait": 0.56,
+          "per_trait_acc": [
+            0.8916,
+            0.8883,
+            0.8859,
+            0.8992,
+            0.8872
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.8945
+        },
+        "test_ci95": [
+          0.8878,
+          0.8931
+        ]
+      },
+      "audio": {
+        "label": "Audio Only (Momo v2+)",
+        "val": {
+          "one_minus_mae": 0.91223,
+          "pearson": 0.642,
+          "per_trait_acc": [
+            0.9127,
+            0.9108,
+            0.912,
+            0.9142,
+            0.9115
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.91129,
+          "pearson": 0.6478,
+          "r2": 0.422,
+          "top1_trait": 0.372,
+          "top2_trait": 0.622,
+          "per_trait_acc": [
+            0.9127,
+            0.9113,
+            0.9107,
+            0.9112,
+            0.9106
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9142
+        },
+        "test_ci95": [
+          0.9094,
+          0.9132
+        ]
+      },
+      "audio_text": {
+        "label": "Audio+Text Camera-Free (Momo v2+)",
+        "val": {
+          "one_minus_mae": 0.91223,
+          "pearson": 0.6422,
+          "per_trait_acc": [
+            0.9127,
+            0.9108,
+            0.9119,
+            0.9142,
+            0.9115
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.91128,
+          "pearson": 0.6477,
+          "r2": 0.421,
+          "top1_trait": 0.371,
+          "top2_trait": 0.622,
+          "per_trait_acc": [
+            0.9126,
+            0.9113,
+            0.9107,
+            0.9112,
+            0.9106
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9144
+        },
+        "test_ci95": [
+          0.9093,
+          0.9132
+        ]
+      },
+      "face": {
+        "label": "Face Only (Momo v2+)",
+        "val": {
+          "one_minus_mae": 0.91639,
+          "pearson": 0.6761,
+          "per_trait_acc": [
+            0.9141,
+            0.9223,
+            0.9157,
+            0.9166,
+            0.9132
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.916,
+          "pearson": 0.6876,
+          "r2": 0.476,
+          "top1_trait": 0.451,
+          "top2_trait": 0.678,
+          "per_trait_acc": [
+            0.9145,
+            0.9233,
+            0.9167,
+            0.915,
+            0.9105
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9129
+        },
+        "test_ci95": [
+          0.9141,
+          0.9178
+        ]
+      },
+      "scene": {
+        "label": "Scene Only (Momo v2+)",
+        "val": {
+          "one_minus_mae": 0.91752,
+          "pearson": 0.6919,
+          "per_trait_acc": [
+            0.9165,
+            0.9229,
+            0.9166,
+            0.9184,
+            0.9133
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.91754,
+          "pearson": 0.7017,
+          "r2": 0.495,
+          "top1_trait": 0.454,
+          "top2_trait": 0.675,
+          "per_trait_acc": [
+            0.916,
+            0.9258,
+            0.9174,
+            0.9157,
+            0.9128
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9131
+        },
+        "test_ci95": [
+          0.9157,
+          0.9193
+        ]
+      },
+      "single_xattn": {
+        "label": "4-Stream CrossAttnNet (4.28M)",
+        "val": {
+          "one_minus_mae": 0.92147,
+          "pearson": 0.7252,
+          "per_trait_acc": [
+            0.9194,
+            0.9262,
+            0.9214,
+            0.9202,
+            0.9203
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.92068,
+          "pearson": 0.7315,
+          "r2": 0.536,
+          "top1_trait": 0.451,
+          "top2_trait": 0.688,
+          "per_trait_acc": [
+            0.9192,
+            0.9271,
+            0.9212,
+            0.9175,
+            0.9184
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9204
+        },
+        "test_ci95": [
+          0.919,
+          0.9223
+        ]
+      },
+      "single_wxattn": {
+        "label": "4-Stream WideXAttn+Skip (6.62M)",
+        "val": {
+          "one_minus_mae": 0.922
+        },
+        "test": {
+          "one_minus_mae": 0.92192,
+          "pearson": 0.7399,
+          "r2": 0.549,
+          "top1_trait": 0.461,
+          "top2_trait": 0.69,
+          "per_trait_acc": [
+            0.9207,
+            0.9282,
+            0.9223,
+            0.919,
+            0.9195
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9217
+        },
+        "test_ci95": [
+          0.9203,
+          0.9235
+        ]
+      },
+      "all4_pure_dl": {
+        "label": "4-Stream Pure Deep Learning Ensemble",
+        "val": {
+          "one_minus_mae": 0.92213,
+          "pearson": 0.7299,
+          "per_trait_acc": [
+            0.9203,
+            0.9268,
+            0.922,
+            0.9208,
+            0.9208
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.92183,
+          "pearson": 0.7397,
+          "r2": 0.549,
+          "top1_trait": 0.462,
+          "top2_trait": 0.7,
+          "per_trait_acc": [
+            0.9205,
+            0.9281,
+            0.9222,
+            0.9189,
+            0.9194
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9217
+        },
+        "test_ci95": [
+          0.9202,
+          0.9234
+        ]
+      },
+      "all4": {
+        "label": "4-Stream Momo v2+ (Full Multimodal)",
+        "val": {
+          "one_minus_mae": 0.92332,
+          "pearson": 0.7385,
+          "per_trait_acc": [
+            0.9216,
+            0.928,
+            0.9231,
+            0.922,
+            0.9219
+          ]
+        },
+        "test": {
+          "one_minus_mae": 0.92285,
+          "pearson": 0.7478,
+          "r2": 0.56,
+          "top1_trait": 0.46,
+          "top2_trait": 0.695,
+          "per_trait_acc": [
+            0.9216,
+            0.9294,
+            0.9231,
+            0.9199,
+            0.9202
+          ]
+        },
+        "unseen_219": {
+          "one_minus_mae": 0.9228
+        },
+        "test_ci95": [
+          0.9212,
+          0.9244
+        ]
+      }
+    },
+    "paired_ci_5000boot": {
+      "all4_vs_v1": [
+        0.0181,
+        0.0217,
+        1.0
+      ],
+      "all4_vs_v2": [
+        0.0149,
+        0.0182,
+        1.0
+      ],
+      "all4_vs_v3": [
+        0.0168,
+        0.0203,
+        1.0
+      ],
+      "audio_text_vs_v2": [
+        0.0038,
+        0.006,
+        1.0
+      ],
+      "widexattn_vs_v2": [
+        0.0138,
+        0.0174,
+        1.0
+      ]
+    },
+    "p_above_9170_5000boot": {
+      "all4": 1.0,
+      "single_wxattn": 1.0,
+      "single_xattn": 1.0
     }
   }
 }
