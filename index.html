@@ -328,7 +328,7 @@
   .rl-pct { font: 600 11px var(--mono); color: var(--ink); }
   .rl-lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
 
-  /* Always-Visible Benchmark Section */
+  /* Comparative Benchmark Modal */
   .bench-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .kpi-box {
     background: var(--subtle); border: 1px solid var(--border); border-radius: 12px;
@@ -351,6 +351,8 @@
 
   .bench-table tr.hi { background: #F0F6FC; }
   .bench-table tr.ref { background: #FAFBFC; color: var(--ink-soft); }
+  .bench-table th, .bench-table td { padding: 8px 9px; font-size: 13px; }
+  .bench-table td:first-child { white-space: nowrap; }
   .score-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 110px; }
   .score-strong { font: 700 13.5px/1 var(--mono); color: var(--ink); }
   .score-bar-track { width: 104px; height: 6px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
@@ -398,6 +400,7 @@
     padding: 24px 28px; box-shadow: var(--shadow-modal);
     display: flex; flex-direction: column; gap: 16px;
   }
+  .modal-card.wide { width: min(1160px, 100%); }
   .modal-card > * { flex-shrink: 0; }
   .modal-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
   .modal-top h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
@@ -498,7 +501,10 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
           <span id="openArchTopLbl">Voir l'architecture</span>
         </button>
-        <button type="button" id="jumpBench" class="btn-ghost">Benchmark</button>
+        <button type="button" id="openBench" class="btn-ghost">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Benchmark</span>
+        </button>
         <a id="activeNotebook" class="btn-colab" target="_blank" rel="noopener noreferrer">
           <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
           <span id="activeNotebookLbl">Ouvrir Colab</span>
@@ -635,70 +641,6 @@
       </section>
     </div>
 
-    <!-- Always-Visible Comparative Benchmark Section -->
-    <section id="benchmarkSection" class="card" aria-labelledby="benchHeading">
-      <div class="card-head">
-        <div style="flex:1 1 340px;min-width:0;">
-          <h2 id="benchHeading" class="card-title" style="font-size:18px;">Comparaison des modèles sur ChaLearn First Impressions V2</h2>
-          <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted);">Tous les modèles partagent exactement le même découpage (6 000 clips d'entraînement, 2 000 de validation, 2 000 de test gelé dont 219 locuteurs inédits) et les mêmes métriques.</p>
-        </div>
-        <a class="btn-colab" href="https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb" target="_blank" rel="noopener noreferrer">
-          <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
-          Ouvrir le notebook Benchmark
-        </a>
-      </div>
-
-      <div class="bench-kpis">
-        <div class="kpi-box">
-          <span class="kpi-label">Précision temps réel CPU (v2 CNN)</span>
-          <span class="kpi-val">90,63 %</span>
-          <span class="kpi-sub">Pearson r = 0,595 · 90,62 % sur 219 locuteurs inédits</span>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-label">Détection de bruit OOD (v3 VAE)</span>
-          <span class="kpi-val">0,893 AUROC</span>
-          <span class="kpi-sub">100 bruits ESC-50 · 90,36 % même sans transcription</span>
-        </div>
-        <div class="kpi-box">
-          <span class="kpi-label">Contrôle multi-tours (v4 Deep RL)</span>
-          <span class="kpi-val">+1,72 retour</span>
-          <span class="kpi-sub">0,01 bascule de ton · 97,1 % de rejet des sirènes</span>
-        </div>
-        <div class="kpi-box featured">
-          <span class="kpi-label">Extension GPU 4 flux (v2+)</span>
-          <span class="kpi-val">92,28 %</span>
-          <span class="kpi-sub">WideXAttn seul : 92,19 % (6,62 M) · Réf. 2025 : 91,70 % (194 M)</span>
-        </div>
-      </div>
-
-      <div class="scroll">
-        <table class="bench-table">
-          <thead>
-            <tr>
-              <th>Version</th>
-              <th>Architecture et paramètres</th>
-              <th class="num">Précision 1 - MAE</th>
-              <th class="num">Pearson r</th>
-              <th class="num">Inédits (219)</th>
-              <th>Rôle et apport</th>
-              <th>Détails</th>
-            </tr>
-          </thead>
-          <tbody id="benchRows"></tbody>
-        </table>
-      </div>
-
-      <div>
-        <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Évaluation dédiée au contrôleur de dialogue multi-tours (Momo v4 · 1 000 conversations de 8 tours avec bruits ESC-50)</div>
-        <div class="rl-strip">
-          <div class="rl-mini"><span class="rl-mini-title">Règle gloutonne (v1)</span><span class="rl-mini-val" style="color:var(--warn-ink);">-3,65</span><span class="rl-mini-sub">2,85 bascules / conv · 0 % rejet sirènes</span></div>
-          <div class="rl-mini"><span class="rl-mini-title">Heuristique manuelle (v2/v3)</span><span class="rl-mini-val">+0,09</span><span class="rl-mini-sub">0,13 bascule / conv · 94,3 % rejet sirènes</span></div>
-          <div class="rl-mini"><span class="rl-mini-title">Double Dueling DQN</span><span class="rl-mini-val">+0,64</span><span class="rl-mini-sub">0,18 bascule / conv · PPO seul : +0,62</span></div>
-          <div class="rl-mini win"><span class="rl-mini-title">Momo v4 (PRL + C5 + PPO)</span><span class="rl-mini-val">+1,72</span><span class="rl-mini-sub">0,01 bascule · 97,1 % sirènes · 86,8 % reprise</span></div>
-        </div>
-      </div>
-    </section>
-
     <!-- Turn History -->
     <section class="card" aria-labelledby="historyTitle">
       <div class="card-head">
@@ -757,6 +699,75 @@
         <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
         <span id="archColabLbl">Ouvrir le notebook Colab</span>
       </a>
+    </div>
+  </div>
+</div>
+
+<!-- On-Demand Comparative Benchmark Modal -->
+<div id="benchModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="benchHeading">
+  <div class="modal-card wide">
+    <div class="modal-top">
+      <div style="flex:1 1 360px;min-width:0;">
+        <h2 id="benchHeading">Comparaison des modèles sur ChaLearn First Impressions V2</h2>
+        <p style="margin:3px 0 0;font-size:13px;color:var(--muted);">Même découpage (6 000 entraînement, 2 000 validation, 2 000 test gelé dont 219 locuteurs inédits) et mêmes métriques pour chaque modèle.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <a class="btn-colab" href="https://colab.research.google.com/github/belguinan/momo-demo/blob/main/notebooks/momo-benchmark-v1-to-v4-colab.ipynb" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="12" viewBox="0 0 36 22" fill="none" aria-hidden="true"><path d="M11 4a7 7 0 1 0 5.3 11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/><path d="M25 18a7 7 0 1 0-5.3-11.6" stroke="#1F1500" stroke-width="3.4" stroke-linecap="round"/></svg>
+          Ouvrir le notebook Benchmark
+        </a>
+        <button type="button" id="closeBench" class="btn-ghost">Fermer</button>
+      </div>
+    </div>
+
+    <div class="bench-kpis">
+      <div class="kpi-box">
+        <span class="kpi-label">Précision temps réel CPU (v2 CNN)</span>
+        <span class="kpi-val">90,63 %</span>
+        <span class="kpi-sub">Pearson r = 0,595 · 90,62 % sur 219 locuteurs inédits</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-label">Détection de bruit OOD (v3 VAE)</span>
+        <span class="kpi-val">0,893 AUROC</span>
+        <span class="kpi-sub">100 bruits ESC-50 · 90,36 % même sans transcription</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-label">Contrôle multi-tours (v4 Deep RL)</span>
+        <span class="kpi-val">+1,72 retour</span>
+        <span class="kpi-sub">0,01 bascule de ton · 97,1 % de rejet des sirènes</span>
+      </div>
+      <div class="kpi-box featured">
+        <span class="kpi-label">Extension GPU 4 flux (v2+)</span>
+        <span class="kpi-val">92,28 %</span>
+        <span class="kpi-sub">WideXAttn seul : 92,19 % (6,62 M) · Réf. 2025 : 91,70 % (194 M)</span>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Architecture et paramètres</th>
+            <th class="num">Précision 1 - MAE</th>
+            <th class="num">Pearson r</th>
+            <th class="num">Inédits (219)</th>
+            <th>Rôle et apport</th>
+            <th>Détails</th>
+          </tr>
+        </thead>
+        <tbody id="benchRows"></tbody>
+      </table>
+    </div>
+
+    <div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:8px;">Évaluation dédiée au contrôleur de dialogue multi-tours (Momo v4 · 1 000 conversations de 8 tours avec bruits ESC-50)</div>
+      <div class="rl-strip">
+        <div class="rl-mini"><span class="rl-mini-title">Règle gloutonne (v1)</span><span class="rl-mini-val" style="color:var(--warn-ink);">-3,65</span><span class="rl-mini-sub">2,85 bascules / conv · 0 % rejet sirènes</span></div>
+        <div class="rl-mini"><span class="rl-mini-title">Heuristique manuelle (v2/v3)</span><span class="rl-mini-val">+0,09</span><span class="rl-mini-sub">0,13 bascule / conv · 94,3 % rejet sirènes</span></div>
+        <div class="rl-mini"><span class="rl-mini-title">Double Dueling DQN</span><span class="rl-mini-val">+0,64</span><span class="rl-mini-sub">0,18 bascule / conv · PPO seul : +0,62</span></div>
+        <div class="rl-mini win"><span class="rl-mini-title">Momo v4 (PRL + C5 + PPO)</span><span class="rl-mini-val">+1,72</span><span class="rl-mini-sub">0,01 bascule · 97,1 % sirènes · 86,8 % reprise</span></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1186,14 +1197,27 @@ const ARCH_SPECS = {
   }
 };
 
-const MIN_SECONDS = 0.8, MAX_SECONDS = 15, PAUSE_SECONDS = 0.45, FINAL_WAIT_MS = 750, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.15, FRAME = 1000 / 30;
+const MIN_SECONDS = 0.8, MAX_SECONDS = 15, PAUSE_SECONDS = 0.45, FINAL_WAIT_MS = 900, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.15, FRAME = 1000 / 30;
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "" : "https://15-235-100-243.sslip.io";
 const KEY_STORAGE = "momo_demo_access_key";
-let demoKey = "", conversation = "", expiresAt = 0, expiryTimer, versionsData = [], benchmarkData = null;
+let demoKey = "", conversation = "", convPromise = null, expiresAt = 0, expiryTimer, versionsData = [], benchmarkData = null;
 const api = (path, options = {}) => fetch(API + path, { ...options, headers: { ...options.headers, "X-Demo-Key": demoKey } });
 const $ = id => document.getElementById(id);
 const speechSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
-let submodel = "v2", turnCount = 0, voiceEnabled = true, speechLang = "en-US";
+let submodel = "v2", turnCount = 0, voiceEnabled = true, speechLang = "en-US", lastPresetText = null;
+
+function ensureAudioContext() {
+  if (!context || context.state === "closed") {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { context = new AC({ sampleRate: VOICE_RATE }); }
+    catch { context = new AC(); }
+    voiceNode = context.createAnalyser();
+    voiceNode.fftSize = 1024;
+    speechData = new Float32Array(1024);
+    voiceNode.connect(context.destination);
+  }
+  return context;
+}
 
 $("soundBtn").onclick = () => {
   voiceEnabled = !voiceEnabled;
@@ -1208,14 +1232,8 @@ $("langBtn").onclick = () => {
 };
 function ensureAudioPlayback() {
   if (!voiceEnabled) return;
-  if (!context) {
-    context = new AudioContext({ sampleRate: VOICE_RATE });
-    voiceNode = context.createAnalyser();
-    voiceNode.fftSize = 1024;
-    speechData = new Float32Array(1024);
-    voiceNode.connect(context.destination);
-  }
-  if (context.state === "suspended") context.resume().catch(() => {});
+  const ctx = ensureAudioContext();
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
 }
 function renderVoiceTags(promptMode, tags) {
   const bar = $("voiceTagsBar");
@@ -1381,11 +1399,15 @@ async function reEvaluateOnVersion(version) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!r.ok || seq !== switchSeq || $("versionChoice").value !== version) return;
+    if (seq !== switchSeq || $("versionChoice").value !== version) return;
+    if (!r.ok) { $("latencyPill").textContent = "Erreur serveur"; return; }
     const pred = await r.json();
     leader = renderProfile(pred);
+    renderVoiceTags(pred.prompt_mode || pred.applied_trait || "neutral", []);
     addHistoryRow(pred, useText || "(test bruit OOD)");
-  } catch {}
+  } catch {
+    if (seq === switchSeq) $("latencyPill").textContent = "Erreur réseau";
+  }
 }
 
 $("versionChoice").onchange = () => {
@@ -1404,11 +1426,12 @@ for (const btn of $("modelSwitch").querySelectorAll("button")) {
     if (latestResult?.comparison?.[submodel]) {
       const alt = latestResult.comparison[submodel];
       leader = renderProfile({ ...latestResult, active_submodel: submodel, scores: alt.scores, leading_trait: alt.leading_trait, applied_trait: alt.leading_trait, model: submodel === "v1" ? "v1 · MLP" : "v2 · CNN 2D" });
+      renderVoiceTags(alt.leading_trait || "neutral", []);
     }
   };
 }
 
-// Always-visible Benchmark Renderer
+// On-Demand Comparative Benchmark Modal Renderer
 function renderBenchmark(data) {
   const tbody = $("benchRows");
   tbody.replaceChildren();
@@ -1455,7 +1478,24 @@ function renderBenchmark(data) {
     tbody.appendChild(tr);
   }
   for (const b of tbody.querySelectorAll("[data-arch]")) {
-    b.onclick = () => openArchitectureModal(b.dataset.arch);
+    b.onclick = () => {
+      $("benchModal").hidden = true;
+      openArchitectureModal(b.dataset.arch);
+    };
+  }
+}
+
+async function openBenchmarkModal() {
+  renderBenchmark(benchmarkData);
+  $("benchModal").hidden = false;
+  if (!benchmarkData && demoKey) {
+    try {
+      const br = await api("/benchmark");
+      if (br.ok) {
+        benchmarkData = await br.json();
+        renderBenchmark(benchmarkData);
+      }
+    } catch {}
   }
 }
 
@@ -1496,8 +1536,15 @@ $("openArchTop").onclick = () => openArchitectureModal($("versionChoice").value)
 $("openArchCard").onclick = () => openArchitectureModal($("versionChoice").value);
 $("closeArch").onclick = () => { $("archModal").hidden = true; };
 $("archModal").onclick = e => { if (e.target === $("archModal")) $("archModal").hidden = true; };
-addEventListener("keydown", e => { if (e.key === "Escape" && !$("archModal").hidden) $("archModal").hidden = true; });
-$("jumpBench").onclick = () => $("benchmarkSection").scrollIntoView({ behavior: "smooth", block: "start" });
+$("openBench").onclick = () => openBenchmarkModal();
+$("closeBench").onclick = () => { $("benchModal").hidden = true; };
+$("benchModal").onclick = e => { if (e.target === $("benchModal")) $("benchModal").hidden = true; };
+addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (!$("archModal").hidden) $("archModal").hidden = true;
+    if (!$("benchModal").hidden) $("benchModal").hidden = true;
+  }
+});
 
 // Animation Engine
 const spring = (x, stiff, damp) => ({ x, to: x, v: 0, stiff, damp });
@@ -1714,17 +1761,22 @@ const say = text => { $("caption").textContent = text; $("caption").classList.to
 
 async function ensureConversation() {
   if (conversation && Date.now() < expiresAt) return true;
-  const r = await api("/conversation", { method: "POST" });
-  if (!r.ok) throw new Error("Impossible d'ouvrir une session.");
-  const d = await r.json();
-  conversation = d.conversation; expiresAt = Date.now() + 3600000;
-  clearTimeout(expiryTimer);
-  expiryTimer = setTimeout(() => { stop(); say("Session expirée. Cliquez sur Momo pour reprendre."); }, 3600000);
-  return true;
+  if (convPromise) return convPromise;
+  convPromise = (async () => {
+    const r = await api("/conversation", { method: "POST" });
+    if (!r.ok) throw new Error("Impossible d'ouvrir une session.");
+    const d = await r.json();
+    conversation = d.conversation; expiresAt = Date.now() + 3600000;
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(() => { stop(); say("Session expirée. Cliquez sur Momo pour reprendre."); }, 3600000);
+    return true;
+  })();
+  try { return await convPromise; }
+  finally { convPromise = null; }
 }
 
 function pcmBuffer(encoded) {
-  if (!context) return null;
+  if (!context || context.state === "closed") return null;
   const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
   const pcm = new Int16Array(bytes.buffer), buf = context.createBuffer(1, pcm.length, VOICE_RATE);
   const ch = buf.getChannelData(0);
@@ -1732,7 +1784,7 @@ function pcmBuffer(encoded) {
   return buf;
 }
 function scheduleAudio(buffer) {
-  if (!buffer || !context || !voiceNode) return Promise.resolve();
+  if (!buffer || !context || context.state === "closed" || !voiceNode) return Promise.resolve();
   const node = context.createBufferSource();
   node.buffer = buffer; node.connect(voiceNode);
   const at = Math.max(context.currentTime + 0.03, nextStart);
@@ -1743,16 +1795,21 @@ function scheduleAudio(buffer) {
   return ended;
 }
 function interrupt() {
-  loud = 0; if (reply) reply.abort();
-  voices.forEach(n => { try { n.stop(); } catch {} }); voices = []; nextStart = 0;
+  loud = 0;
+  if (reply) { reply.abort(); reply = null; }
+  voices.forEach(n => { try { n.stop(); } catch {} });
+  voices = [];
+  nextStart = 0;
 }
 
-async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe = null, textOnly = false, _retried = false }) {
+async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe = null, textOnly = false, resetRl = false, _retried = false }) {
+  interrupt();
   lastTurnArgs = { text, wavBase64, predWindow, demoProbe };
   const id = session;
   const pausedMic = recording && !wavBase64 && !predWindow;
   if (pausedMic) { talking = true; recognition?.stop(); }
   await ensureConversation();
+  if (id !== session) return;
   const control = new AbortController();
   reply = control;
   state = "thinking"; $("stageStatusTxt").textContent = "Analyse en cours...";
@@ -1761,6 +1818,7 @@ async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe =
   try {
     const body = {
       transcript: text, version, submodel, trait: leader, history, text_only: textOnly,
+      ...(resetRl ? { reset_rl: true } : {}),
       ...(wavBase64 ? { audio_base64: wavBase64 } : {}),
       ...(predWindow ? { prediction: predWindow } : {}),
       ...(demoProbe ? { demo_probe: demoProbe } : {}),
@@ -1770,49 +1828,65 @@ async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe =
       headers: { "Content-Type": "application/json", "X-Conversation": conversation },
       body: JSON.stringify(body),
     });
-    if (response.status === 410 && !_retried) { conversation = ""; await ensureConversation(); return sendTurn({ text, wavBase64, predWindow, demoProbe, textOnly, _retried: true }); }
-    if (!response.ok) throw new Error((await response.json()).error || "Erreur serveur");
+    if (response.status === 410 && !_retried) {
+      conversation = "";
+      await ensureConversation();
+      return sendTurn({ text, wavBase64, predWindow, demoProbe, textOnly, resetRl, _retried: true });
+    }
+    if (!response.ok) {
+      let msg = "Erreur serveur";
+      try { msg = (await response.json()).error || msg; } catch {}
+      throw new Error(msg);
+    }
     const reader = response.body.getReader(), decoder = new TextDecoder();
     let pending = "", collectedTags = [], activePromptMode = null;
+    const handleLine = line => {
+      if (!line.trim() || control.signal.aborted || id !== session) return;
+      const item = JSON.parse(line);
+      if (item.error) throw new Error(item.error);
+      if (item.prediction) {
+        leader = renderProfile(item.prediction);
+        activePromptMode = item.prediction.prompt_mode || item.prediction.applied_trait || "neutral";
+        renderVoiceTags(activePromptMode, collectedTags);
+        replyRow = addHistoryRow(item.prediction, text);
+      }
+      if (item.text) {
+        if (item.tags && item.tags.length) {
+          collectedTags = collectedTags.concat(item.tags);
+          renderVoiceTags(activePromptMode, collectedTags);
+        }
+        said = (said + " " + item.text.replace(/\[[^\]]*\]\s*/g, "")).trim();
+        say(said);
+      }
+      if (item.speech_error && !textOnly) {
+        $("stageStatusTxt").textContent = "Texte prêt (voix indisponible)";
+      }
+      if (item.pcm && !textOnly && voiceEnabled) lastAudio = scheduleAudio(pcmBuffer(item.pcm));
+    };
     for (;;) {
       const { done, value } = await reader.read();
-      if (id !== session) return;
+      if (id !== session || control.signal.aborted) return;
       if (done) break;
       pending += decoder.decode(value, { stream: true });
       const lines = pending.split("\n");
       pending = lines.pop();
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        const item = JSON.parse(line);
-        if (item.error) throw new Error(item.error);
-        if (item.prediction) {
-          leader = renderProfile(item.prediction);
-          activePromptMode = item.prediction.prompt_mode || item.prediction.applied_trait || "neutral";
-          renderVoiceTags(activePromptMode, collectedTags);
-          replyRow = addHistoryRow(item.prediction, text);
-        }
-        if (item.text) {
-          if (item.tags && item.tags.length) {
-            collectedTags = collectedTags.concat(item.tags);
-            renderVoiceTags(activePromptMode, collectedTags);
-          }
-          said = (said + " " + item.text.replace(/\[[^\]]*\]\s*/g, "")).trim();
-          say(said);
-        }
-        if (item.pcm && !textOnly) lastAudio = scheduleAudio(pcmBuffer(item.pcm));
-      }
+      for (const line of lines) handleLine(line);
     }
-    await lastAudio;
+    if (pending.trim()) handleLine(pending);
+    if (!control.signal.aborted && id === session) await lastAudio;
   } catch (err) {
-    if (err.name !== "AbortError") say(`Erreur : ${err.message}`);
+    if (err.name !== "AbortError" && reply === control) say(`Erreur : ${err.message}`);
   } finally {
-    if (reply === control) reply = null;
+    const latest = (reply === control);
+    if (latest) reply = null;
     if (said && id === session) {
       if (replyRow) replyRow.textContent = "Momo : " + said;
       history = [...history, { role: "user", content: text || "(noise probe)" }, { role: "assistant", content: said }].slice(-6);
     }
-    if (!recording) { state = "idle"; $("stageStatusTxt").textContent = "Prêt à écouter"; }
-    else if (pausedMic && id === session) listen();
+    if (latest) {
+      if (!recording) { state = "idle"; $("stageStatusTxt").textContent = "Prêt à écouter"; }
+      else if (pausedMic && id === session) listen();
+    }
   }
 }
 
@@ -1821,17 +1895,18 @@ $("textForm").onsubmit = async e => {
   const txt = $("textInput").value.trim();
   if (!txt) return;
   $("textInput").value = "";
-  $("sendBtn").disabled = true;
+  lastPresetText = null;
   ensureAudioPlayback();
-  try { await sendTurn({ text: txt, demoProbe: "text_box", textOnly: !voiceEnabled }); }
-  finally { $("sendBtn").disabled = false; }
+  await sendTurn({ text: txt, demoProbe: "text_box", textOnly: !voiceEnabled });
 };
 for (const btn of document.querySelectorAll(".probe-btn")) {
   btn.onclick = async () => {
-    btn.disabled = true;
+    const probe = btn.dataset.probe;
+    const txt = btn.dataset.text || "";
+    const isNewPersonaPreset = probe === "text_box" && lastPresetText !== null && lastPresetText !== txt;
+    if (probe === "text_box") lastPresetText = txt;
     ensureAudioPlayback();
-    try { await sendTurn({ text: btn.dataset.text || "", demoProbe: btn.dataset.probe, textOnly: !voiceEnabled }); }
-    finally { btn.disabled = false; }
+    await sendTurn({ text: txt, demoProbe: probe, textOnly: !voiceEnabled, resetRl: isNewPersonaPreset });
   };
 }
 
@@ -1878,22 +1953,24 @@ async function finishSegment() {
   resetSegment(); talking = true; settling = true; state = "thinking"; $("stageStatusTxt").textContent = "Analyse en cours..."; recognition?.stop();
   const id = session;
   for (let w = 0; w < FINAL_WAIT_MS && (interim || !heard); w += 25) await new Promise(r => setTimeout(r, 25));
-  if (id !== session) return;
-  const text = interim ? "" : heard.trim();
+  if (id !== session || !context || context.state === "closed") return;
+  const text = (heard + " " + interim).trim();
   const fin = recognition; recognition = null; fin?.abort(); settling = false; heard = interim = "";
   if (text) {
+    const rate = context.sampleRate;
+    lastPresetText = null;
     voiceLog.push({ samples, text });
-    let secs = voiceLog.reduce((s, x) => s + x.samples.length / context.sampleRate, 0);
-    while (voiceLog.length > 1 && secs > MAX_SECONDS) secs -= voiceLog.shift().samples.length / context.sampleRate;
+    let secs = voiceLog.reduce((s, x) => s + x.samples.length / rate, 0);
+    while (voiceLog.length > 1 && secs > MAX_SECONDS) secs -= voiceLog.shift().samples.length / rate;
     const win = new Float32Array(voiceLog.reduce((s, x) => s + x.samples.length, 0)); let wo = 0;
     for (const item of voiceLog) { win.set(item.samples, wo); wo += item.samples.length; }
-    const [b64Turn, b64Win] = await Promise.all([wavBase64(samples, context.sampleRate), secs >= MIN_SECONDS ? wavBase64(win, context.sampleRate) : null]);
-    await sendTurn({ text, wavBase64: b64Turn, predWindow: b64Win ? { wav_base64: b64Win, transcript: voiceLog.map(x => x.text).join(" ") } : null, textOnly: false });
+    const [b64Turn, b64Win] = await Promise.all([wavBase64(samples, rate), secs >= MIN_SECONDS ? wavBase64(win, rate) : null]);
+    await sendTurn({ text, wavBase64: b64Turn, predWindow: b64Win ? { wav_base64: b64Win, transcript: voiceLog.map(x => x.text).join(" ") } : null, textOnly: !voiceEnabled });
   }
   if (id === session) listen();
 }
 function onAudio(e) {
-  if (!recording) { micLevel = 0; return; }
+  if (!recording || !context || context.state === "closed") { micLevel = 0; return; }
   const inp = e.inputBuffer.getChannelData(0), secs = inp.length / context.sampleRate;
   let sum = 0; for (let i = 0; i < inp.length; i++) sum += inp[i] * inp[i];
   const rms = Math.sqrt(sum / inp.length);
@@ -1917,13 +1994,10 @@ async function startMic() {
   const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   if (id !== session) { mic.getTracks().forEach(t => t.stop()); return; }
   stream = mic;
-  if (!context) {
-    context = new AudioContext({ sampleRate: VOICE_RATE });
-    voiceNode = context.createAnalyser(); voiceNode.fftSize = 1024; speechData = new Float32Array(1024); voiceNode.connect(context.destination);
-  }
-  await context.resume();
-  source = context.createMediaStreamSource(stream); processor = context.createScriptProcessor(2048, 1, 1);
-  processor.onaudioprocess = onAudio; source.connect(processor); processor.connect(context.destination);
+  const ctx = ensureAudioContext();
+  await ctx.resume();
+  source = ctx.createMediaStreamSource(stream); processor = ctx.createScriptProcessor(2048, 1, 1);
+  processor.onaudioprocess = onAudio; source.connect(processor); processor.connect(ctx.destination);
   resetSegment(); recording = true; opening = false;
   document.body.classList.remove("idle"); $("momo").setAttribute("aria-label", "Momo. Cliquer pour arrêter");
   say("Je vous écoute..."); listen();
@@ -1936,18 +2010,19 @@ function closeConversation(token) {
 }
 function stop() {
   closeConversation(conversation); clearTimeout(expiryTimer);
-  opening = false; conversation = ""; heard = interim = ""; session++; settling = false;
+  opening = false; conversation = ""; convPromise = null; heard = interim = ""; session++; settling = false;
   $("rows").replaceChildren(); turnCount = 0; $("historyCount").textContent = "0 tour";
-  latestResult = null; leader = null; voiceLog = []; history = []; lastTurnArgs = null; switchSeq++;
+  latestResult = null; leader = null; voiceLog = []; history = []; lastTurnArgs = null; lastPresetText = null; switchSeq++;
   $("traitCue").textContent = "Parlez ou envoyez un test rapide pour observer les 5 traits OCEAN.";
   $("latencyPill").textContent = "En attente";
   $("stageStatusTxt").textContent = "Prêt à écouter";
+  $("voiceTagsBar").replaceChildren();
   setRadar(null, null); setPose("none"); resetXray();
   $("xrayBadge").className = "tag"; $("xrayBadge").textContent = "En attente";
   recording = false; talking = false; interrupt();
   if (recognition) recognition.stop();
   processor?.disconnect(); source?.disconnect(); stream?.getTracks().forEach(t => t.stop()); context?.close().catch(() => {});
-  processor = source = stream = context = recognition = voiceNode = null; micLevel = 0;
+  processor = source = stream = context = recognition = voiceNode = speechData = null; micLevel = 0;
   resetSegment(); state = "idle";
   document.body.classList.add("idle"); $("momo").setAttribute("aria-label", "Momo. Cliquer pour parler");
   say(IDLE);
@@ -1957,7 +2032,10 @@ function toggle() {
   if (!speechSupported) { say("Le micro nécessite Chrome. Utilisez le texte ou les tests rapides."); return; }
   if (recording) return stop();
   opening = true;
-  startMic().catch(e => { stop(); say(e.message); });
+  startMic().catch(e => {
+    stop();
+    say(e.name === "NotAllowedError" ? "Accès au micro refusé. Utilisez le texte ou les tests rapides." : (e.message || "Micro indisponible."));
+  });
 }
 $("momo").onclick = toggle;
 $("caption").onclick = () => { if (!recording && $("caption").classList.contains("cta")) toggle(); };
@@ -1977,15 +2055,11 @@ async function unlock(candidate, fromStorage = false) {
     try { localStorage.setItem(KEY_STORAGE, candidate); } catch {}
     displayVersions(versions);
     $("key").value = "";
-    renderBenchmark(null);
-    try {
-      const br = await api("/benchmark");
-      if (br.ok) { benchmarkData = await br.json(); renderBenchmark(benchmarkData); }
-    } catch {}
   } else {
     demoKey = "";
     if (status === 401) {
       try { localStorage.removeItem(KEY_STORAGE); } catch {}
+      if (fromStorage) $("lockMessage").textContent = "Clé enregistrée invalide. Veuillez la saisir à nouveau.";
     }
   }
   return open;
@@ -1998,13 +2072,15 @@ $("logoutBtn").onclick = e => {
   e.preventDefault();
   stop();
   demoKey = "";
+  benchmarkData = null;
+  $("archModal").hidden = true;
+  $("benchModal").hidden = true;
   try { localStorage.removeItem(KEY_STORAGE); } catch {}
   $("demo").hidden = true;
   $("lock").hidden = false;
   $("lockMessage").textContent = "";
 };
 setPose("none");
-renderBenchmark(null);
 const urlKey = new URLSearchParams(location.search).get("key");
 if (urlKey !== null) {
   const u = new URL(location.href); u.searchParams.delete("key");
