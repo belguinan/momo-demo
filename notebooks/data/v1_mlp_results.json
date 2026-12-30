@@ -9,7 +9,7 @@
   "margin": 0.01911795139312744,
   "constant_test": {
     "one_minus_mae": 0.8813736438751221,
-    "pearson": NaN,
+    "pearson": null,
     "r2": -0.00026652812957763674,
     "top1_trait": 0.208,
     "top2_trait": 0.346,
@@ -22,10 +22,10 @@
     ],
     "per_trait_pearson": [
       0.0,
-      NaN,
-      NaN,
-      NaN,
-      NaN
+      null,
+      null,
+      null,
+      null
     ],
     "per_trait_r2": [
       -0.00017082691192626953,

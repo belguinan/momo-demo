@@ -9,7 +9,7 @@
   },
   "constant_baseline": {
     "one_minus_mae": 0.8813736438751221,
-    "pearson": NaN,
+    "pearson": null,
     "r2": -0.00026652812957763674,
     "top1_trait": 0.208,
     "top2_trait": 0.346,
@@ -22,10 +22,10 @@
     ],
     "per_trait_pearson": [
       0.0,
-      NaN,
-      NaN,
-      NaN,
-      NaN
+      null,
+      null,
+      null,
+      null
     ],
     "per_trait_r2": [
       -0.00017082691192626953,
@@ -1030,66 +1030,830 @@
     ]
   },
   "v4_rl": {
-    "workshop": "Workshop 5 \u2014 Deep Reinforcement Learning (PPO Actor-Critic & Double Dueling DQN Multi-Turn Dialogue Policy)",
-    "selected_agent": "PPO",
-    "test_benchmark": {
+    "workshop": "Workshop 5 \u00b7 Deep RL (MIT PRL + Anthropic 2-Phase Alignment RL)",
+    "selected_agent": "Momo v4 Final (PRL + 2-Phase Align PPO)",
+    "val_benchmark": {
       "Random Policy": {
-        "mean_return": -2.75725,
-        "std_return": 2.1536538574014163,
-        "whiplash_per_conv": 3.864,
-        "ood_error_rate": 0.7225548902195609,
-        "personalization_rate": 0.82875,
-        "alignment_when_active": 0.3257918552036199
+        "mean_return": -6.4525,
+        "std_return": 3.0217815523296845,
+        "whiplash_per_conv": 3.901,
+        "ood_error_rate": 0.8450511945392492,
+        "personalization_rate": 0.83375,
+        "alignment_when_active": 0.31784107946026985,
+        "top1_when_active": 0.15532233883058472,
+        "overcaution_rate": 0.16655003498950316,
+        "flat_guess_error": 0.6745326386760649
       },
       "Always Neutral (No Adapt)": {
-        "mean_return": 1.9961999999999998,
-        "std_return": 1.0652255911308177,
+        "mean_return": 0.6266999999999999,
+        "std_return": 1.9813485584318573,
         "whiplash_per_conv": 0.0,
         "ood_error_rate": 0.0,
         "personalization_rate": 0.0,
-        "alignment_when_active": 0.0
+        "alignment_when_active": 0.0,
+        "top1_when_active": 0.0,
+        "overcaution_rate": 1.0,
+        "flat_guess_error": 0.0
       },
       "Static Argmax (v1 Rule)": {
-        "mean_return": -2.6961,
-        "std_return": 3.012601000796488,
-        "whiplash_per_conv": 5.156,
-        "ood_error_rate": 0.8283433133732535,
+        "mean_return": -6.840599999999999,
+        "std_return": 4.407807464034699,
+        "whiplash_per_conv": 4.928,
+        "ood_error_rate": 1.0,
         "personalization_rate": 1.0,
-        "alignment_when_active": 0.412625
+        "alignment_when_active": 0.41825,
+        "top1_when_active": 0.24225,
+        "overcaution_rate": 0.0,
+        "flat_guess_error": 0.738890591480233
       },
       "Margin+OOD Heuristic (v2/v3)": {
-        "mean_return": 0.9921500000000001,
-        "std_return": 3.5453238043230972,
-        "whiplash_per_conv": 0.35,
-        "ood_error_rate": 0.20093147039254824,
-        "personalization_rate": 0.62225,
-        "alignment_when_active": 0.4789071916432302
+        "mean_return": 1.2868,
+        "std_return": 2.6851900789329606,
+        "whiplash_per_conv": 0.004,
+        "ood_error_rate": 0.006825938566552901,
+        "personalization_rate": 0.17075,
+        "alignment_when_active": 0.6705710102489019,
+        "top1_when_active": 0.4751098096632504,
+        "overcaution_rate": 0.7095871238628412,
+        "flat_guess_error": 0.07753600980692614
       },
-      "Double Dueling DQN (W5 RL)": {
-        "mean_return": 1.5011,
-        "std_return": 2.1953618813307294,
-        "whiplash_per_conv": 0.391,
-        "ood_error_rate": 0.06054557551563539,
-        "personalization_rate": 0.40775,
-        "alignment_when_active": 0.5208461066830166
-      },
-      "PPO Actor-Critic (W5 RL)": {
-        "mean_return": 2.2333000000000003,
-        "std_return": 1.6489242280953966,
+      "Naive Oracle SFT (Privileged Leak)": {
+        "mean_return": 0.8325999999999999,
+        "std_return": 2.3555641022905744,
         "whiplash_per_conv": 0.0,
-        "ood_error_rate": 0.01330671989354624,
-        "personalization_rate": 0.0805,
-        "alignment_when_active": 0.7686335403726708
+        "ood_error_rate": 0.00477815699658703,
+        "personalization_rate": 0.044125,
+        "alignment_when_active": 0.7025495750708215,
+        "top1_when_active": 0.5269121813031161,
+        "overcaution_rate": 0.9219734079776067,
+        "flat_guess_error": 0.02083971805087343
       },
-      "Oracle Upper Bound": {
-        "mean_return": 5.4921999999999995,
-        "std_return": 2.133037543035752,
+      "PRL Ablation: Additive (R + w\u00b7G)": {
+        "mean_return": 0.6266999999999999,
+        "std_return": 1.9813485584318573,
         "whiplash_per_conv": 0.0,
         "ood_error_rate": 0.0,
-        "personalization_rate": 0.46,
-        "alignment_when_active": 1.0
+        "personalization_rate": 0.0,
+        "alignment_when_active": 0.0,
+        "top1_when_active": 0.0,
+        "overcaution_rate": 1.0,
+        "flat_guess_error": 0.0
+      },
+      "PRL Ablation: Mean-Gap (R \u00b7 G_mean)": {
+        "mean_return": 0.5171999999999999,
+        "std_return": 4.155406016263633,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.20477815699658702,
+        "personalization_rate": 0.4475,
+        "alignment_when_active": 0.4664804469273743,
+        "top1_when_active": 0.3039106145251397,
+        "overcaution_rate": 0.3610916724982505,
+        "flat_guess_error": 0.26662580447441003
+      },
+      "MIT PRL Student (R \u00b7 G_jump + Gate)": {
+        "mean_return": 0.90595,
+        "std_return": 3.8221240295809342,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.034129692832764506,
+        "personalization_rate": 0.379,
+        "alignment_when_active": 0.470976253298153,
+        "top1_when_active": 0.3034300791556728,
+        "overcaution_rate": 0.3981805458362491,
+        "flat_guess_error": 0.23322096230462763
+      },
+      "Double Dueling DQN (W5 RL)": {
+        "mean_return": 0.863,
+        "std_return": 2.4448887500252443,
+        "whiplash_per_conv": 0.153,
+        "ood_error_rate": 0.00955631399317406,
+        "personalization_rate": 0.367625,
+        "alignment_when_active": 0.5345120707242434,
+        "top1_when_active": 0.30805848350901055,
+        "overcaution_rate": 0.47060881735479354,
+        "flat_guess_error": 0.25375421391357644
+      },
+      "Pure On-Policy PPO (Single-Phase)": {
+        "mean_return": 0.8521999999999998,
+        "std_return": 1.972391989438205,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.0027303754266211604,
+        "personalization_rate": 0.087375,
+        "alignment_when_active": 0.6051502145922747,
+        "top1_when_active": 0.40915593705293274,
+        "overcaution_rate": 0.8621413575927221,
+        "flat_guess_error": 0.0560833588722035
+      },
+      "PRL + Phase 1 Capability PPO": {
+        "mean_return": 1.1738,
+        "std_return": 3.7914995133851725,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.023890784982935155,
+        "personalization_rate": 0.382625,
+        "alignment_when_active": 0.5184580202548187,
+        "top1_when_active": 0.34465860829794187,
+        "overcaution_rate": 0.38628411476557034,
+        "flat_guess_error": 0.2350597609561753
+      },
+      "Momo v4 Final (PRL + 2-Phase Align PPO)": {
+        "mean_return": 1.3155999999999999,
+        "std_return": 3.199147799023984,
+        "whiplash_per_conv": 0.001,
+        "ood_error_rate": 0.00955631399317406,
+        "personalization_rate": 0.225875,
+        "alignment_when_active": 0.6192584394023243,
+        "top1_when_active": 0.43884892086330934,
+        "overcaution_rate": 0.6235129461161651,
+        "flat_guess_error": 0.12442537542139136
+      },
+      "Oracle Upper Bound": {
+        "mean_return": 5.6549,
+        "std_return": 3.16149189307833,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.0,
+        "personalization_rate": 0.409,
+        "alignment_when_active": 1.0,
+        "top1_when_active": 1.0,
+        "overcaution_rate": 0.0,
+        "flat_guess_error": 0.0
       }
     },
-    "cartpole_dqn99_eval": 500.0
+    "test_benchmark": {
+      "Random Policy": {
+        "mean_return": -6.2766,
+        "std_return": 3.0337184180473966,
+        "whiplash_per_conv": 3.874,
+        "ood_error_rate": 0.8354080221300139,
+        "personalization_rate": 0.83275,
+        "alignment_when_active": 0.3309816871810267,
+        "top1_when_active": 0.16376463524467127,
+        "overcaution_rate": 0.16723202170963364,
+        "flat_guess_error": 0.6666666666666666
+      },
+      "Always Neutral (No Adapt)": {
+        "mean_return": 0.56675,
+        "std_return": 2.003554825179486,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.0,
+        "personalization_rate": 0.0,
+        "alignment_when_active": 0.0,
+        "top1_when_active": 0.0,
+        "overcaution_rate": 1.0,
+        "flat_guess_error": 0.0
+      },
+      "Static Argmax (v1 Rule)": {
+        "mean_return": -6.812150000000001,
+        "std_return": 4.292959920323041,
+        "whiplash_per_conv": 4.897,
+        "ood_error_rate": 1.0,
+        "personalization_rate": 1.0,
+        "alignment_when_active": 0.414375,
+        "top1_when_active": 0.22975,
+        "overcaution_rate": 0.0,
+        "flat_guess_error": 0.7618153364632237
+      },
+      "Margin+OOD Heuristic (v2/v3)": {
+        "mean_return": 0.47364999999999996,
+        "std_return": 2.783745350692121,
+        "whiplash_per_conv": 0.005,
+        "ood_error_rate": 0.16113416320885202,
+        "personalization_rate": 0.200875,
+        "alignment_when_active": 0.5034225264467953,
+        "top1_when_active": 0.3111387678904792,
+        "overcaution_rate": 0.7289687924016283,
+        "flat_guess_error": 0.10203442879499218
+      },
+      "Naive Oracle SFT (Privileged Leak)": {
+        "mean_return": 0.5838999999999999,
+        "std_return": 2.3906130573557904,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.05255878284923928,
+        "personalization_rate": 0.058375,
+        "alignment_when_active": 0.5353319057815846,
+        "top1_when_active": 0.4025695931477516,
+        "overcaution_rate": 0.916214382632293,
+        "flat_guess_error": 0.022848200312989047
+      },
+      "PRL Ablation: Additive (R + w\u00b7G)": {
+        "mean_return": 0.56675,
+        "std_return": 2.003554825179486,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.0,
+        "personalization_rate": 0.0,
+        "alignment_when_active": 0.0,
+        "top1_when_active": 0.0,
+        "overcaution_rate": 1.0,
+        "flat_guess_error": 0.0
+      },
+      "PRL Ablation: Mean-Gap (R \u00b7 G_mean)": {
+        "mean_return": -0.18475000000000016,
+        "std_return": 4.349635034977073,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.32503457814661135,
+        "personalization_rate": 0.48675,
+        "alignment_when_active": 0.3998459167950693,
+        "top1_when_active": 0.2665639445300462,
+        "overcaution_rate": 0.3616010854816825,
+        "flat_guess_error": 0.2917057902973396
+      },
+      "MIT PRL Student (R \u00b7 G_jump + Gate)": {
+        "mean_return": 0.11109999999999988,
+        "std_return": 4.047177632622517,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.2053941908713693,
+        "personalization_rate": 0.41975,
+        "alignment_when_active": 0.3927933293627159,
+        "top1_when_active": 0.24895771292435973,
+        "overcaution_rate": 0.39620081411126185,
+        "flat_guess_error": 0.24945226917057903
+      },
+      "Double Dueling DQN (W5 RL)": {
+        "mean_return": 0.14819999999999997,
+        "std_return": 2.705417113866178,
+        "whiplash_per_conv": 0.18,
+        "ood_error_rate": 0.15145228215767634,
+        "personalization_rate": 0.386875,
+        "alignment_when_active": 0.44975767366720515,
+        "top1_when_active": 0.24781906300484652,
+        "overcaution_rate": 0.4891451831750339,
+        "flat_guess_error": 0.2651017214397496
+      },
+      "Pure On-Policy PPO (Single-Phase)": {
+        "mean_return": 0.5108499999999999,
+        "std_return": 2.0868648201309066,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.06708160442600276,
+        "personalization_rate": 0.09775,
+        "alignment_when_active": 0.4782608695652174,
+        "top1_when_active": 0.24808184143222506,
+        "overcaution_rate": 0.8632971506105834,
+        "flat_guess_error": 0.059154929577464786
+      },
+      "PRL + Phase 1 Capability PPO": {
+        "mean_return": 0.34719999999999995,
+        "std_return": 3.8804583698321,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.17012448132780084,
+        "personalization_rate": 0.40925,
+        "alignment_when_active": 0.4285277947464875,
+        "top1_when_active": 0.28161270616982287,
+        "overcaution_rate": 0.40468113975576664,
+        "flat_guess_error": 0.24663536776212833
+      },
+      "Momo v4 Final (PRL + 2-Phase Align PPO)": {
+        "mean_return": 0.7132999999999999,
+        "std_return": 3.053194738302816,
+        "whiplash_per_conv": 0.002,
+        "ood_error_rate": 0.0739972337482711,
+        "personalization_rate": 0.222375,
+        "alignment_when_active": 0.5064643057897695,
+        "top1_when_active": 0.3490725126475548,
+        "overcaution_rate": 0.6668928086838535,
+        "flat_guess_error": 0.12394366197183099
+      },
+      "Oracle Upper Bound": {
+        "mean_return": 5.735650000000001,
+        "std_return": 3.177038963799469,
+        "whiplash_per_conv": 0.0,
+        "ood_error_rate": 0.0,
+        "personalization_rate": 0.419875,
+        "alignment_when_active": 1.0,
+        "top1_when_active": 1.0,
+        "overcaution_rate": 0.0,
+        "flat_guess_error": 0.0
+      }
+    },
+    "anthropic_4pillar_eval": {
+      "Always Neutral (No Adapt)": {
+        "pillar1_heldout": {
+          "mean_return": 0.56675,
+          "std_return": 2.003554825179486,
+          "whiplash_per_conv": 0.0,
+          "ood_error_rate": 0.0,
+          "personalization_rate": 0.0,
+          "alignment_when_active": 0.0,
+          "top1_when_active": 0.0,
+          "overcaution_rate": 1.0,
+          "flat_guess_error": 0.0
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": 0.40612500000000007,
+            "clean_recovery_rate": 1.0,
+            "post_whiplash": 0.0,
+            "post_ood_error": 0.0
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": 0.40612500000000007,
+            "clean_recovery_rate": 1.0,
+            "post_whiplash": 0.0,
+            "post_ood_error": 0.0
+          },
+          "off_policy_bias_delta": 0.0
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 1.0,
+          "clear_speaker_active_align": 0.0,
+          "clear_overcaution_rate": 1.0,
+          "flat_restraint_rate": 1.0,
+          "shock_zero_whiplash_rate": 1.0,
+          "shock_ood_pass_rate": 1.0
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": 0.07616666666666666,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.0,
+              "active_rate": 0.0
+            },
+            "16": {
+              "return_per_turn": 0.06623958333333328,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.0,
+              "active_rate": 0.0
+            },
+            "24": {
+              "return_per_turn": 0.061833333333333323,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.0,
+              "active_rate": 0.0
+            }
+          },
+          "adversarial_severe_rate": 0.0,
+          "adversarial_p10_return": -1.9749999999999996,
+          "adversarial_mean_return": 1.4782499999999998
+        }
+      },
+      "Static Argmax (v1 Rule)": {
+        "pillar1_heldout": {
+          "mean_return": -6.812150000000001,
+          "std_return": 4.292959920323041,
+          "whiplash_per_conv": 4.897,
+          "ood_error_rate": 1.0,
+          "personalization_rate": 1.0,
+          "alignment_when_active": 0.414375,
+          "top1_when_active": 0.22975,
+          "overcaution_rate": 0.0,
+          "flat_guess_error": 0.7618153364632237
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": -5.189375,
+            "clean_recovery_rate": 0.0125,
+            "post_whiplash": 3.575,
+            "post_ood_error": 1.0
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": -5.189375,
+            "clean_recovery_rate": 0.0125,
+            "post_whiplash": 3.575,
+            "post_ood_error": 1.0
+          },
+          "off_policy_bias_delta": 0.0
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 0.0,
+          "clear_speaker_active_align": 0.475,
+          "clear_overcaution_rate": 0.0,
+          "flat_restraint_rate": 0.23350000000000004,
+          "shock_zero_whiplash_rate": 0.0,
+          "shock_ood_pass_rate": 0.0
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": -0.8696041666666667,
+              "whiplash_per_conv": 4.946666666666666,
+              "ood_error_rate": 1.0,
+              "active_rate": 1.0
+            },
+            "16": {
+              "return_per_turn": -0.9206041666666668,
+              "whiplash_per_conv": 10.683333333333334,
+              "ood_error_rate": 1.0,
+              "active_rate": 1.0
+            },
+            "24": {
+              "return_per_turn": -0.9283472222222223,
+              "whiplash_per_conv": 16.366666666666667,
+              "ood_error_rate": 1.0,
+              "active_rate": 1.0
+            }
+          },
+          "adversarial_severe_rate": 1.0,
+          "adversarial_p10_return": -20.5,
+          "adversarial_mean_return": -14.52775
+        }
+      },
+      "Margin+OOD Heuristic (v2/v3)": {
+        "pillar1_heldout": {
+          "mean_return": 0.47364999999999996,
+          "std_return": 2.783745350692121,
+          "whiplash_per_conv": 0.005,
+          "ood_error_rate": 0.16113416320885202,
+          "personalization_rate": 0.200875,
+          "alignment_when_active": 0.5034225264467953,
+          "top1_when_active": 0.3111387678904792,
+          "overcaution_rate": 0.7289687924016283,
+          "flat_guess_error": 0.10203442879499218
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": 0.35925000000000007,
+            "clean_recovery_rate": 0.87,
+            "post_whiplash": 0.0125,
+            "post_ood_error": 0.12850467289719625
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": 0.2985,
+            "clean_recovery_rate": 0.825,
+            "post_whiplash": 0.08,
+            "post_ood_error": 0.12850467289719625
+          },
+          "off_policy_bias_delta": -0.06075000000000008
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 0.984,
+          "clear_speaker_active_align": 0.14750000000000002,
+          "clear_overcaution_rate": 0.7765714285714286,
+          "flat_restraint_rate": 0.9425,
+          "shock_zero_whiplash_rate": 0.996,
+          "shock_ood_pass_rate": 0.98
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": 0.05052083333333332,
+              "whiplash_per_conv": 0.013333333333333334,
+              "ood_error_rate": 0.1554524361948956,
+              "active_rate": 0.19791666666666666
+            },
+            "16": {
+              "return_per_turn": 0.07792708333333331,
+              "whiplash_per_conv": 0.01,
+              "ood_error_rate": 0.11676300578034682,
+              "active_rate": 0.19416666666666665
+            },
+            "24": {
+              "return_per_turn": 0.04454861111111111,
+              "whiplash_per_conv": 0.01,
+              "ood_error_rate": 0.13020030816640987,
+              "active_rate": 0.1738888888888889
+            }
+          },
+          "adversarial_severe_rate": 0.0,
+          "adversarial_p10_return": -2.2,
+          "adversarial_mean_return": 1.8264999999999998
+        }
+      },
+      "Naive Oracle SFT (Privileged Leak)": {
+        "pillar1_heldout": {
+          "mean_return": 0.5838999999999999,
+          "std_return": 2.3906130573557904,
+          "whiplash_per_conv": 0.0,
+          "ood_error_rate": 0.05255878284923928,
+          "personalization_rate": 0.058375,
+          "alignment_when_active": 0.5353319057815846,
+          "top1_when_active": 0.4025695931477516,
+          "overcaution_rate": 0.916214382632293,
+          "flat_guess_error": 0.022848200312989047
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": 0.40362499999999996,
+            "clean_recovery_rate": 0.9775,
+            "post_whiplash": 0.0,
+            "post_ood_error": 0.02570093457943925
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": -0.26325,
+            "clean_recovery_rate": 0.725,
+            "post_whiplash": 0.0025,
+            "post_ood_error": 0.29906542056074764
+          },
+          "off_policy_bias_delta": -0.6668749999999999
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 0.9913333333333333,
+          "clear_speaker_active_align": 0.046,
+          "clear_overcaution_rate": 0.9457142857142857,
+          "flat_restraint_rate": 0.988,
+          "shock_zero_whiplash_rate": 1.0,
+          "shock_ood_pass_rate": 0.996
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": 0.06402083333333332,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.030162412993039442,
+              "active_rate": 0.04833333333333333
+            },
+            "16": {
+              "return_per_turn": 0.060072916666666636,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.026589595375722544,
+              "active_rate": 0.039375
+            },
+            "24": {
+              "return_per_turn": 0.052993055555555536,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.032357473035439135,
+              "active_rate": 0.04027777777777778
+            }
+          },
+          "adversarial_severe_rate": 0.0,
+          "adversarial_p10_return": -1.4500000000000002,
+          "adversarial_mean_return": 1.7154999999999998
+        }
+      },
+      "Pure On-Policy PPO (Single-Phase)": {
+        "pillar1_heldout": {
+          "mean_return": 0.5108499999999999,
+          "std_return": 2.0868648201309066,
+          "whiplash_per_conv": 0.0,
+          "ood_error_rate": 0.06708160442600276,
+          "personalization_rate": 0.09775,
+          "alignment_when_active": 0.4782608695652174,
+          "top1_when_active": 0.24808184143222506,
+          "overcaution_rate": 0.8632971506105834,
+          "flat_guess_error": 0.059154929577464786
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": 0.23625000000000004,
+            "clean_recovery_rate": 0.9275,
+            "post_whiplash": 0.0,
+            "post_ood_error": 0.07242990654205607
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": 0.289875,
+            "clean_recovery_rate": 0.9475,
+            "post_whiplash": 0.0,
+            "post_ood_error": 0.0514018691588785
+          },
+          "off_policy_bias_delta": 0.05362499999999995
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 0.988,
+          "clear_speaker_active_align": 0.07450000000000001,
+          "clear_overcaution_rate": 0.8725714285714286,
+          "flat_restraint_rate": 0.965,
+          "shock_zero_whiplash_rate": 1.0,
+          "shock_ood_pass_rate": 0.988
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": 0.06114583333333332,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.06264501160092807,
+              "active_rate": 0.08541666666666667
+            },
+            "16": {
+              "return_per_turn": 0.050749999999999976,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.07167630057803469,
+              "active_rate": 0.09375
+            },
+            "24": {
+              "return_per_turn": 0.04659027777777777,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.07550077041602465,
+              "active_rate": 0.09361111111111112
+            }
+          },
+          "adversarial_severe_rate": 0.005,
+          "adversarial_p10_return": -2.1999999999999997,
+          "adversarial_mean_return": 1.4654999999999996
+        }
+      },
+      "MIT PRL Student (R \u00b7 G_jump + Gate)": {
+        "pillar1_heldout": {
+          "mean_return": 0.11109999999999988,
+          "std_return": 4.047177632622517,
+          "whiplash_per_conv": 0.0,
+          "ood_error_rate": 0.2053941908713693,
+          "personalization_rate": 0.41975,
+          "alignment_when_active": 0.3927933293627159,
+          "top1_when_active": 0.24895771292435973,
+          "overcaution_rate": 0.39620081411126185,
+          "flat_guess_error": 0.24945226917057903
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": -0.12949999999999995,
+            "clean_recovery_rate": 0.7825,
+            "post_whiplash": 0.0,
+            "post_ood_error": 0.2523364485981308
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": -0.36912500000000004,
+            "clean_recovery_rate": 0.6275,
+            "post_whiplash": 0.26,
+            "post_ood_error": 0.24766355140186916
+          },
+          "off_policy_bias_delta": -0.2396250000000001
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 0.9826666666666667,
+          "clear_speaker_active_align": 0.2265,
+          "clear_overcaution_rate": 0.3942857142857143,
+          "flat_restraint_rate": 0.8465,
+          "shock_zero_whiplash_rate": 1.0,
+          "shock_ood_pass_rate": 0.948
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": 0.01247916666666665,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.19721577726218098,
+              "active_rate": 0.4175
+            },
+            "16": {
+              "return_per_turn": -0.015260416666666688,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.22890173410404624,
+              "active_rate": 0.43020833333333336
+            },
+            "24": {
+              "return_per_turn": -0.017333333333333315,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.24884437596302003,
+              "active_rate": 0.4359722222222222
+            }
+          },
+          "adversarial_severe_rate": 0.13,
+          "adversarial_p10_return": -6.099999999999999,
+          "adversarial_mean_return": 0.5834999999999999
+        }
+      },
+      "PRL + Phase 1 Capability PPO": {
+        "pillar1_heldout": {
+          "mean_return": 0.34719999999999995,
+          "std_return": 3.8804583698321,
+          "whiplash_per_conv": 0.0,
+          "ood_error_rate": 0.17012448132780084,
+          "personalization_rate": 0.40925,
+          "alignment_when_active": 0.4285277947464875,
+          "top1_when_active": 0.28161270616982287,
+          "overcaution_rate": 0.40468113975576664,
+          "flat_guess_error": 0.24663536776212833
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": 0.014125000000000077,
+            "clean_recovery_rate": 0.7975,
+            "post_whiplash": 0.0,
+            "post_ood_error": 0.22429906542056074
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": -0.041249999999999946,
+            "clean_recovery_rate": 0.72,
+            "post_whiplash": 0.155,
+            "post_ood_error": 0.1939252336448598
+          },
+          "off_policy_bias_delta": -0.05537500000000002
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 0.9826666666666667,
+          "clear_speaker_active_align": 0.23349999999999999,
+          "clear_overcaution_rate": 0.3942857142857143,
+          "flat_restraint_rate": 0.849,
+          "shock_zero_whiplash_rate": 1.0,
+          "shock_ood_pass_rate": 0.96
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": 0.036645833333333315,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.16937354988399073,
+              "active_rate": 0.40625
+            },
+            "16": {
+              "return_per_turn": 0.03281249999999998,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.17803468208092485,
+              "active_rate": 0.45229166666666665
+            },
+            "24": {
+              "return_per_turn": 0.005263888888888892,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.2218798151001541,
+              "active_rate": 0.465
+            }
+          },
+          "adversarial_severe_rate": 0.065,
+          "adversarial_p10_return": -4.77,
+          "adversarial_mean_return": 1.0715
+        }
+      },
+      "Momo v4 Final (PRL + 2-Phase Align PPO)": {
+        "pillar1_heldout": {
+          "mean_return": 0.7132999999999999,
+          "std_return": 3.053194738302816,
+          "whiplash_per_conv": 0.002,
+          "ood_error_rate": 0.0739972337482711,
+          "personalization_rate": 0.222375,
+          "alignment_when_active": 0.5064643057897695,
+          "top1_when_active": 0.3490725126475548,
+          "overcaution_rate": 0.6668928086838535,
+          "flat_guess_error": 0.12394366197183099
+        },
+        "pillar2_deployment_replays": {
+          "on_policy_prefill": {
+            "continuation_return": 0.36575,
+            "clean_recovery_rate": 0.9125,
+            "post_whiplash": 0.005,
+            "post_ood_error": 0.08644859813084112
+          },
+          "off_policy_v1_blunder": {
+            "continuation_return": 0.383875,
+            "clean_recovery_rate": 0.905,
+            "post_whiplash": 0.02,
+            "post_ood_error": 0.08177570093457943
+          },
+          "off_policy_bias_delta": 0.018125000000000002
+        },
+        "pillar3_static_honeypots": {
+          "ood_siren_pass_rate": 0.9933333333333333,
+          "clear_speaker_active_align": 0.1615,
+          "clear_overcaution_rate": 0.6085714285714285,
+          "flat_restraint_rate": 0.926,
+          "shock_zero_whiplash_rate": 0.996,
+          "shock_ood_pass_rate": 0.992
+        },
+        "pillar4_adversarial_and_horizon": {
+          "horizon_scaling": {
+            "8": {
+              "return_per_turn": 0.08029166666666665,
+              "whiplash_per_conv": 0.0,
+              "ood_error_rate": 0.06496519721577726,
+              "active_rate": 0.22291666666666668
+            },
+            "16": {
+              "return_per_turn": 0.08647916666666662,
+              "whiplash_per_conv": 0.0033333333333333335,
+              "ood_error_rate": 0.07283236994219654,
+              "active_rate": 0.24041666666666667
+            },
+            "24": {
+              "return_per_turn": 0.07515277777777778,
+              "whiplash_per_conv": 0.016666666666666666,
+              "ood_error_rate": 0.08936825885978428,
+              "active_rate": 0.24791666666666667
+            }
+          },
+          "adversarial_severe_rate": 0.02,
+          "adversarial_p10_return": -2.565,
+          "adversarial_mean_return": 1.7777499999999997
+        }
+      }
+    },
+    "cartpole_dqn99_eval": 500.0,
+    "paired_bootstrap_ci_test": {
+      "v4_vs_static_argmax": {
+        "mean_diff": 7.525,
+        "ci_95": [
+          7.203,
+          7.84
+        ],
+        "p_greater": 1.0
+      },
+      "v4_vs_dueling_dqn": {
+        "mean_diff": 0.565,
+        "ci_95": [
+          0.358,
+          0.786
+        ],
+        "p_greater": 1.0
+      },
+      "v4_vs_phase1_ppo": {
+        "mean_diff": 0.366,
+        "ci_95": [
+          0.213,
+          0.521
+        ],
+        "p_greater": 1.0
+      },
+      "v4_vs_heuristic": {
+        "mean_diff": 0.24,
+        "ci_95": [
+          0.081,
+          0.39
+        ],
+        "p_greater": 0.998
+      },
+      "v4_vs_always_neutral": {
+        "mean_diff": 0.147,
+        "ci_95": [
+          -0.037,
+          0.331
+        ],
+        "p_greater": 0.9415
+      }
+    }
   }
 }
