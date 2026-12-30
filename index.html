@@ -137,8 +137,8 @@
     position: sticky; top: 0; z-index: 20;
   }
   .topbar-inner {
-    width: 100%; max-width: 1240px; margin: 0 auto; padding: 11px 24px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; max-width: 1280px; margin: 0 auto; padding: 11px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   }
   .brand-block { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
   .brand-mark {
@@ -148,18 +148,23 @@
   .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
 
   .version-tabs {
-    display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px;
+    display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
     border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
   }
   .version-tabs button {
     border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted);
-    padding: 5px 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    padding: 5px 8.5px; font-size: 12px; font-weight: 600; white-space: nowrap;
   }
   .version-tabs button:hover { color: var(--ink); background: rgba(15, 28, 46, 0.04); }
   .version-tabs button[aria-pressed="true"] {
     background: var(--surface); color: var(--navy); border-color: var(--border);
     box-shadow: 0 2px 6px rgba(15, 28, 46, 0.07);
   }
+  .version-tabs button.gpu-ref {
+    color: #483E8C; border-left: 1px solid var(--border); border-radius: 0 7px 7px 0;
+    padding-left: 10px; margin-left: 2px;
+  }
+  .version-tabs button.gpu-ref:hover { background: #F3EFFA; color: #3B257A; }
 
   .top-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 
@@ -1142,7 +1147,7 @@ const ARCH_SPECS = {
       { text: "Locuteurs inédits (219) : 92,28 % · r = 0,748" },
       { text: "Référence 2025 : 91,70 % (194 M params)" }
     ],
-    why: "Choix de conception : pour situer précisément notre système vocal sans caméra (90,63 %) face à l'article de référence à quatre flux vidéo (91,70 %), cette extension hors ligne sur GPU évalue d'abord des encodeurs audio/texte récents (91,13 %), puis fusionne les quatre modalités avec un Transformer 29 fois plus compact que la référence.",
+    why: "Choix de conception : pour situer précisément notre système vocal sans caméra (90,63 %) face à l'article de référence à quatre flux vidéo (91,70 %), cette extension hors ligne sur GPU évalue d'abord des encodeurs audio/texte récents (91,13 %), puis fusionne les quatre modalités avec un Transformer 29 fois plus compact que la référence. Nécessitant une vidéo et un GPU Tesla T4, elle sert de plafond de référence hors ligne tandis que v1 à v4 tournent en direct sur CPU sans caméra.",
     svg: `<svg width="920" height="232" viewBox="0 0 920 232" xmlns="http://www.w3.org/2000/svg" font-family="Plus Jakarta Sans, Arial, sans-serif">
       <defs><marker id="a5" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0F1C2E"/></marker></defs>
       <rect x="8" y="10" width="166" height="44" rx="7" fill="#EAF2FA" stroke="#0B4F8C" stroke-width="1.2"/>
@@ -1352,7 +1357,7 @@ function configureVersion() {
     for (const b of $("modelSwitch").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.sub === "v2");
   }
   for (const btn of $("versionTabs").children) {
-    btn.setAttribute("aria-pressed", btn.dataset.version === v);
+    if (btn.dataset.version) btn.setAttribute("aria-pressed", btn.dataset.version === v);
   }
   resetXray();
   $("xrayV1").hidden = v !== "1";
@@ -1396,6 +1401,13 @@ function displayVersions(versions) {
     };
     $("versionTabs").appendChild(tab);
   }
+  const v2pTab = document.createElement("button");
+  v2pTab.type = "button";
+  v2pTab.className = "gpu-ref";
+  v2pTab.title = "Extension hors ligne sur GPU (91,13 % voix+texte · 92,28 % 4 flux) — ouvrir l'architecture et les scores";
+  v2pTab.textContent = "v2+ · GPU (92,28 %)";
+  v2pTab.onclick = () => openArchitectureModal("2p");
+  $("versionTabs").appendChild(v2pTab);
   const reqV = new URLSearchParams(location.search).get("version");
   $("versionChoice").value = versions.some(v => v.id === reqV) ? reqV : "2";
   configureVersion();
