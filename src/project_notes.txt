@@ -1,0 +1,37 @@
+# all
+
+Goal of the project, what it does, what is Momo. Momo is a Master's student project. It listens to how you speak and what you say, estimates five Big Five personality impressions, and adapts how it talks back to you. All four versions share one unified benchmark on ChaLearn First Impressions version two, and each version upgrades the architecture from one workshop to the next.
+
+Who built it, student, supervisor, professor, course, master, university. Belguinan Noureddine built Momo for the Master in Big Data and Artificial Intelligence at Ibn Zohr University, in the Machine Learning two course. It is supervised by Professor Youssef Es-Saady and Professor Mohamed El Hajji.
+
+Versions, four versions, difference between versions, progression, workshops, notebooks, Colab. Version one is Workshop two: a multimodal gated residual M L P on tabular voice and text features, reaching ninety point three percent. Version two is Workshop three: two D log mel spectrogram transfer learning with ResNet eighteen, ResNet thirty four, and a multi scale text C N N, reaching ninety point six three percent and beating the M L P. Version three is Workshop four: a disentangled multimodal debiasing variational autoencoder with real out of distribution gating and missing text imputation. Version four is Workshop five: a deep reinforcement learning P P O policy that replaces hardcoded rules to adapt smoothly over multiple turns with zero whiplash.
+
+Dataset, data, ChaLearn, First Impressions, clips, split, unseen speakers. Every version is trained and tested on the exact same ChaLearn First Impressions version two splits: six thousand clips to train, two thousand to validate, and two thousand to test, including two hundred nineteen clips from completely unseen source videos. We use only audio and transcripts, with no camera.
+
+Paper, research, reference, Ouarka, state of the art, comparison. The reference paper is by Ouarka, Ait Baha, Es-Saady, and El Hajji from twenty twenty five. It uses full video, faces, audio, and text with one hundred ninety four million parameters to reach ninety one point seven percent. Our audio and text only models reach ninety point six three percent with no video, beating the paper's audio only and text only branches.
+
+Not real personality, apparent impressions, diagnosis, ethical limits, privacy. This is not a psychological diagnosis or a true personality test. The labels reflect quick first impressions from human annotators, which carry bias. We do not store any of your voice or words.
+
+# 1
+
+Version one, workshop two, M L P, ResMLP, gate, features, optimizers, dropout. Version one uses a multimodal gated residual M L P ensemble on nine hundred ninety four quantile normalized audio descriptors and word plus character T F I D F text features. A learned modality gate gives about sixty seven percent weight to audio and thirty three percent to text.
+
+Results, score, accuracy, correlation, ablation. On the two thousand test clips, version one reaches ninety point three zero percent in one minus mean absolute error, a Pearson correlation of zero point five five six, and thirty one percent variance explained. Without dropout, the network overfits at epoch one, proving regularization is essential.
+
+# 2
+
+Version two, workshop three, C N N, transfer learning, ResNet, EfficientNet, spectrogram, Grad-CAM. Version two turns speech into a three channel two D image containing the log mel spectrogram plus its first and second time derivatives. Changing the first convolution stride to one by two keeps twice the frequency resolution for pitch and formants. We fine tuned ImageNet pretrained ResNet eighteen, ResNet thirty four, and EfficientNet B zero, then fused the two best ResNets with an independently trained multi scale text C N N to avoid multimodal gradient starvation.
+
+Results, score, beat M L P, confidence interval, Grad-CAM. Version two reaches ninety point six three percent in one minus mean absolute error, zero point five nine five Pearson correlation, and thirty five point five percent variance explained. A paired bootstrap test confirms it beats version one with a ninety five percent interval strictly above zero. Grad C A M maps show which frequency bands and speech bursts drive each trait.
+
+# 3
+
+Version three, workshop four, VAE, MVAE, DB-VAE, V A E, D B V A E, M V A E, generative, latent space, disentangled, Product of Experts, score, accuracy, results. Version three deploys the validation selected disentangled multimodal variational autoencoder, M V A E, reaching ninety point four three percent test accuracy with a zero point five seven one Pearson correlation, while the density reweighted D B V A E variant reaches ninety point four five percent. It splits its ninety six dimensional latent space into forty eight personality dimensions and forty eight acoustic dimensions. Audio and text combine through a bounded Product of Experts, while a two D transposed convolutional decoder reconstructs the spectrogram.
+
+Background noise, detect noise, detector, noise gate, safety gate, out of distribution, OOD, O O D, unfamiliar audio, ESC fifty, missing text, imputation, interpolation, silence, neutral fallback. Version three detects background noise and unfamiliar non speech audio automatically by combining latent Mahalanobis distance with spectrogram reconstruction error. Against one hundred real environmental sounds from E S C fifty and microphone failures like silence, static, and pure tones, the deployed M V A E reaches eighty nine point three percent A U R O C and the D B V A E variant reaches ninety point five percent, falling back safely to a neutral style. When transcripts are completely missing, Product of Experts still scores ninety point three six percent from voice alone, and latent interpolation moves extraversion smoothly from zero point three three to zero point five eight.
+
+# 4
+
+Version four, workshop five, reinforcement learning, RL, PPO, DQN, PRL, R L, P P O, D Q N, pedagogical R L, alignment, policy, whiplash, CartPole. Version four replaces fixed style rules with a learned Proximal Policy Optimization actor critic policy trained with Pedagogical Reinforcement Learning and two phase alignment training, compared against Double Dueling D Q N on ChaLearn conversations. On the Workshop five CartPole benchmark, Double D Q N reaches a perfect five hundred out of five hundred score.
+
+Results, reward, safety, alignment, evaluation, honeypot, replay, why R L. ChaLearn's five traits have a three point seven times residual variance imbalance, so we standardize relative trait profiles on validation and train with cyclic symmetry across all five traits. Combining Pedagogical R L with Proximal Policy Optimization lifts held out test return to plus one point seven two, beating every non oracle baseline with one hundred percent bootstrap confidence, while keeping whiplash at zero point zero one, blocking ninety seven percent of siren and silence out of distribution tests, recovering from eighty seven percent of misaligned conversation prefills, and staying stable on twenty four turn conversations.
