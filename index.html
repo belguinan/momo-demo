@@ -4,217 +4,440 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Momo</title>
+<title>Momo · Unified Multimodal Deep Learning Project</title>
 <style>
   :root {
     --ink: #1d1d1f;
     --ink-soft: #6e6e73;
     --line: rgba(0, 0, 0, .08);
+    --surface: #ffffff;
+    --subtle: #f2f2f7;
     --accent: #0071e3;
-    --openness: #30b0c7;
-    --conscientiousness: #ff9500;
-    --extraversion: #ff375f;
-    --agreeableness: #34c759;
-    --neuroticism: #5e5ce6;
+    --accent-soft: rgba(0, 113, 227, .10);
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #ef4444;
+    --violet: #7c3aed;
+    --openness: #0ea5e9;
+    --conscientiousness: #f59e0b;
+    --extraversion: #f43f5e;
+    --agreeableness: #10b981;
+    --neuroticism: #6366f1;
     --tint: #f5f5f7;
-    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   ::selection { background: var(--accent); color: #fff; }
   html, body { height: 100%; }
-  body { margin: 0; background: var(--tint); color: var(--ink); font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; transition: background 1.2s cubic-bezier(.16, 1, .3, 1); }
-  svg#momo:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-  .prop { opacity: 0; transition: opacity .25s; }
-  .prop.on { opacity: 1; }
-  body.idle #caption::before { content: ""; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E") center / 18px no-repeat; animation: ping 2s cubic-bezier(.16, 1, .3, 1) infinite; }
-  @keyframes ping {
-    0% { box-shadow: 0 0 0 0 rgba(0, 113, 227, .45); }
-    70%, 100% { box-shadow: 0 0 0 12px rgba(0, 113, 227, 0); }
+  body {
+    margin: 0; background: var(--tint); color: var(--ink);
+    font: 400 15px/1.5 var(--font); -webkit-font-smoothing: antialiased;
+    transition: background 1.0s cubic-bezier(.16, 1, .3, 1);
   }
-  @media (prefers-reduced-motion: reduce) { body.idle #caption::before { animation: none; } }
-  #radar .grid { fill: none; stroke: var(--line); stroke-width: 1; }
-  #radar .avg { stroke: rgba(0, 0, 0, .22); stroke-dasharray: 3 4; }
-  #shape { fill: var(--lead); fill-opacity: .14; stroke: var(--lead); stroke-width: 2; stroke-linejoin: round; transition: fill .8s, stroke .8s; }
-  #radar circle { fill: #fff; stroke: var(--lead); stroke-width: 2; transition: stroke .8s; }
-  #radar text { font-family: var(--font); }
-  #radar .name { font-size: 14px; font-weight: 600; letter-spacing: .04em; fill: var(--ink-soft); }
-  #radar .num { font-size: 24px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
-  #radar .delta { font-size: 15px; font-weight: 500; fill: var(--ink-soft); }
-  #radar .lead .name, #radar .lead .delta { fill: var(--lead); }
-  button { padding: 11px 24px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: 500 16px var(--font); cursor: pointer; transition: transform .2s cubic-bezier(.16, 1, .3, 1), background .2s; }
+  [hidden] { display: none !important; }
+  button {
+    border: 0; border-radius: 999px; background: var(--accent); color: #fff;
+    font: 600 14px var(--font); cursor: pointer; padding: 10px 20px;
+    transition: transform .18s cubic-bezier(.16, 1, .3, 1), background .18s, box-shadow .18s;
+  }
   button:hover { background: #0077ed; }
   button:active { transform: scale(.97); }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  td small { display: block; font-size: 14px; color: var(--ink-soft); }
-  [hidden] { display: none !important; }
-  #versionCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; text-align: left; }
-  main { max-width: 1240px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 24px; }
-  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .word { font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
-  .badge { padding: 4px 12px; border-radius: 999px; background: #e8e8ed; color: #424245; font-size: 13px; font-weight: 500; }
-  #notebookLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #notebookLinks > span { margin-right: 4px; color: var(--ink-soft); font-size: 14px; }
-  #notebookLinks a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid #d2d2d7; border-radius: 999px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; transition: border-color .2s; }
-  #notebookLinks a:hover { border-color: var(--accent); }
-  .credit { margin: -12px 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
-  .layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-  .panel { border-radius: 28px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 18px 40px -28px rgba(0, 0, 0, .25); }
-  .stage { flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px; }
-  .stage-top { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .testing { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
-  .testing::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  svg#momo { width: min(280px, 70vw); height: min(330px, 40dvh); overflow: visible; cursor: pointer; border-radius: 40px; -webkit-tap-highlight-color: transparent; }
-  svg#momo:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-  #caption { margin: 0; min-height: 2.6em; max-width: 34ch; text-align: center; font: 500 clamp(18px, 2.2vw, 22px)/1.3 var(--font); letter-spacing: -.015em; text-wrap: balance; }
-  body.idle #caption { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 24px 6px 6px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
-  body.idle #caption:hover { transform: translateY(-2px); }
-  .hint { margin: -4px 0 0; color: var(--ink-soft); font-size: 14px; text-align: center; }
-  body:not(.idle) .hint { visibility: hidden; }
-  .profile { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 6px; padding-top: 20px; border-top: 1px solid #e8e8ed; }
-  .profile h2 { align-self: flex-start; }
-  .profile h2, #versions h2, .history h2 { margin: 0; font: 600 20px/1.25 var(--font); letter-spacing: -.02em; }
-  #radar { width: 100%; max-width: 460px; height: auto; overflow: visible; --lead: var(--ink-soft); }
-  #traitCue { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); text-align: center; }
-  #turnCue { margin: 0; font-weight: 600; text-align: center; }
-  #emotionCredit { color: var(--ink-soft); font-size: 13px; text-align: center; }
-  #versions { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-  #versions h2 { font-size: 22px; }
-  #versionCards { display: flex; flex-direction: column; gap: 14px; }
-  .card { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1.5px solid #fff; border-radius: 22px; background: #fff; }
-  .card.on { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0, 113, 227, .12); }
-  .card .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .card h3 { margin: 0; font: 600 17px/1.3 var(--font); }
-  .card h3 span { color: var(--ink-soft); font-weight: 500; }
-  .card.on h3 span { color: #0066cc; }
-  .card .score { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .card p { margin: 0; color: #515154; font-size: 14px; line-height: 1.45; }
-  .card .actions { display: flex; gap: 8px; }
-  .card .actions > * { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; font: 600 14px var(--font); text-decoration: none; white-space: nowrap; }
-  .card .pick { background: #e8e8ed; color: var(--ink); }
-  .card .pick:hover { background: #dcdce1; }
+  button:focus-visible, a:focus-visible, input:focus-visible, svg#momo:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px;
+  }
+
+  /* Lock overlay */
+  #lock {
+    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 24px;
+    background: radial-gradient(circle at 50% 25%, #ffffff 0%, #f0f2f7 100%); text-align: center;
+  }
+  #lock .lock-badge { padding: 5px 14px; border-radius: 999px; background: var(--accent-soft); color: #005bb5; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+  #lock h1 { margin: 0; font: 700 clamp(36px, 5vw, 48px)/1.05 var(--font); letter-spacing: -.035em; }
+  #lock .sub { margin: 0; max-width: 44ch; color: var(--ink-soft); font-size: 15px; }
+  #key {
+    width: min(340px, 100%); padding: 13px 18px; border: 1.5px solid rgba(0,0,0,.14);
+    border-radius: 14px; background: #fff; color: var(--ink); font: 500 16px var(--font); text-align: center;
+  }
+  #lockMessage { margin: 0; min-height: 1.4em; color: #d70015; font-weight: 500; font-size: 14px; }
+  #lock small { color: var(--ink-soft); font-size: 13px; }
+
+  /* Main layout */
+  main { max-width: 1300px; margin: 0 auto; padding: 24px 28px 48px; display: flex; flex-direction: column; gap: 20px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .word { font-size: 28px; font-weight: 750; letter-spacing: -.035em; }
+  .badge { padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.06); color: #424245; font-size: 12.5px; font-weight: 600; }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 15px;
+    border: 1px solid #d2d2d7; border-radius: 999px; background: #fff; color: var(--ink);
+    font: 600 13.5px var(--font); text-decoration: none; cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: #0066cc; background: #f8fbff; }
+  .btn-compare { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn-compare:hover { background: #333; color: #fff; border-color: #333; }
+  .credit { margin: -8px 0 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .credit strong { color: var(--ink); font-weight: 600; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr); gap: 22px; align-items: start; }
+  .panel { border-radius: 26px; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 42px -28px rgba(0,0,0,.22); border: 1px solid rgba(0,0,0,.04); }
+
+  /* Stage panel */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 28px 28px; }
+  .stage-top { align-self: stretch; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .testing { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 650; }
+  .testing::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  #modelSwitch { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; font-weight: 500; }
+  #modelSwitch .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--subtle); }
+  #modelSwitch button { min-height: 32px; padding: 0 14px; background: transparent; color: #424245; font-size: 13px; }
+  #modelSwitch button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+
+  .stage-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+  svg#momo { width: min(230px, 56vw); height: min(265px, 32dvh); overflow: visible; cursor: pointer; border-radius: 36px; -webkit-tap-highlight-color: transparent; }
+  .prop { opacity: 0; transition: opacity .25s; }
+  .prop.on { opacity: 1; }
+  #caption { margin: 0; min-height: 2.2em; max-width: 42ch; text-align: center; font: 550 clamp(17px, 2vw, 20px)/1.35 var(--font); letter-spacing: -.015em; text-wrap: balance; }
+  body.idle #caption.cta {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 5px 22px 5px 6px;
+    border-radius: 999px; background: var(--ink); color: #fff; font-size: 15.5px; font-weight: 600; cursor: pointer;
+    transition: transform .2s;
+  }
+  body.idle #caption.cta:hover { transform: translateY(-2px); }
+  body.idle #caption.cta::before {
+    content: ""; width: 32px; height: 32px; flex: none; border-radius: 50%;
+    background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E") center / 17px no-repeat;
+    animation: ping 2s cubic-bezier(.16, 1, .3, 1) infinite;
+  }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(0,113,227,.45); } 70%, 100% { box-shadow: 0 0 0 11px rgba(0,113,227,0); } }
+  .hint { margin: 0; color: var(--ink-soft); font-size: 13px; text-align: center; }
+
+  /* Quick Test & Text Fallback Bar (works on Safari/Firefox/Mobile/Chrome!) */
+  .quick-bar {
+    align-self: stretch; display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px; border-radius: 18px; background: var(--subtle);
+  }
+  .text-form { display: flex; gap: 8px; }
+  .text-form input {
+    flex: 1; min-width: 0; padding: 9px 14px; border: 1px solid rgba(0,0,0,.10);
+    border-radius: 999px; background: #fff; font: 400 14px var(--font); color: var(--ink);
+  }
+  .text-form button { padding: 8px 18px; font-size: 13.5px; }
+  .probes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .probes > span { font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-right: 2px; }
+  .probe-btn {
+    padding: 5px 11px; border-radius: 999px; background: #fff; color: var(--ink);
+    border: 1px solid rgba(0,0,0,.10); font: 500 12px var(--font);
+  }
+  .probe-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: #005bb5; }
+  .probe-btn.ood { border-color: rgba(239,68,68,.35); color: #b91c1c; }
+  .probe-btn.ood:hover { background: rgba(239,68,68,.10); border-color: var(--rose); }
+
+  /* Personality Profile + Per-Version Live X-Ray */
+  .profile {
+    align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    margin-top: 4px; padding-top: 18px; border-top: 1px solid #e8e8ed;
+  }
+  .profile-head { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .profile h2, #versions h2, .history h2 { margin: 0; font: 650 18px/1.25 var(--font); letter-spacing: -.02em; }
+  .latency-pill { font-size: 12px; font-weight: 600; color: var(--ink-soft); background: var(--subtle); padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  #traitCue { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); text-align: center; }
+  #radar { width: 100%; max-width: 430px; height: auto; overflow: visible; --lead: var(--ink-soft); }
+  #radar .grid { fill: none; stroke: var(--line); stroke-width: 1; }
+  #radar .avg { stroke: rgba(0,0,0,.22); stroke-dasharray: 3 4; }
+  #shape { fill: var(--lead); fill-opacity: .15; stroke: var(--lead); stroke-width: 2.2; stroke-linejoin: round; transition: fill .7s, stroke .7s; }
+  #radar circle { fill: #fff; stroke: var(--lead); stroke-width: 2.2; transition: stroke .7s; }
+  #radar text { font-family: var(--font); }
+  #radar .name { font-size: 13px; font-weight: 650; letter-spacing: .04em; fill: var(--ink-soft); }
+  #radar .num { font-size: 22px; font-weight: 650; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  #radar .delta { font-size: 14px; font-weight: 600; fill: var(--ink-soft); }
+  #radar .lead .name, #radar .lead .delta { fill: var(--lead); }
+
+  /* X-Ray Diagnostics Card (adapts per version v1 / v2 / v3 / v4!) */
+  .xray {
+    align-self: stretch; padding: 14px 16px; border-radius: 18px;
+    background: #fafafa; border: 1px solid rgba(0,0,0,.07); display: flex; flex-direction: column; gap: 10px;
+  }
+  .xray-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .xray-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; }
+  .pill.ok { background: rgba(16,185,129,.14); color: #047857; }
+  .pill.warn { background: rgba(239,68,68,.14); color: #b91c1c; }
+  .pill.info { background: var(--accent-soft); color: #005bb5; }
+  .pill.purple { background: rgba(124,58,237,.12); color: #5b21b6; }
+  .gate-bar { height: 14px; border-radius: 999px; overflow: hidden; display: flex; background: #e5e7eb; }
+  .gate-aud { background: linear-gradient(90deg, #2563eb, #3b82f6); transition: width .5s; }
+  .gate-txt { background: linear-gradient(90deg, #10b981, #34d399); transition: width .5s; }
+  .gate-labels { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .spec-box { display: flex; flex-direction: column; gap: 4px; }
+  .spec-box span { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  canvas.spec-canvas { width: 100%; height: 78px; border-radius: 10px; background: #120b24; display: block; image-rendering: pixelated; }
+  .rl-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; height: 84px; padding-top: 8px; }
+  .rl-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .rl-bar-wrap { width: 100%; height: 52px; background: #e5e7eb; border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+  .rl-bar-fill { width: 100%; background: #93c5fd; border-radius: 8px 8px 0 0; transition: height .4s; }
+  .rl-col.chosen .rl-bar-fill { background: var(--emerald); }
+  .rl-pct { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .rl-lbl { font-size: 10.5px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; }
+  .xray-note { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.45; }
+
+  /* Version Cards */
+  #versions { display: flex; flex-direction: column; gap: 12px; }
+  #versionCards { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    display: flex; flex-direction: column; gap: 8px; padding: 17px 18px;
+    border: 1.5px solid rgba(0,0,0,.06); border-radius: 22px; background: #fff;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .card:hover { transform: translateY(-1px); }
+  .card.on { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0,113,227,.11); }
+  .card .wk { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+  .card .head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .card h3 { margin: 0; font: 650 16.5px/1.25 var(--font); }
+  .card .score { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 3px 9px; border-radius: 999px; background: var(--subtle); color: var(--ink); white-space: nowrap; }
+  .card.on .score { background: var(--accent-soft); color: #005bb5; }
+  .card p { margin: 0; color: #515154; font-size: 13.5px; line-height: 1.42; }
+  .card .actions { display: flex; gap: 8px; margin-top: 2px; }
+  .card .actions > * {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 38px; padding: 0 12px; border-radius: 999px; font: 600 13px var(--font); text-decoration: none; white-space: nowrap;
+  }
+  .card .pick { background: var(--subtle); color: var(--ink); }
+  .card .pick:hover { background: #e2e2e8; }
   .card.on .pick { background: var(--accent); color: #fff; cursor: default; }
-  .card .open { border: 1px solid var(--accent); color: #0066cc; }
-  .card .open:hover { background: rgba(0, 113, 227, .06); }
-  .card .open:focus-visible, #notebookLinks a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  #modelSwitch { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: 14px; }
-  #modelSwitch .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: #e8e8ed; }
-  #modelSwitch button { min-height: 38px; padding: 0 18px; background: transparent; color: #424245; font-size: 14px; }
-  #modelSwitch button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
-  #modelSwitch button:disabled { opacity: .5; cursor: wait; }
-  .history { padding: 22px 28px; }
-  .history h2 { margin-bottom: 12px; font-size: 18px; }
+  .card .open { border: 1px solid var(--accent); color: #0066cc; background: #fff; }
+  .card .open:hover { background: var(--accent-soft); }
+
+  /* Turn History (ALWAYS visible with O,C,E,A,N across ALL 4 versions!) */
+  .history { padding: 20px 26px; }
+  .history-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
   .scroll { overflow-x: auto; }
-  table { font-size: 14px; }
-  th, td { padding: 8px; text-align: right; border-bottom: 1px solid #e8e8ed; }
-  th { color: var(--ink-soft); font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid #ececf0; vertical-align: top; }
+  th { color: var(--ink-soft); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; }
   th:first-child, td:first-child { text-align: left; min-width: 240px; }
+  td small { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
   tfoot td, tfoot td:first-child { padding: 18px 8px; border: 0; color: var(--ink-soft); text-align: center; }
   #rows:not(:empty) + tfoot { display: none; }
-  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--ink-soft); font-size: 13px; }
-  @media (max-width: 640px) {
-    main { padding: 20px 16px 32px; gap: 18px; }
-    .credit { margin-top: -8px; font-size: 13px; }
-    .stage { padding: 20px 16px; }
-    .history { padding: 16px; }
-    .card .actions > * { padding: 0 8px; }
+
+  /* Benchmark Comparison Modal */
+  #benchModal {
+    position: fixed; inset: 0; z-index: 30; background: rgba(15, 23, 42, .52);
+    backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px;
   }
-  #lock { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: var(--tint); text-align: center; }
-  #lock[hidden] { display: none; }
-  #lock h1 { margin: 0; font: 600 clamp(32px, 5vw, 44px)/1.1 var(--font); letter-spacing: -.03em; }
-  #key { width: min(340px, 100%); padding: 12px 18px; border: 1px solid rgba(0, 0, 0, .16); border-radius: 12px; background: #fff; color: var(--ink); font: 400 16px var(--font); text-align: center; }
-  #key:focus-visible { outline: 3px solid rgba(0, 113, 227, .35); border-color: var(--accent); }
-  #lockMessage { margin: 0; min-height: 1.5em; color: #d70015; font-weight: 500; }
-  #lock small { max-width: 44ch; color: var(--ink-soft); font-size: 13px; }
+  .modal-card {
+    width: min(940px, 100%); max-height: 88vh; overflow-y: auto;
+    background: #fff; border-radius: 26px; padding: 26px 28px;
+    box-shadow: 0 24px 70px -20px rgba(0,0,0,.45);
+  }
+  .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .modal-top h2 { margin: 0; font-size: 21px; }
+  .modal-close { background: var(--subtle); color: var(--ink); padding: 8px 14px; font-size: 13px; }
+  .modal-close:hover { background: #e2e2e8; }
+  .bench-table th, .bench-table td { text-align: left; padding: 10px 10px; font-size: 13.5px; }
+  .bench-table tr.hi { background: #f0f7ff; font-weight: 600; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--ink-soft); font-size: 12.5px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    main { padding: 16px 14px 32px; }
+    .stage { padding: 18px 16px; }
+    .history { padding: 16px; }
+  }
 </style>
 </head>
 <body class="idle">
+
 <form id="lock">
+  <span class="lock-badge">Master BDIA · Deep Learning Fil Rouge</span>
   <h1>Momo</h1>
+  <p class="sub">Unified Multimodal Personality-Adaptive Assistant — ChaLearn First Impressions V2 (Audio + Text · Workshops 2 to 5)</p>
   <input id="key" type="password" aria-label="Access key" placeholder="Access key" autocomplete="off" required>
-  <button type="submit">Unlock</button>
+  <button type="submit">Unlock Live Demo</button>
   <p id="lockMessage" role="alert"></p>
-  <small>We don't store any of your data.</small>
+  <small>Privacy first: voice and text are scored in memory and never stored.</small>
 </form>
+
 <main id="demo" hidden>
   <header class="top">
-    <div class="brand"><span class="word">Momo</span><span class="badge">Master BDIA · Deep learning project</span></div>
-    <nav id="notebookLinks" aria-label="Notebooks"><span>Notebooks</span></nav>
+    <div class="brand">
+      <span class="word">Momo</span>
+      <span class="badge">ChaLearn V2 · Audio + Text · 4 Unified Workshops</span>
+    </div>
+    <nav class="top-actions" aria-label="Notebooks and Benchmark">
+      <button type="button" id="openBench" class="btn-ghost btn-compare">Compare v1 → v4</button>
+      <div id="notebookLinks" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </nav>
   </header>
-  <p class="credit">Réalisé par : Belguinan Noureddine<br>Encadré par : Pr. Youssef ES-SAADY &amp; Pr. Mohamed EL HAJJI</p>
+
+  <div class="credit">
+    <span><strong>Réalisé par :</strong> Belguinan Noureddine</span>
+    <span><strong>Encadré par :</strong> Pr. Youssef ES-SAADY &amp; Pr. Mohamed EL HAJJI</span>
+    <span><strong>Benchmark :</strong> ChaLearn First Impressions V2 (6 000 / 2 000 / 2 000 · OCEAN)</span>
+  </div>
+
   <div class="layout">
-    <section class="panel stage" aria-label="Talk to Momo">
+    <section class="panel stage" aria-label="Live Momo Assistant">
       <div class="stage-top">
-        <span id="testing" class="testing"></span>
-        <div id="modelSwitch" hidden>Model
-          <span class="seg" role="group" aria-label="Reply model"><button type="button" data-model="mlp">MLP</button><button type="button" data-model="cnn">CNN</button></span>
+        <span id="testing" class="testing">Testing version 2 · 2D-CNN Transfer</span>
+        <div id="modelSwitch" hidden>Reply model
+          <span class="seg" role="group" aria-label="Compare v1 MLP vs v2 CNN">
+            <button type="button" data-sub="v2" aria-pressed="true">v2 CNN</button>
+            <button type="button" data-sub="v1" aria-pressed="false">v1 MLP</button>
+          </span>
         </div>
       </div>
-      <svg id="momo" viewBox="-40 -40 480 490" role="button" tabindex="0" aria-label="Momo. Tap to start talking">
-    <g id="waves" fill="none" stroke="#2a1f17" stroke-width="6" stroke-linecap="round">
-      <path d="M-6 110Q-22 150 -6 190M-26 92Q-48 150 -26 208"/>
-      <path d="M406 110Q422 150 406 190M426 92Q448 150 426 208"/>
-    </g>
-    <g id="rig">
-      <g id="umbrella" class="prop"><image href="assets/umbrella.webp" x="-82" y="-165" width="164" height="178"/></g>
-      <g id="upper">
-        <path id="sprout" fill="none" stroke="#2a1f17" stroke-width="22" stroke-linecap="round"/>
-        <path id="sprout2" fill="none" stroke="#fbe8bf" stroke-width="10" stroke-linecap="round"/>
-        <image href="assets/body.webp" x="45" y="34" width="310" height="408"/>
-        <g id="eyeL"><ellipse cx="166" cy="165" rx="19" ry="29" fill="#2a1f17"/><circle cx="172" cy="152" r="7" fill="#fff"/></g>
-        <g id="eyeR"><ellipse cx="234" cy="165" rx="19" ry="29" fill="#2a1f17"/><circle cx="240" cy="152" r="7" fill="#fff"/></g>
-        <path id="browL" fill="none" stroke="#2a1f17" stroke-width="7" stroke-linecap="round"/>
-        <path id="browR" fill="none" stroke="#2a1f17" stroke-width="7" stroke-linecap="round"/>
-        <path id="mouth" stroke="#2a1f17" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-        <ellipse id="tongue" fill="#e8604c"/>
-        <g id="glasses" class="prop"><image href="assets/glasses.webp" x="98" y="122" width="204" height="85"/></g>
-      </g>
-      <path id="armL1" fill="none" stroke="#2a1f17" stroke-width="24" stroke-linecap="round"/>
-      <path id="armR1" fill="none" stroke="#2a1f17" stroke-width="24" stroke-linecap="round"/>
-      <path id="armL2" fill="none" stroke="#fbe8bf" stroke-width="11" stroke-linecap="round"/>
-      <path id="armR2" fill="none" stroke="#fbe8bf" stroke-width="11" stroke-linecap="round"/>
-      <g id="spyglass" class="prop"><image href="assets/spyglass.webp" x="-30" y="-48" width="160" height="93"/></g>
-      <g id="clipboard" class="prop"><image href="assets/clipboard.webp" x="-58" y="-80" width="116" height="158"/></g>
-      <g id="megaphone" class="prop"><image href="assets/megaphone.webp" x="-112" y="-100" width="142" height="130"/></g>
-      <g id="teacup" class="prop"><image href="assets/teacup.webp" x="-58" y="-110" width="116" height="142"/></g>
-    </g>
-    <g id="orbit" fill="#2a1f17"><circle r="9"/><circle r="9"/><circle r="9"/></g>
-    <g id="burst"></g>
-  </svg>
-      <p id="caption" aria-live="polite">Tap Momo to talk</p>
-      <p class="hint">Speak naturally (updates live every turn). Speech needs Google Chrome.</p>
-      <div id="profile" class="profile">
-        <h2>Personality profile</h2>
-        <p id="traitCue" aria-live="polite">Speak to detect your live personality trait</p>
-        <svg id="radar" viewBox="-245 -158 490 290" role="img" aria-label="Personality profile"></svg>
+
+      <div class="stage-hero">
+        <svg id="momo" viewBox="-40 -40 480 490" role="button" tabindex="0" aria-label="Momo. Tap to start talking">
+          <g id="waves" fill="none" stroke="#2a1f17" stroke-width="6" stroke-linecap="round">
+            <path d="M-6 110Q-22 150 -6 190M-26 92Q-48 150 -26 208"/>
+            <path d="M406 110Q422 150 406 190M426 92Q448 150 426 208"/>
+          </g>
+          <g id="rig">
+            <g id="umbrella" class="prop"><image href="assets/umbrella.webp" x="-82" y="-165" width="164" height="178"/></g>
+            <g id="upper">
+              <path id="sprout" fill="none" stroke="#2a1f17" stroke-width="22" stroke-linecap="round"/>
+              <path id="sprout2" fill="none" stroke="#fbe8bf" stroke-width="10" stroke-linecap="round"/>
+              <image href="assets/body.webp" x="45" y="34" width="310" height="408"/>
+              <g id="eyeL"><ellipse cx="166" cy="165" rx="19" ry="29" fill="#2a1f17"/><circle cx="172" cy="152" r="7" fill="#fff"/></g>
+              <g id="eyeR"><ellipse cx="234" cy="165" rx="19" ry="29" fill="#2a1f17"/><circle cx="240" cy="152" r="7" fill="#fff"/></g>
+              <path id="browL" fill="none" stroke="#2a1f17" stroke-width="7" stroke-linecap="round"/>
+              <path id="browR" fill="none" stroke="#2a1f17" stroke-width="7" stroke-linecap="round"/>
+              <path id="mouth" stroke="#2a1f17" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+              <ellipse id="tongue" fill="#e8604c"/>
+              <g id="glasses" class="prop"><image href="assets/glasses.webp" x="98" y="122" width="204" height="85"/></g>
+            </g>
+            <path id="armL1" fill="none" stroke="#2a1f17" stroke-width="24" stroke-linecap="round"/>
+            <path id="armR1" fill="none" stroke="#2a1f17" stroke-width="24" stroke-linecap="round"/>
+            <path id="armL2" fill="none" stroke="#fbe8bf" stroke-width="11" stroke-linecap="round"/>
+            <path id="armR2" fill="none" stroke="#fbe8bf" stroke-width="11" stroke-linecap="round"/>
+            <g id="spyglass" class="prop"><image href="assets/spyglass.webp" x="-30" y="-48" width="160" height="93"/></g>
+            <g id="clipboard" class="prop"><image href="assets/clipboard.webp" x="-58" y="-80" width="116" height="158"/></g>
+            <g id="megaphone" class="prop"><image href="assets/megaphone.webp" x="-112" y="-100" width="142" height="130"/></g>
+            <g id="teacup" class="prop"><image href="assets/teacup.webp" x="-58" y="-110" width="116" height="142"/></g>
+          </g>
+          <g id="orbit" fill="#2a1f17"><circle r="9"/><circle r="9"/><circle r="9"/></g>
+          <g id="burst"></g>
+        </svg>
+        <p id="caption" class="cta" aria-live="polite">Tap Momo to talk</p>
+        <p class="hint">Speak with mic (Chrome) or use Quick Test / Text below in any browser.</p>
       </div>
-      <p id="turnCue" aria-live="polite" hidden></p>
-      <small id="emotionCredit" hidden>Experimental · May misread everyday speech · Trained on <a href="https://github.com/CheyneyComputerScience/CREMA-D">CREMA-D (Cao et al., ODbL / DbCL)</a></small>
+
+      <!-- Universal Quick-Test & Text Mode (works in Chrome, Safari, Firefox, mobile!) -->
+      <div class="quick-bar">
+        <form id="textForm" class="text-form">
+          <input id="textInput" type="text" placeholder="Or type a message to test this version live (works without mic)..." autocomplete="off">
+          <button type="submit" id="sendBtn">Send</button>
+        </form>
+        <div class="probes">
+          <span>1-Click Probes:</span>
+          <button type="button" class="probe-btn" data-probe="voice" data-text="I love exploring bold new ideas, asking what-if questions, and trying creative approaches to deep learning!">Curious (O)</button>
+          <button type="button" class="probe-btn" data-probe="voice" data-text="First let us structure the validation split carefully, verify every metric step by step, and document the results cleanly.">Structured (C)</button>
+          <button type="button" class="probe-btn" data-probe="voice" data-text="Hey everyone! I am super excited to chat and share how awesome this voice assistant is with the whole team!">Energetic (E)</button>
+          <button type="button" class="probe-btn ood" data-probe="ood_noise" data-text="">Test OOD Noise Gate</button>
+        </div>
+      </div>
+
+      <!-- Personality Profile Radar (ALWAYS ACTIVE ON v1, v2, v3, v4!) -->
+      <div id="profile" class="profile">
+        <div class="profile-head">
+          <h2>Personality profile (Big Five OCEAN)</h2>
+          <span id="latencyPill" class="latency-pill">Ready</span>
+        </div>
+        <p id="traitCue" aria-live="polite">Speak or send a probe to inspect live OCEAN predictions</p>
+        <svg id="radar" viewBox="-245 -158 490 290" role="img" aria-label="Personality profile radar"></svg>
+
+        <!-- Per-Version Live Architecture X-Ray -->
+        <div id="xray" class="xray">
+          <div class="xray-head">
+            <span id="xrayTitle" class="xray-title">Architecture X-Ray</span>
+            <span id="xrayBadge" class="pill info">Waiting for turn</span>
+          </div>
+
+          <!-- v1: Learned Modality Gate -->
+          <div id="xrayV1" hidden>
+            <div class="gate-bar"><div id="gateAud" class="gate-aud" style="width:67%"></div><div id="gateTxt" class="gate-txt" style="width:33%"></div></div>
+            <div class="gate-labels"><span id="gateAudLbl">Audio Gate: 67%</span><span id="gateTxtLbl">Text Gate: 33%</span></div>
+          </div>
+
+          <!-- v2 / v3: Live 2D Log-Mel Spectrogram (+ VAE Reconstruction on v3!) -->
+          <div id="xraySpec" class="spec-grid" hidden>
+            <div class="spec-box">
+              <span>Live Input 2D Log-Mel Spectrogram (64 × 192)</span>
+              <canvas id="specIn" class="spec-canvas" width="64" height="24"></canvas>
+            </div>
+            <div id="specRecBox" class="spec-box" hidden>
+              <span id="specRecLbl">VAE 2D Reconstruction (ConvTranspose2D)</span>
+              <canvas id="specRec" class="spec-canvas" width="64" height="24"></canvas>
+            </div>
+          </div>
+
+          <!-- v4: Live RL Policy Action Distribution -->
+          <div id="xrayRL" hidden>
+            <div id="rlBars" class="rl-bars"></div>
+          </div>
+
+          <p id="xrayNote" class="xray-note">Every version predicts the exact same 5 ChaLearn OCEAN traits while adding a workshop-specific architectural capability.</p>
+        </div>
+      </div>
     </section>
+
     <section id="versions" aria-labelledby="versionsTitle">
-      <h2 id="versionsTitle">Versions</h2>
+      <h2 id="versionsTitle">Architecture Evolution (W2 → W5)</h2>
       <div id="versionCards"></div>
       <select id="versionChoice" hidden></select>
-      <select id="modelChoice" hidden><option value="mlp">MLP</option><option value="cnn">CNN</option></select>
     </section>
   </div>
+
+  <!-- Turn History (ALWAYS VISIBLE with full O, C, E, A, N scores across ALL 4 versions!) -->
   <section class="panel history" aria-labelledby="historyTitle">
-    <h2 id="historyTitle">Turn history</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>Said</th><th>Model</th><th>O</th><th>C</th><th>E</th><th>A</th><th>N</th><th>Reply style</th></tr></thead>
-      <tbody id="rows"></tbody>
-      <tfoot><tr><td colspan="8">Your turns will appear here.</td></tr></tfoot>
-    </table></div>
+    <div class="history-head">
+      <h2 id="historyTitle">Turn history (Live OCEAN &amp; Adaptation Log)</h2>
+      <span id="historyCount" class="latency-pill">0 turns</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Utterance &amp; Momo reply</th><th>Version / Model</th><th>O</th><th>C</th><th>E</th><th>A</th><th>N</th><th>Style &amp; Diagnostics</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td colspan="8">Your live conversation turns and OCEAN predictions will appear here across all 4 versions.</td></tr></tfoot>
+      </table>
+    </div>
   </section>
-  <footer><span>We don't store any of your data.</span><span>Master Big Data et Intelligence Artificielle · Université Ibn Zohr</span></footer>
+
+  <footer>
+    <span>No audio or transcripts are stored · ChaLearn First Impressions V2 (non-commercial academic study)</span>
+    <span>Master Big Data &amp; Intelligence Artificielle · Université Ibn Zohr</span>
+  </footer>
 </main>
+
+<!-- Unified Benchmark Comparison Modal -->
+<div id="benchModal" hidden role="dialog" aria-modal="true" aria-labelledby="benchTitle">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2 id="benchTitle">Unified ChaLearn Benchmark (Exact Same 6,000 / 2,000 / 2,000 Splits)</h2>
+      <button type="button" id="closeBench" class="modal-close">Close</button>
+    </div>
+    <p style="margin:0 0 14px;color:#515154;font-size:14px;">All four Momo versions share one dataset, one anti-leakage protocol, and zero camera/video input — closing over 70% of the gap toward the 194M-parameter full-video reference paper using Audio + Text alone.</p>
+    <div class="scroll">
+      <table class="bench-table">
+        <thead><tr><th>Version</th><th>Workshop &amp; Architecture</th><th>Test 1−MAE</th><th>Pearson r</th><th>R²</th><th>Key Verified Capability</th></tr></thead>
+        <tbody id="benchRows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
 
 <script>
 const TRAITS = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"];
-const NAMES = { openness: "Openness", conscientiousness: "Conscientiousness", extraversion: "Extraversion", agreeableness: "Agreeableness", neuroticism: "N (dataset score)" };
+const ACTIONS = ["neutral", "openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"];
+const SHORT_ACT = { neutral: "Neut", openness: "O", conscientiousness: "C", extraversion: "E", agreeableness: "A", neuroticism: "N" };
+const NAMES = { openness: "Openness", conscientiousness: "Conscientiousness", extraversion: "Extraversion", agreeableness: "Agreeableness", neuroticism: "Neuroticism" };
 const RADAR = ["conscientiousness", "extraversion", "agreeableness", "neuroticism", "openness"];
-const TINTS = { openness: "#e6f4f7", conscientiousness: "#fbf1e2", extraversion: "#fbe8ec", agreeableness: "#e6f5ea", neuroticism: "#ebebfa" };
+const TINTS = { openness: "#e6f4f9", conscientiousness: "#fbf2e4", extraversion: "#fce9ee", agreeableness: "#e7f6ee", neuroticism: "#ededfb" };
 const IDLE = "Tap Momo to talk";
 const POSES = {
   none: { l: [44, 292], r: [356, 292], props: [], brow: 0, smile: 14 },
@@ -224,89 +447,130 @@ const POSES = {
   agreeableness: { l: [162, 344], r: [238, 344], props: ["teacup"], brow: -3, smile: 22 },
   neuroticism: { l: [50, 300], r: [352, 236], props: ["umbrella"], brow: 0, smile: 2 }
 };
-const MIN_SECONDS = 0.8, MAX_SECONDS = 15, PAUSE_SECONDS = 0.4, FINAL_WAIT_MS = 750, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.15, FRAME = 1000 / 30;
+const MIN_SECONDS = 0.8, MAX_SECONDS = 15, PAUSE_SECONDS = 0.45, FINAL_WAIT_MS = 750, VOICE_RATE = 24000, MIN_SPOKEN = 0.25, BARGE_LEVEL = 0.05, BARGE_SECONDS = 0.35, PRE_ROLL = 0.3, SCALE = 0.15, FRAME = 1000 / 30;
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "" : "https://15-235-100-243.sslip.io";
-let demoKey = "", conversation = "", expiresAt = 0, expiryTimer;
+let demoKey = "", conversation = "", expiresAt = 0, expiryTimer, versionsData = [], benchmarkData = null;
 const api = (path, options = {}) => fetch(API + path, { ...options, headers: { ...options.headers, "X-Demo-Key": demoKey } });
 const $ = id => document.getElementById(id);
-let emotionMode = false;
 const speechSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+let submodel = "v2", turnCount = 0;
 
-function configureVersion() {
-  const version = $("versionChoice").value;
-  emotionMode = version === "3" || version === "4";
-  document.title = $("versionChoice").selectedOptions[0].textContent;
-  $("modelSwitch").hidden = version !== "2";
-  for (const card of $("versionCards").children) {
-    const on = card.dataset.version === version;
-    card.classList.toggle("on", on);
-    card.querySelector(".pick").textContent = on ? "Testing now" : "Test this version";
-    card.querySelector(".pick").setAttribute("aria-pressed", on);
+// Magma colormap for crisp live 2D Mel-Spectrogram visualization
+function magmaRGB(t) {
+  const x = Math.max(0, Math.min(1, t));
+  const stops = [[0,0,4],[28,16,68],[81,18,124],[130,37,129],[182,54,121],[230,81,100],[251,136,97],[254,194,135],[252,253,191]];
+  const p = x * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(p)), f = p - i;
+  return [
+    Math.round(stops[i][0] + f * (stops[i+1][0] - stops[i][0])),
+    Math.round(stops[i][1] + f * (stops[i+1][1] - stops[i][1])),
+    Math.round(stops[i][2] + f * (stops[i+1][2] - stops[i][2])),
+  ];
+}
+function drawSpecCanvas(canvas, mat) {
+  if (!mat || !mat.length) return;
+  const h = mat.length, w = mat[0].length;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d"), img = ctx.createImageData(w, h);
+  for (let r = 0; r < h; r++) {
+    const srcRow = mat[h - 1 - r]; // low frequency at bottom
+    for (let c = 0; c < w; c++) {
+      const [R, G, B] = magmaRGB((srcRow[c] || 0) / 100);
+      const off = (r * w + c) * 4;
+      img.data[off] = R; img.data[off+1] = G; img.data[off+2] = B; img.data[off+3] = 255;
+    }
   }
-  syncModel();
-  $("profile").hidden = emotionMode;
-  const info = VERSION_INFO[version];
-  $("testing").textContent = `Testing version ${version}` + (info ? ` · ${info.title}` : "");
-  $("emotionCredit").hidden = !emotionMode;
-  $("turnCue").hidden = !emotionMode;
-  $("turnCue").textContent = emotionMode ? "Perceived emotion appears after you speak" : "";
-  const columns = emotionMode ? ["Said", "Perceived delivery", "Model", "Reply starts"]
-    : ["Said", "Model", "O", "C", "E", "A", "N", "Reply style"];
-  document.querySelector("thead tr").replaceChildren(...columns.map(label => {
-    const heading = document.createElement("th");
-    heading.textContent = label;
-    return heading;
-  }));
-  if (!speechSupported) say("Open Momo in Google Chrome to talk.");
+  ctx.putImageData(img, 0, 0);
 }
 
-const VERSION_INFO = {
-  "1": { title: "Original Momo", short: "Original", score: "89.95%", what: "Personality from voice and words: a text MLP and an audio MLP, fused. Test score is 1 − MAE." },
-  "2": { title: "MLP vs CNN", short: "MLP vs CNN", score: "90.20% · 89.93%", what: "The retrained personality MLP next to a CNN. Switch the model while you talk. Test: MLP 90.20%, CNN 89.93%." },
-  "3": { title: "Turn emotion", short: "Emotion", score: "41.1% · 34.7%", what: "Emotion heard in the voice of each turn, trained on CREMA-D. Macro-F1 on new voices: live CNN 41.1%, Colab run 34.7%. Experimental." },
-  "4": { title: "DB-VAE emotion", short: "DB-VAE", score: "41.6% F1 · 57.3% Acc", what: "Workshop 4 generative VAE / DB-VAE on CREMA-D spectrograms with OOD gating. Test: 41.6% macro-F1, 57.3% acc (beats v3 CNN), 0.970 OOD AUROC." }
+// Radar SVG setup
+const corner = (i, value) => {
+  const angle = (i * 72 - 90) * Math.PI / 180;
+  return [Math.cos(angle) * value, Math.sin(angle) * value];
 };
+const outline = values => values.map((v, i) => corner(i, v).map(n => n.toFixed(1)).join(",")).join(" ");
+$("radar").innerHTML = [25, 50, 75, 100].map(v => `<polygon class="grid${v === 50 ? " avg" : ""}" points="${outline(RADAR.map(() => v))}"/>`).join("")
+  + RADAR.map((_, i) => `<line class="grid" x1="0" y1="0" x2="${corner(i, 100)[0]}" y2="${corner(i, 100)[1]}"/>`).join("")
+  + `<polygon id="shape"/>`
+  + RADAR.map(t => `<circle id="dot-${t}" r="4"/>`).join("")
+  + RADAR.map((t, i) => {
+    const [x, y] = corner(i, 118), anchor = Math.abs(x) < 20 ? "middle" : x > 0 ? "start" : "end", top = y < -80 ? y - 26 : y - 4;
+    return `<g id="label-${t}" text-anchor="${anchor}"><text class="name" x="${x}" y="${top}">${NAMES[t].toUpperCase()}</text>`
+      + `<text x="${x}" y="${top + 24}"><tspan class="num">–</tspan><tspan class="delta" dx="5"></tspan></text></g>`;
+  }).join("");
+
+// Build initial RL bars skeleton
+$("rlBars").innerHTML = ACTIONS.map(a =>
+  `<div class="rl-col" id="rl-${a}"><span class="rl-pct">–</span><div class="rl-bar-wrap"><div class="rl-bar-fill" style="height:0%"></div></div><span class="rl-lbl">${SHORT_ACT[a]}</span></div>`
+).join("");
+
+function configureVersion() {
+  const v = $("versionChoice").value;
+  const info = versionsData.find(x => x.id === v) || {};
+  document.title = info.name || `Momo v${v}`;
+  $("testing").textContent = `Active: v${v} · ${info.title || ""}`;
+  $("modelSwitch").hidden = v !== "2";
+  for (const card of $("versionCards").children) {
+    const on = card.dataset.version === v;
+    card.classList.toggle("on", on);
+    card.querySelector(".pick").textContent = on ? "Active version" : "Switch to v" + card.dataset.version;
+    card.querySelector(".pick").setAttribute("aria-pressed", on);
+  }
+  // Configure per-version X-Ray widgets (Personality Radar & Turn History stay VISIBLE on ALL versions!)
+  $("xrayV1").hidden = v !== "1";
+  $("xraySpec").hidden = v !== "2" && v !== "3";
+  $("specRecBox").hidden = v !== "3";
+  $("xrayRL").hidden = v !== "4";
+  const titles = {
+    "1": "Workshop 2 X-Ray · Learned Modality Gate (Audio vs Text)",
+    "2": "Workshop 3 X-Ray · Live 2D Log-Mel Spectrogram (ResNet-18/34 fp)",
+    "3": "Workshop 4 X-Ray · Generative MVAE Reconstruction & Real OOD Gate",
+    "4": "Workshop 5 X-Ray · PPO Actor-Critic Policy Distribution π(a | s)"
+  };
+  const notes = {
+    "1": "Gated ResMLP learns per-speaker weights between 994 quantile-scaled voice stats and TF-IDF text features (Test: 90.30%, r = 0.556).",
+    "2": "Frequency-preserving 2D ResNet-18/34 + Multi-Scale TextCNN on [Mel, Δ, Δ²] spectrograms (Test: 90.63%, r = 0.595 — beats v1!).",
+    "3": "Disentangled Product-of-Experts MVAE/DB-VAE reconstructs spectrograms, imputes missing ASR text (90.37%), and flags non-speech OOD (0.905 AUROC).",
+    "4": "PPO Actor-Critic over 20-D multi-turn OCEAN+OOD belief state: +2.23 return, 0.00 whiplash, 1.3% OOD errors, 76.9% alignment when active."
+  };
+  $("xrayTitle").textContent = titles[v] || "Architecture X-Ray";
+  $("xrayNote").textContent = notes[v] || "";
+  $("xrayBadge").className = "pill info";
+  $("xrayBadge").textContent = "Ready · speak or click a probe";
+}
 
 function displayVersions(versions) {
+  versionsData = versions;
   $("versionChoice").replaceChildren();
   $("versionCards").replaceChildren();
-  $("notebookLinks").replaceChildren($("notebookLinks").firstElementChild);
+  $("notebookLinks").replaceChildren();
   for (const version of versions) {
     $("versionChoice").add(new Option(version.name, version.id));
-    const fallback = VERSION_INFO[version.id] || {};
-    const info = {
-      title: version.title || fallback.title || version.name,
-      short: version.short || fallback.short || version.name,
-      score: version.score || fallback.score || "",
-      what: version.what || fallback.what || ""
-    };
     const card = document.createElement("article");
     card.className = "card";
     card.dataset.version = version.id;
-    card.innerHTML = `<div class="head"><h3><span>v${version.id} ·</span> </h3><span class="score"></span></div><p></p>`
-      + `<div class="actions"><button type="button" class="pick"></button><a class="open" target="_blank" rel="noopener noreferrer">Open notebook <span aria-hidden="true">↗</span></a></div>`;
-    card.querySelector("h3").append(info.title);
-    card.querySelector(".score").textContent = info.score;
-    card.querySelector("p").textContent = info.what;
-    const link = document.createElement("a");
-    link.href = version.notebook;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = `v${version.id} ${info.short} `;
-    link.insertAdjacentHTML("beforeend", '<span aria-hidden="true">↗</span>');
-    link.setAttribute("aria-label", `Open the Colab notebook for version ${version.id}, ${info.title}`);
-    $("notebookLinks").appendChild(link);
+    card.innerHTML = `<span class="wk"></span><div class="head"><h3></h3><span class="score"></span></div><p></p>`
+      + `<div class="actions"><button type="button" class="pick"></button><a class="open" target="_blank" rel="noopener noreferrer">Colab Notebook ↗</a></div>`;
+    card.querySelector(".wk").textContent = version.workshop || `Workshop ${Number(version.id) + 1}`;
+    card.querySelector("h3").textContent = `v${version.id} · ${version.title}`;
+    card.querySelector(".score").textContent = version.score;
+    card.querySelector("p").textContent = version.what;
     card.querySelector(".open").href = version.notebook;
-    card.querySelector(".open").setAttribute("aria-label", `Open the Colab notebook for version ${version.id}, ${info.title}`);
     card.querySelector(".pick").onclick = () => {
       if ($("versionChoice").value === version.id) return;
       $("versionChoice").value = version.id;
       $("versionChoice").onchange();
     };
     $("versionCards").appendChild(card);
+
+    const link = document.createElement("a");
+    link.className = "btn-ghost";
+    link.href = version.notebook;
+    link.target = "_blank"; link.rel = "noopener noreferrer";
+    link.textContent = `${version.short} ↗`;
+    $("notebookLinks").appendChild(link);
   }
-  const requested = new URLSearchParams(location.search).get("version");
-  $("versionChoice").value = versions.some(v => v.id === requested) ? requested : "2";
+  const reqV = new URLSearchParams(location.search).get("version");
+  $("versionChoice").value = versions.some(v => v.id === reqV) ? reqV : "2";
   configureVersion();
 }
 
@@ -320,57 +584,51 @@ $("versionChoice").onchange = () => {
   if (resume) toggle();
 };
 
-function activeModel() {
-  const version = $("versionChoice").value;
-  if (version === "4") return "dbvae_emotion";
-  if (version === "3") return "emotion";
-  return version === "1" ? "original" : $("modelChoice").value;
-}
-let lastVoicedAt = 0;
-
-const corner = (i, value) => {
-  const angle = (i * 72 - 90) * Math.PI / 180;
-  return [Math.cos(angle) * value, Math.sin(angle) * value];
-};
-const outline = values => values.map((value, i) => corner(i, value).map(n => n.toFixed(1)).join(",")).join(" ");
-$("radar").innerHTML = [25, 50, 75, 100].map(v => `<polygon class="grid${v === 50 ? " avg" : ""}" points="${outline(RADAR.map(() => v))}"/>`).join("")
-  + RADAR.map((_, i) => `<line class="grid" x1="0" y1="0" x2="${corner(i, 100)[0]}" y2="${corner(i, 100)[1]}"/>`).join("")
-  + `<polygon id="shape"/>`
-  + RADAR.map(trait => `<circle id="dot-${trait}" r="4"/>`).join("")
-  + RADAR.map((trait, i) => {
-    const [x, y] = corner(i, 118), anchor = Math.abs(x) < 20 ? "middle" : x > 0 ? "start" : "end", top = y < -80 ? y - 26 : y - 4;
-    return `<g id="label-${trait}" text-anchor="${anchor}"><text class="name" x="${x}" y="${top}">${NAMES[trait].toUpperCase()}</text>`
-      + `<text x="${x}" y="${top + 26}"><tspan class="num">–</tspan><tspan class="delta" dx="5"></tspan></text></g>`;
-  }).join("");
-
-function drawRadar() {
-  const values = RADAR.map(trait => step(radar[trait]));
-  $("shape").setAttribute("points", outline(values));
-  RADAR.forEach((trait, i) => {
-    const [x, y] = corner(i, values[i]);
-    $("dot-" + trait).setAttribute("cx", x.toFixed(1));
-    $("dot-" + trait).setAttribute("cy", y.toFixed(1));
-  });
+for (const btn of $("modelSwitch").querySelectorAll("button")) {
+  btn.onclick = () => {
+    submodel = btn.dataset.sub;
+    for (const b of $("modelSwitch").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.sub === submodel);
+    if (latestResult?.comparison?.[submodel]) {
+      const alt = latestResult.comparison[submodel];
+      renderProfile({ ...latestResult, scores: alt.scores, leading_trait: alt.leading_trait, applied_trait: alt.leading_trait, model: submodel === "v1" ? "v1 · Gated ResMLP" : "v2 · 2D-CNN Transfer" });
+    }
+  };
 }
 
-function setRadar(values, leader) {
-  for (const trait of TRAITS) {
-    const label = $("label-" + trait), value = values && Math.round(values[trait]);
-    radar[trait].to = values ? values[trait] : 50;
-    label.querySelector(".num").textContent = values ? value : "–";
-    label.querySelector(".delta").textContent = values ? (value >= 50 ? "+" : "") + (value - 50) : "";
-    label.classList.toggle("lead", trait === leader);
-    $("dot-" + trait).setAttribute("r", trait === leader ? 6 : 4);
+// Benchmark Modal
+function renderBenchmark(data) {
+  const tbody = $("benchRows");
+  tbody.replaceChildren();
+  const v1 = data?.v1_mlp?.test || { one_minus_mae: 0.9030, pearson: 0.5563, r2: 0.3112 };
+  const v2 = data?.v2_cnn?.test || { one_minus_mae: 0.9063, pearson: 0.5951, r2: 0.3553 };
+  const v3 = data?.v3_dbvae?.dbvae_test || { one_minus_mae: 0.9045, pearson: 0.5730, r2: 0.3299 };
+  const ppo = data?.v4_rl?.test_benchmark?.["PPO Actor-Critic (W5 RL)"] || { mean_return: 2.23, whiplash_per_conv: 0.0, ood_error_rate: 0.013, alignment_when_active: 0.769 };
+  const rows = [
+    { cls: "", v: "Baseline", a: "Constant Train Mean", acc: "88.14%", r: "0.000", r2: "0.0%", note: "Zero individual signal (naive floor)" },
+    { cls: "", v: "v1 (W2)", a: "Multimodal Gated ResMLP", acc: (v1.one_minus_mae*100).toFixed(2) + "%", r: v1.pearson.toFixed(3), r2: (v1.r2*100).toFixed(1) + "%", note: "Learned 66.6% Audio / 33.4% Text gate · Unseen 90.48%" },
+    { cls: "hi", v: "v2 (W3)", a: "2D-Spec ResNet-18/34 fp + TextCNN", acc: (v2.one_minus_mae*100).toFixed(2) + "%", r: v2.pearson.toFixed(3), r2: (v2.r2*100).toFixed(1) + "%", note: "Statistically beats v1 (+0.18% to +0.49% CI) + Grad-CAM" },
+    { cls: "", v: "v3 (W4)", a: "Disentangled PoE MVAE / DB-VAE", acc: (v3.one_minus_mae*100).toFixed(2) + "%", r: v3.pearson.toFixed(3), r2: (v3.r2*100).toFixed(1) + "%", note: "0% text → 90.37% · Real ESC-50 OOD AUROC 0.905" },
+    { cls: "hi", v: "v4 (W5)", a: "PPO Actor-Critic + Dueling DQN", acc: `Ret +${ppo.mean_return.toFixed(2)}`, r: `Whip ${ppo.whiplash_per_conv.toFixed(2)}`, r2: `OOD ${(ppo.ood_error_rate*100).toFixed(1)}%`, note: `Beats heuristic (+0.99) · Active alignment ${(ppo.alignment_when_active*100).toFixed(1)}%` },
+    { cls: "", v: "Ref (2025)", a: "Ouarka, Es-Saady, El Hajji (194M)", acc: "91.70%", r: "—", r2: "—", note: "4-stream Full Video + Face + Audio + Text (Audio-only: 90.05%)" },
+  ];
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    if (row.cls) tr.className = row.cls;
+    tr.innerHTML = `<td><strong>${row.v}</strong></td><td>${row.a}</td><td>${row.acc}</td><td>${row.r}</td><td>${row.r2}</td><td>${row.note}</td>`;
+    tbody.appendChild(tr);
   }
-  $("radar").style.setProperty("--lead", leader ? `var(--${leader})` : "var(--ink-soft)");
 }
+$("openBench").onclick = async () => {
+  if (!benchmarkData) {
+    try { const r = await api("/benchmark"); if (r.ok) benchmarkData = await r.json(); } catch {}
+  }
+  renderBenchmark(benchmarkData);
+  $("benchModal").hidden = false;
+};
+$("closeBench").onclick = () => { $("benchModal").hidden = true; };
+$("benchModal").onclick = e => { if (e.target === $("benchModal")) $("benchModal").hidden = true; };
 
-let recording = false, context, stream, source, processor, recognition, voiceNode, speechData;
-let voices = [], nextStart = 0, reply = null, loud = 0, leader = null, voiceLog = [], session = 0;
-let chunks = [], total = 0, floor = 0.01, speaking = false, spoken = 0, silence = 0;
-let heard = "", interim = "", talking = false, settling = false, history = [];
-let state = "idle", pose = POSES.none, micLevel = 0, pointer = { x: 0, y: 0 };
-
+// Animation Engine (Momo Mascot + Spring Radar)
 const spring = (x, stiff, damp) => ({ x, to: x, v: 0, stiff, damp });
 const step = s => { s.v = (s.v + (s.to - s.x) * s.stiff) * s.damp; s.x += s.v; return s.x; };
 const rig = {
@@ -379,7 +637,8 @@ const rig = {
   gx: spring(0, .2, .65), gy: spring(0, .2, .65), brow: spring(0, .15, .7), smile: spring(16, .15, .7), lid: spring(.5, .2, .65),
   jump: spring(0, .12, .74), pop: spring(0, .16, .62)
 };
-const radar = Object.fromEntries(TRAITS.map(trait => [trait, spring(50, .12, .7)]));
+const radar = Object.fromEntries(TRAITS.map(t => [t, spring(50, .12, .7)]));
+let state = "idle", pose = POSES.none, micLevel = 0, pointer = { x: 0, y: 0 };
 let nextBlink = 2, nextHop = 1, blinkAt = -1, lastFrame = 0, burstAt = -10;
 const sparks = Array.from({ length: 12 }, (_, i) => {
   const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -389,18 +648,30 @@ const sparks = Array.from({ length: 12 }, (_, i) => {
 });
 
 function setPose(name) {
-  pose = POSES[name];
-  rig.pop.x = 0;
-  rig.pop.to = 1;
-  if (name !== "none") {
-    rig.jump.v = -15;
-    rig.squash.v = .05;
-    burstAt = performance.now() / 1000;
+  pose = POSES[name] || POSES.none;
+  rig.pop.x = 0; rig.pop.to = 1;
+  if (name && name !== "none") {
+    rig.jump.v = -14; rig.squash.v = .05; burstAt = performance.now() / 1000;
     $("burst").setAttribute("fill", getComputedStyle(document.documentElement).getPropertyValue(`--${name}`));
   }
   for (const id of ["spyglass", "clipboard", "megaphone", "teacup", "umbrella", "glasses"]) $(id).classList.toggle("on", pose.props.includes(id));
 }
-
+function drawRadar() {
+  const vals = RADAR.map(t => step(radar[t]));
+  $("shape").setAttribute("points", outline(vals));
+  RADAR.forEach((t, i) => { const [x, y] = corner(i, vals[i]); $("dot-" + t).setAttribute("cx", x.toFixed(1)); $("dot-" + t).setAttribute("cy", y.toFixed(1)); });
+}
+function setRadar(values, leader) {
+  for (const t of TRAITS) {
+    const lbl = $("label-" + t), val = values && Math.round(values[t]);
+    radar[t].to = values ? values[t] : 50;
+    lbl.querySelector(".num").textContent = values ? val : "–";
+    lbl.querySelector(".delta").textContent = values ? (val >= 50 ? "+" : "") + (val - 50) : "";
+    lbl.classList.toggle("lead", t === leader);
+    $("dot-" + t).setAttribute("r", t === leader ? 6 : 4);
+  }
+  $("radar").style.setProperty("--lead", leader ? `var(--${leader})` : "var(--ink-soft)");
+}
 function speechLevel() {
   if (!voiceNode) return 0;
   voiceNode.getFloatTimeDomainData(speechData);
@@ -408,627 +679,416 @@ function speechLevel() {
   for (let i = 0; i < speechData.length; i++) sum += speechData[i] * speechData[i];
   return Math.min(1, Math.sqrt(sum / speechData.length) * 5.5);
 }
-
 function drawMouth(open, smile) {
-  const x = 200, y = 222, w = 24 + open * 6;
-  const shape = $("mouth"), tongue = $("tongue");
-  if (open < 0.05) {
-    shape.setAttribute("d", `M${x - w} ${y}Q${x} ${y + smile} ${x + w} ${y}`);
-    shape.setAttribute("fill", "none");
-    tongue.setAttribute("rx", 0);
-    return;
-  }
-  const depth = y + 8 + open * 46;
-  shape.setAttribute("d", `M${x - w} ${y}Q${x} ${y - 4} ${x + w} ${y}Q${x + w * .7} ${depth} ${x} ${depth}Q${x - w * .7} ${depth} ${x - w} ${y}Z`);
-  shape.setAttribute("fill", "#5b2415");
-  tongue.setAttribute("cx", x);
-  tongue.setAttribute("cy", depth - 6 - open * 6);
-  tongue.setAttribute("rx", w * .45);
-  tongue.setAttribute("ry", open * 9);
+  const x = 200, y = 222, w = 24 + open * 6, shape = $("mouth"), tongue = $("tongue");
+  if (open < 0.05) { shape.setAttribute("d", `M${x - w} ${y}Q${x} ${y + smile} ${x + w} ${y}`); shape.setAttribute("fill", "none"); tongue.setAttribute("rx", 0); return; }
+  const d = y + 8 + open * 46;
+  shape.setAttribute("d", `M${x - w} ${y}Q${x} ${y - 4} ${x + w} ${y}Q${x + w * .7} ${d} ${x} ${d}Q${x - w * .7} ${d} ${x - w} ${y}Z`);
+  shape.setAttribute("fill", "#5b2415"); tongue.setAttribute("cx", x); tongue.setAttribute("cy", d - 6 - open * 6);
+  tongue.setAttribute("rx", w * .45); tongue.setAttribute("ry", open * 9);
 }
-
-function drawArm(top, bottom, shoulderX, x, y) {
-  const shoulder = 244, midX = (shoulderX + x) / 2 + (x - shoulderX) * .1, midY = Math.max(shoulder, y) + 22;
-  const d = `M${shoulderX} ${shoulder}Q${midX} ${midY} ${x} ${y}`;
-  top.setAttribute("d", d);
-  bottom.setAttribute("d", d);
+function drawArm(top, bottom, sx, x, y) {
+  const sh = 244, mx = (sx + x) / 2 + (x - sx) * .1, my = Math.max(sh, y) + 22, d = `M${sx} ${sh}Q${mx} ${my} ${x} ${y}`;
+  top.setAttribute("d", d); bottom.setAttribute("d", d);
 }
-
 function frame(now) {
   requestAnimationFrame(frame);
   if (now - lastFrame < FRAME - 1) return;
   lastFrame = now;
-  const t = now / 1000;
-  const talkLevel = speechLevel();
-  const level = state === "speaking" ? talkLevel : state === "listening" ? micLevel : 0;
-
+  const t = now / 1000, talkLevel = speechLevel(), level = state === "speaking" ? talkLevel : state === "listening" ? micLevel : 0;
   rig.lx.to = pose.l[0]; rig.ly.to = pose.l[1]; rig.rx.to = pose.r[0]; rig.ry.to = pose.r[1];
-  rig.brow.to = pose.brow; rig.smile.to = pose.smile;
-  rig.lid.to = state === "idle" ? .55 : 1;
-  rig.mouth.to = state === "speaking" ? talkLevel : 0;
+  rig.brow.to = pose.brow; rig.smile.to = pose.smile; rig.lid.to = state === "idle" ? .55 : 1; rig.mouth.to = state === "speaking" ? talkLevel : 0;
   let body = Math.sin(t * 2) * 1.5;
   if (state === "idle") {
     if (t > nextHop) { rig.jump.v = -8; rig.squash.v = .03; nextHop = t + 2.4; }
-    rig.lean.to = Math.sin(t * .8) * 1.5; rig.tip.to = Math.sin(t * 1.1) * 5;
-    rig.squash.to = Math.sin(t * 1.6) * .012; rig.gx.to = 0; rig.gy.to = 3;
+    rig.lean.to = Math.sin(t * .8) * 1.5; rig.tip.to = Math.sin(t * 1.1) * 5; rig.squash.to = Math.sin(t * 1.6) * .012; rig.gx.to = 0; rig.gy.to = 3;
   } else if (state === "listening") {
-    rig.lean.to = 3 + Math.sin(t * 1.3) * 2 + level * 4;
-    rig.tip.to = -8 + level * 26 + Math.sin(t * 5) * level * 8;
-    rig.squash.to = level * .05;
+    rig.lean.to = 3 + Math.sin(t * 1.3) * 2 + level * 4; rig.tip.to = -8 + level * 26; rig.squash.to = level * .05;
     rig.gx.to = pointer.x * 8; rig.gy.to = pointer.y * 6;
-    rig.ry.to += Math.sin(t * 6) * level * 6;
-    rig.ly.to -= Math.sin(t * 6 + 1) * level * 6;
   } else if (state === "thinking") {
-    rig.lean.to = Math.sin(t * 2.4) * 4; rig.tip.to = Math.sin(t * 7) * 18;
-    rig.squash.to = 0; rig.gx.to = Math.cos(t * 4) * 8; rig.gy.to = -8 + Math.sin(t * 4) * 3;
-    body = Math.sin(t * 6) * 5;
-    rig.rx.to = 246; rig.ry.to = 262;
+    rig.lean.to = Math.sin(t * 2.4) * 4; rig.tip.to = Math.sin(t * 7) * 18; rig.squash.to = 0;
+    rig.gx.to = Math.cos(t * 4) * 8; rig.gy.to = -8 + Math.sin(t * 4) * 3; body = Math.sin(t * 6) * 5; rig.rx.to = 246; rig.ry.to = 262;
   } else {
-    rig.lean.to = Math.sin(t * 1.9) * 3.5 + talkLevel * 2;
-    rig.tip.to = Math.sin(t * 3) * 8 + talkLevel * 12;
-    rig.squash.to = talkLevel * .045;
-    rig.gx.to = Math.sin(t * .9) * 3; rig.gy.to = 0;
+    rig.lean.to = Math.sin(t * 1.9) * 3.5 + talkLevel * 2; rig.tip.to = Math.sin(t * 3) * 8 + talkLevel * 12;
+    rig.squash.to = talkLevel * .045; rig.gx.to = Math.sin(t * .9) * 3; rig.gy.to = 0;
     rig.ly.to -= talkLevel * 8; rig.ry.to -= talkLevel * 14;
-    rig.rx.to += Math.sin(t * 4) * talkLevel * 8;
-    if (pose === POSES.none) { rig.rx.to = 372 + Math.sin(t * 9) * 18; rig.ry.to = 176; }
   }
   for (const part of Object.values(rig)) step(part);
   drawRadar();
-
   const sy = 1 + rig.squash.x, sx = 1 - rig.squash.x * .6;
   $("rig").setAttribute("transform", `translate(0 ${(body + rig.jump.x).toFixed(2)})`);
   $("upper").setAttribute("transform", `rotate(${rig.lean.x.toFixed(2)} 200 442) translate(200 442) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-200 -442)`);
   const tip = rig.tip.x, sprout = `M200 42C196 14 186 2 ${206 + tip * .4} -6C${232 + tip} -16 ${238 + tip} -40 ${216 + tip} ${-46 - Math.abs(tip) * .1}`;
-  $("sprout").setAttribute("d", sprout);
-  $("sprout2").setAttribute("d", sprout);
-
+  $("sprout").setAttribute("d", sprout); $("sprout2").setAttribute("d", sprout);
   if (t > nextBlink) { blinkAt = t; nextBlink = t + 2 + Math.random() * 3.5; }
   const blink = (t - blinkAt < .13 ? .08 : rig.lid.x) * (1 + (state === "listening" ? level * .14 : 0));
-  for (const [id, cx] of [["eyeL", 166], ["eyeR", 234]]) {
-    $(id).setAttribute("transform", `translate(${(cx + rig.gx.x).toFixed(2)} ${(165 + rig.gy.x).toFixed(2)}) scale(1 ${blink.toFixed(3)}) translate(${-cx} -165)`);
-  }
+  for (const [id, cx] of [["eyeL", 166], ["eyeR", 234]]) $(id).setAttribute("transform", `translate(${(cx + rig.gx.x).toFixed(2)} ${(165 + rig.gy.x).toFixed(2)}) scale(1 ${blink.toFixed(3)}) translate(${-cx} -165)`);
   const brow = rig.brow.x;
-  $("browL").setAttribute("d", `M146 ${112 - brow * .6 + rig.gy.x * .3}L186 ${112 + brow * .6 + rig.gy.x * .3}`);
-  $("browR").setAttribute("d", `M214 ${112 + brow * .6 + rig.gy.x * .3}L254 ${112 - brow * .6 + rig.gy.x * .3}`);
+  $("browL").setAttribute("d", `M146 ${112 - brow * .6}L186 ${112 + brow * .6}`);
+  $("browR").setAttribute("d", `M214 ${112 + brow * .6}L254 ${112 - brow * .6}`);
   drawMouth(rig.mouth.x, rig.smile.x);
   drawArm($("armL1"), $("armL2"), 74, rig.lx.x, rig.ly.x);
   drawArm($("armR1"), $("armR2"), 326, rig.rx.x, rig.ry.x);
-
   const at = (id, x, y) => $(id).setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${rig.pop.x.toFixed(3)})`);
-  at("spyglass", rig.rx.x, rig.ry.x);
-  at("clipboard", rig.rx.x - 30, rig.ry.x);
-  at("megaphone", rig.lx.x, rig.ly.x);
-  at("teacup", (rig.lx.x + rig.rx.x) / 2, rig.ly.x - 2);
-  at("umbrella", rig.rx.x, rig.ry.x);
-
+  at("spyglass", rig.rx.x, rig.ry.x); at("clipboard", rig.rx.x - 30, rig.ry.x); at("megaphone", rig.lx.x, rig.ly.x);
+  at("teacup", (rig.lx.x + rig.rx.x) / 2, rig.ly.x - 2); at("umbrella", rig.rx.x, rig.ry.x);
   const waves = state === "listening" ? level : 0;
   $("waves").setAttribute("opacity", Math.min(1, waves * 1.6).toFixed(2));
-  $("waves").setAttribute("transform", `translate(200 150) scale(${(.92 + waves * .14).toFixed(3)}) translate(-200 -150)`);
   [...$("orbit").children].forEach((dot, i) => {
-    const angle = t * 3.4 + i * 2.09;
-    dot.setAttribute("cx", (200 + Math.cos(angle) * 170).toFixed(1));
-    dot.setAttribute("cy", (20 + Math.sin(angle) * 34).toFixed(1));
-    dot.setAttribute("opacity", state === "thinking" ? .4 + (Math.sin(angle) + 1) * .3 : 0);
+    const a = t * 3.4 + i * 2.09;
+    dot.setAttribute("cx", (200 + Math.cos(a) * 170).toFixed(1));
+    dot.setAttribute("cy", (20 + Math.sin(a) * 34).toFixed(1));
+    dot.setAttribute("opacity", state === "thinking" ? .4 + (Math.sin(a) + 1) * .3 : 0);
   });
   const since = t - burstAt, grow = 1 - Math.pow(1 - Math.min(1, since / .8), 3);
-  for (const spark of sparks) {
-    spark.dot.setAttribute("cx", (200 + Math.cos(spark.angle) * spark.reach * grow).toFixed(1));
-    spark.dot.setAttribute("cy", (190 + Math.sin(spark.angle) * spark.reach * grow).toFixed(1));
-    spark.dot.setAttribute("opacity", since < .8 ? (1 - since / .8).toFixed(2) : 0);
+  for (const sp of sparks) {
+    sp.dot.setAttribute("cx", (200 + Math.cos(sp.angle) * sp.reach * grow).toFixed(1));
+    sp.dot.setAttribute("cy", (190 + Math.sin(sp.angle) * sp.reach * grow).toFixed(1));
+    sp.dot.setAttribute("opacity", since < .8 ? (1 - since / .8).toFixed(2) : 0);
   }
 }
 requestAnimationFrame(frame);
+addEventListener("pointermove", e => { pointer = { x: e.clientX / innerWidth * 2 - 1, y: e.clientY / innerHeight * 2 - 1 }; });
 
-addEventListener("pointermove", event => {
-  pointer = { x: event.clientX / innerWidth * 2 - 1, y: event.clientY / innerHeight * 2 - 1 };
-});
+// Render Live Prediction + X-Ray across ALL 4 versions
+let latestResult = null, leader = null, history = [];
+function renderProfile(result) {
+  latestResult = result;
+  const rawDist = Object.fromEntries(TRAITS.map(t => [t, result.scores[t] - result.band_centers[t]]));
+  const avgShift = TRAITS.reduce((s, t) => s + rawDist[t], 0) / 5;
+  const rel = Object.fromEntries(TRAITS.map(t => [t, rawDist[t] - avgShift]));
+  const activeLead = result.applied_trait !== undefined ? result.applied_trait : result.leading_trait;
+  setRadar(Object.fromEntries(TRAITS.map(t => [t, 50 + Math.max(-1, Math.min(1, rel[t] / SCALE)) * 50])), activeLead);
+  document.documentElement.style.setProperty("--tint", TINTS[activeLead] || "#f5f5f7");
+  setPose(activeLead || "none");
+  const topTrait = TRAITS.slice().sort((a, b) => rel[b] - rel[a])[0];
+  const summary = TRAITS.map(t => `${t[0].toUpperCase()} ${result.scores[t].toFixed(2)}`).join(" · ");
+  $("traitCue").textContent = (activeLead ? `Active style: ${NAMES[activeLead]}` : `Neutral / Balanced · Closest: ${NAMES[topTrait]}`) + ` · ${summary}`;
+  $("latencyPill").textContent = `${result.model} · ${result.inference_ms} ms`;
 
-const say = text => { $("caption").textContent = text; };
-
-function startSpeech(id) {
-  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Speech) { say("Speech recognition needs Chrome."); return; }
-  const previous = recognition;
-  recognition = null;
-  previous?.abort();
-  const speech = new Speech();
-  recognition = speech;
-  recognition.continuous = true;
-  recognition.interimResults = true;
-  recognition.lang = "en-US";
-  recognition.onresult = event => {
-    if (id !== session || recognition !== speech || (!speaking && !settling)) return;
-    let live = "";
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      if (talking && !settling) continue;
-      const text = event.results[i][0].transcript.trim();
-      if (event.results[i].isFinal) heard = (heard + " " + text).trim();
-      else live += " " + text;
-    }
-    interim = live.trim();
-    if (!talking && state === "listening" && (heard || interim)) say((heard + " " + interim).trim().split(/\s+/).slice(-14).join(" "));
-  };
-  recognition.onerror = event => {
-    if (id !== session || recognition !== speech) return;
-    if (event.error === "network" || event.error === "service-not-allowed") say("Speech recognition failed here. Please use Google Chrome.");
-    else if (event.error !== "no-speech" && event.error !== "aborted") say(`Speech recognition stopped (${event.error}).`);
-  };
-  recognition.onend = () => { if (id === session && recognition === speech && recording && !talking) startSpeech(id); };
-  recognition.start();
-}
-
-function resetSegment() {
-  chunks = [];
-  total = 0;
-  speaking = false;
-  spoken = 0;
-  silence = 0;
-}
-
-function onAudio(event) {
-  if (!recording) { micLevel = 0; return; }
-  if (expireConversation()) return;
-  const input = event.inputBuffer.getChannelData(0);
-  const seconds = input.length / context.sampleRate;
-  let sum = 0;
-  for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
-  const rms = Math.sqrt(sum / input.length);
-  if (talking) {
-    micLevel = 0;
-    if (state !== "speaking") { loud = 0; return; }
-    loud = rms > Math.max(BARGE_LEVEL, floor * 6) ? loud + seconds : Math.max(0, loud - seconds);
-    if (loud >= BARGE_SECONDS) interrupt();
-    return;
+  const v = String(result.version || $("versionChoice").value);
+  if (v === "1" && result.gate) {
+    const aPct = Math.round(result.gate.audio * 100), tPct = 100 - aPct;
+    $("gateAud").style.width = aPct + "%"; $("gateTxt").style.width = tPct + "%";
+    $("gateAudLbl").textContent = `Audio Gate: ${aPct}%`; $("gateTxtLbl").textContent = `Text Gate: ${tPct}%`;
+    $("xrayBadge").className = "pill info"; $("xrayBadge").textContent = `Audio ${aPct}% / Text ${tPct}%`;
   }
-  floor = rms < floor ? floor * 0.8 + rms * 0.2 : floor * 0.995 + rms * 0.005;
-  const voiced = rms > Math.max(0.008, floor * 2.5);
-  micLevel = Math.min(1, rms * 12);
-
-  chunks.push(Float32Array.from(input));
-  total += input.length;
-  if (!speaking && !voiced) {
-    while (chunks.length > 1 && (total - chunks[0].length) / context.sampleRate >= PRE_ROLL) total -= chunks.shift().length;
-    return;
-  }
-  speaking = true;
-  if (voiced) { lastVoicedAt = performance.now(); spoken += seconds; silence = 0; } else { silence += seconds; }
-
-  if (total / context.sampleRate >= MAX_SECONDS) return finishSegment();
-  if (silence >= PAUSE_SECONDS) {
-    if (spoken >= MIN_SPOKEN) return finishSegment();
-    listen();
-  }
-}
-
-function interrupt() {
-  loud = 0;
-  if (reply) reply.abort();
-  voices.forEach(node => node.stop());
-  voices = [];
-  nextStart = 0;
-}
-
-function finishSegment() {
-  const samples = new Float32Array(total);
-  let offset = 0;
-  for (const chunk of chunks) { samples.set(chunk, offset); offset += chunk.length; }
-  resetSegment();
-  talking = true;
-  settling = true;
-  state = "thinking";
-  recognition?.stop();
-  runTurn(samples, context.sampleRate, session);
-}
-
-async function runTurn(samples, rate, id) {
-  for (let waited = 0; waited < FINAL_WAIT_MS && (interim || !heard); waited += 25) {
-    await new Promise(resolve => setTimeout(resolve, 25));
-  }
-  if (id !== session) return;
-  const text = interim ? "" : heard.trim();
-  const finishedSpeech = recognition;
-  recognition = null;
-  finishedSpeech?.abort();
-  settling = false;
-  heard = "";
-  interim = "";
-  if (text) {
-    const turn = { id, text, said: "", row: null, endedAt: lastVoicedAt };
-    try {
-      [turn.audio, turn.prediction] = await Promise.all([wavBase64(samples, rate), emotionMode ? null : learn(samples, rate, text)]);
-      if (id !== session) return;
-      await respond(turn);
-    } catch (error) {
-      if (id === session) say(`Sorry, that failed: ${error.message}.`);
+  if ((v === "2" || v === "3") && result.spec_preview) {
+    drawSpecCanvas($("specIn"), result.spec_preview);
+    if (v === "2") {
+      $("xrayBadge").className = "pill ok";
+      $("xrayBadge").textContent = "ResNet-18/34 fp + TextCNN";
     }
   }
-  if (id === session) listen();
-}
-
-async function learn(samples, rate, currentText) {
-  voiceLog.push({ samples, text: currentText });
-  let seconds = voiceLog.reduce((sum, item) => sum + item.samples.length / rate, 0);
-  while (voiceLog.length > 1 && seconds > MAX_SECONDS) {
-    seconds -= voiceLog.shift().samples.length / rate;
+  if (v === "3" && result.ood) {
+    if (result.recon_preview) drawSpecCanvas($("specRec"), result.recon_preview);
+    $("specRecLbl").textContent = `VAE 2D Reconstruction (MSE ${result.ood.recon_mse.toFixed(2)} · Mahalanobis ${result.ood.mahalanobis.toFixed(1)})`;
+    $("xrayBadge").className = result.ood.in_distribution ? "pill ok" : "pill warn";
+    $("xrayBadge").textContent = result.ood.in_distribution
+      ? `In-Distribution (${result.ood.ratio.toFixed(2)}× p95) · ${result.ood.modality_mode}`
+      : `OOD Unfamiliar Audio (${result.ood.ratio.toFixed(2)}× p95) → Neutral Safe Gate`;
   }
-  if (seconds < MIN_SECONDS) return null;
-  const window = new Float32Array(voiceLog.reduce((sum, item) => sum + item.samples.length, 0));
-  let offset = 0;
-  for (const item of voiceLog) { window.set(item.samples, offset); offset += item.samples.length; }
-  return { wav_base64: await wavBase64(window, rate), transcript: voiceLog.map(item => item.text).join(" ") };
+  if (v === "4" && result.rl) {
+    const rl = result.rl;
+    $("xrayBadge").className = rl.in_distribution ? "pill purple" : "pill warn";
+    $("xrayBadge").textContent = `Turn ${rl.turn} · Action: ${rl.action.toUpperCase()} · V(s) = ${rl.value >= 0 ? "+" : ""}${rl.value.toFixed(2)}`;
+    $("xrayNote").textContent = rl.reason + ` (OOD ${rl.ood_ratio.toFixed(2)}× p95)`;
+    for (const a of ACTIONS) {
+      const col = $("rl-" + a), p = (rl.probs[a] || 0) * 100;
+      col.classList.toggle("chosen", a === rl.action);
+      col.querySelector(".rl-pct").textContent = p.toFixed(0) + "%";
+      col.querySelector(".rl-bar-fill").style.height = Math.max(4, Math.min(100, p)) + "%";
+    }
+  }
+  return activeLead;
 }
 
-async function wavBase64(samples, rate) {
-  const offline = new OfflineAudioContext(1, Math.round(samples.length * 16000 / rate), 16000);
-  const buffer = offline.createBuffer(1, samples.length, rate);
-  buffer.copyToChannel(samples, 0);
-  const node = offline.createBufferSource();
-  node.buffer = buffer;
-  node.connect(offline.destination);
-  node.start();
-  const pcm = (await offline.startRendering()).getChannelData(0);
-  const view = new DataView(new ArrayBuffer(44 + pcm.length * 2));
-  const text = (at, value) => [...value].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
-  text(0, "RIFF"); view.setUint32(4, 36 + pcm.length * 2, true); text(8, "WAVEfmt ");
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-  view.setUint32(24, 16000, true); view.setUint32(28, 32000, true);
-  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-  text(36, "data"); view.setUint32(40, pcm.length * 2, true);
-  pcm.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
-  let binary = "";
-  const bytes = new Uint8Array(view.buffer);
-  for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  return btoa(binary);
+function addHistoryRow(result, text) {
+  turnCount++;
+  $("historyCount").textContent = `${turnCount} turn${turnCount === 1 ? "" : "s"}`;
+  const tr = document.createElement("tr");
+  const tdSaid = document.createElement("td");
+  tdSaid.textContent = text || "(OOD / empty transcript probe)";
+  const sub = document.createElement("small");
+  tdSaid.appendChild(sub);
+  tr.appendChild(tdSaid);
+  tr.insertCell().textContent = result.model;
+  for (const t of TRAITS) tr.insertCell().textContent = result.scores[t].toFixed(2);
+  let diag = result.applied_trait ? NAMES[result.applied_trait] : "Neutral";
+  if (result.ood) diag += result.ood.in_distribution ? ` · ID (${result.ood.ratio.toFixed(2)}×)` : ` · OOD (${result.ood.ratio.toFixed(2)}×)`;
+  if (result.rl) diag = `RL → ${result.rl.action} (V=${result.rl.value.toFixed(2)})`;
+  tr.insertCell().textContent = diag;
+  $("rows").prepend(tr);
+  return sub;
+}
+
+// Audio & Mic Handling
+let recording = false, opening = false, context = null, stream = null, source = null, processor = null, recognition = null, voiceNode = null, speechData = null;
+let voices = [], nextStart = 0, reply = null, loud = 0, voiceLog = [], session = 0;
+let chunks = [], total = 0, floor = 0.01, speaking = false, spoken = 0, silence = 0, heard = "", interim = "", talking = false, settling = false;
+const say = text => { $("caption").textContent = text; $("caption").classList.toggle("cta", text === IDLE); };
+
+async function ensureConversation() {
+  if (conversation && Date.now() < expiresAt) return true;
+  const r = await api("/conversation", { method: "POST" });
+  if (!r.ok) throw new Error("Could not open conversation session.");
+  const d = await r.json();
+  conversation = d.conversation; expiresAt = Date.now() + 3600000;
+  clearTimeout(expiryTimer);
+  expiryTimer = setTimeout(() => { stop(); say("Session expired. Tap Momo to restart."); }, 3600000);
+  return true;
 }
 
 function pcmBuffer(encoded) {
+  if (!context) return null;
   const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
-  const pcm = new Int16Array(bytes.buffer);
-  const buffer = context.createBuffer(1, pcm.length, VOICE_RATE);
-  const channel = buffer.getChannelData(0);
-  for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
-  return buffer;
+  const pcm = new Int16Array(bytes.buffer), buf = context.createBuffer(1, pcm.length, VOICE_RATE);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+  return buf;
 }
-
-function schedule(buffer, firstTurn) {
+function scheduleAudio(buffer) {
+  if (!buffer || !context || !voiceNode) return Promise.resolve();
   const node = context.createBufferSource();
-  node.buffer = buffer;
-  node.connect(voiceNode);
+  node.buffer = buffer; node.connect(voiceNode);
   const at = Math.max(context.currentTime + 0.03, nextStart);
   nextStart = at + buffer.duration;
-  voices.push(node);
-  state = "speaking";
-  const ended = new Promise(resolve => {
-    node.onended = () => {
-      voices = voices.filter(item => item !== node);
-      resolve();
-    };
-  });
-  if (firstTurn?.latencyCell) {
-    const outputDelay = context.outputLatency || 0;
-    const delay = performance.now() - firstTurn.endedAt + 1000 * (at - context.currentTime + outputDelay);
-    firstTurn.latencyCell.textContent = (delay / 1000).toFixed(2) + " s";
-    firstTurn.latencyCell = null;
-  }
+  voices.push(node); state = "speaking";
+  const ended = new Promise(resolve => { node.onended = () => { voices = voices.filter(x => x !== node); resolve(); }; });
   node.start(at);
   return ended;
 }
-
-const listen = () => {
-  resetSegment();
-  heard = "";
-  interim = "";
-  talking = false;
-  if (!recording) return;
-  state = "listening";
-  startSpeech(session);
-};
-
-function show(result) {
-  const rawDist = Object.fromEntries(TRAITS.map(t => [t, result.scores[t] - result.band_centers[t]]));
-  const avgShift = TRAITS.reduce((sum, t) => sum + rawDist[t], 0) / TRAITS.length;
-  const distance = Object.fromEntries(TRAITS.map(t => [t, rawDist[t] - avgShift]));
-  const leader = result.leading_trait;
-  setRadar(Object.fromEntries(TRAITS.map(t => [t, 50 + Math.max(-1, Math.min(1, distance[t] / SCALE)) * 50])), leader);
-  document.documentElement.style.setProperty("--tint", TINTS[leader] || "#f5f5f7");
-  setPose(leader || "none");
-  const topTrait = TRAITS.slice().sort((a, b) => distance[b] - distance[a])[0];
-  const summary = TRAITS.map(t => `${t[0].toUpperCase()} ${result.scores[t].toFixed(2)}`).join(" · ");
-  $("traitCue").textContent = (leader ? `Detected trait: ${NAMES[leader]}` : `Balanced · Closest: ${NAMES[topTrait]}`) + ` (${(result.model || "mlp").toUpperCase()}) · ${summary}`;
-  return result.applied_trait || leader;
+function interrupt() {
+  loud = 0; if (reply) reply.abort();
+  voices.forEach(n => { try { n.stop(); } catch {} }); voices = []; nextStart = 0;
 }
 
-let priorStyles = { mlp: null, cnn: null };
-let latestProfiles = null;
-function syncModel() {
-  for (const button of $("modelSwitch").querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", button.dataset.model === $("modelChoice").value);
-    button.disabled = $("modelChoice").disabled;
-  }
-}
-
-function lockModel(locked) {
-  $("modelChoice").disabled = locked;
-  syncModel();
-}
-
-for (const button of $("modelSwitch").querySelectorAll("button")) {
-  button.onclick = () => {
-    if ($("modelChoice").disabled || $("modelChoice").value === button.dataset.model) return;
-    $("modelChoice").value = button.dataset.model;
-    $("modelChoice").onchange();
-  };
-}
-
-$("modelChoice").onchange = () => {
-  syncModel();
-  const model = $("modelChoice").value;
-  leader = priorStyles[model];
-  if (latestProfiles?.comparison?.[model]) {
-    show({ ...latestProfiles, ...latestProfiles.comparison[model], applied_trait: leader });
-  }
-};
-
-async function respond(turn) {
-  if (expireConversation()) return;
-  const text = turn.text;
+async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe = null, textOnly = false }) {
+  const id = session;
+  await ensureConversation();
   const control = new AbortController();
-  const model = activeModel();
-  lockModel(true);
   reply = control;
-  let said = "", last = Promise.resolve();
+  state = "thinking";
+  let said = "", lastAudio = Promise.resolve(), replyRow = null;
+  const version = $("versionChoice").value;
   try {
+    const body = {
+      transcript: text, version, submodel, trait: leader, history, text_only: textOnly,
+      ...(wavBase64 ? { audio_base64: wavBase64 } : {}),
+      ...(predWindow ? { prediction: predWindow } : {}),
+      ...(demoProbe ? { demo_probe: demoProbe } : {}),
+    };
     const response = await api("/reply", {
-      method: "POST",
-      signal: control.signal,
+      method: "POST", signal: control.signal,
       headers: { "Content-Type": "application/json", "X-Conversation": conversation },
-      body: JSON.stringify({ transcript: text, audio_base64: turn.audio, model, trait: priorStyles[model], history, prediction: turn.prediction })
+      body: JSON.stringify(body),
     });
-    if (response.status === 410 && turn.id === session) {
-      stop();
-      say("Conversation expired. Tap Momo to start a new one.");
-      return;
-    }
-    if (!response.ok) throw new Error((await response.json()).error);
+    if (response.status === 410) { conversation = ""; await ensureConversation(); return sendTurn({ text, wavBase64, predWindow, demoProbe, textOnly }); }
+    if (!response.ok) throw new Error((await response.json()).error || "Request failed");
     const reader = response.body.getReader(), decoder = new TextDecoder();
     let pending = "";
     for (;;) {
       const { done, value } = await reader.read();
-      if (turn.id !== session) return;
+      if (id !== session) return;
       if (done) break;
       pending += decoder.decode(value, { stream: true });
       const lines = pending.split("\n");
       pending = lines.pop();
       for (const line of lines) {
+        if (!line.trim()) continue;
         const item = JSON.parse(line);
         if (item.error) throw new Error(item.error);
-        if (item.speech_error) say(`Voice failed: ${item.speech_error}. Momo said: ${said}`);
-        if (item.emotion) {
-          const cue = item.emotion;
-          const oodTag = typeof cue.recon_mse === "number" ? ` · MSE ${cue.recon_mse.toFixed(2)} (${cue.in_distribution ? "ID" : "OOD"})` : "";
-          const description = (cue.applied ? cue.label : "Uncertain · neutral reply") + oodTag;
-          $("turnCue").textContent = description;
-          const row = $("rows").insertRow(0);
-          const words = row.insertCell();
-          words.textContent = text;
-          turn.row = words.appendChild(document.createElement("small"));
-          row.insertCell().textContent = description;
-          row.insertCell().textContent = cue.model;
-          turn.latencyCell = row.insertCell();
-          turn.latencyCell.textContent = "Waiting for audio";
-        }
         if (item.prediction) {
-          latestProfiles = item.prediction;
-          for (const [name, profile] of Object.entries(item.prediction.comparison || {})) {
-            priorStyles[name] = profile.leading_trait || priorStyles[name];
-          }
-          leader = show(item.prediction);
-          turn.row = addRow(item.prediction, text, leader).querySelector("small");
+          leader = renderProfile(item.prediction);
+          replyRow = addHistoryRow(item.prediction, text);
         }
         if (item.text) {
           said = (said + " " + item.text.replace(/\[[^\]]*\]\s*/g, "")).trim();
           say(said);
         }
-        if (item.pcm) last = schedule(pcmBuffer(item.pcm), turn);
+        if (item.pcm && !textOnly) lastAudio = scheduleAudio(pcmBuffer(item.pcm));
       }
     }
-    await last;
-  } catch (error) {
-    if (turn.id === session) interrupt();
-    if (error.name !== "AbortError") throw error;
+    await lastAudio;
+  } catch (err) {
+    if (err.name !== "AbortError") say(`Error: ${err.message}`);
   } finally {
-    if (reply === control) { reply = null; lockModel(false); }
-    if (said && turn.id === session) {
-      turn.said = said;
-      if (turn.row) turn.row.textContent = "Momo: " + said;
-      history = [...history, { role: "user", content: text }, { role: "assistant", content: said }].slice(-6);
+    if (reply === control) reply = null;
+    if (said && id === session) {
+      if (replyRow) replyRow.textContent = "Momo: " + said;
+      history = [...history, { role: "user", content: text || "(OOD noise probe)" }, { role: "assistant", content: said }].slice(-6);
     }
+    if (!recording) state = "idle";
   }
 }
 
-function addRow(result, text, leader) {
-  const row = document.createElement("tr");
-  const said = document.createElement("td");
-  said.textContent = text || "(no words)";
-  said.appendChild(document.createElement("small"));
-  row.appendChild(said);
-  row.insertCell().textContent = (result.model || "mlp").toUpperCase();
-  for (const trait of TRAITS) {
-    const cell = document.createElement("td");
-    cell.textContent = result.scores[trait].toFixed(2);
-    row.appendChild(cell);
-  }
-  const who = document.createElement("td");
-  who.textContent = result.leading_trait ? NAMES[leader] : (leader ? NAMES[leader] + " (held)" : "No clear lead");
-  row.appendChild(who);
-  const otherName = result.model === "cnn" ? "mlp" : "cnn";
-  const other = result.comparison?.[otherName];
-  if (other) {
-    const comparison = document.createElement("tr");
-    comparison.insertCell().textContent = "Same input";
-    comparison.insertCell().textContent = otherName.toUpperCase();
-    for (const trait of TRAITS) comparison.insertCell().textContent = other.scores[trait].toFixed(2);
-    comparison.insertCell().textContent = "Comparison only";
-    $("rows").prepend(comparison);
-  }
-  $("rows").prepend(row);
-  return row;
+// Text & 1-Click Probe handlers (works without Chrome mic!)
+$("textForm").onsubmit = async e => {
+  e.preventDefault();
+  const txt = $("textInput").value.trim();
+  if (!txt) return;
+  $("textInput").value = "";
+  $("sendBtn").disabled = true;
+  try { await sendTurn({ text: txt, demoProbe: "voice", textOnly: !recording }); }
+  finally { $("sendBtn").disabled = false; }
+};
+for (const btn of document.querySelectorAll(".probe-btn")) {
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try { await sendTurn({ text: btn.dataset.text || "", demoProbe: btn.dataset.probe, textOnly: !recording }); }
+    finally { btn.disabled = false; }
+  };
 }
 
-function expireConversation() {
-  if (!recording || Date.now() < expiresAt) return false;
-  stop();
-  say("Conversation expired. Tap Momo to start a new one.");
-  return true;
+// Live Chrome Microphone flow
+async function wavBase64(samples, rate) {
+  const offline = new OfflineAudioContext(1, Math.round(samples.length * 16000 / rate), 16000);
+  const buffer = offline.createBuffer(1, samples.length, rate); buffer.copyToChannel(samples, 0);
+  const node = offline.createBufferSource(); node.buffer = buffer; node.connect(offline.destination); node.start();
+  const pcm = (await offline.startRendering()).getChannelData(0);
+  const view = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const wr = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  wr(0, "RIFF"); view.setUint32(4, 36 + pcm.length * 2, true); wr(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 16000, true); view.setUint32(28, 32000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  wr(36, "data"); view.setUint32(40, pcm.length * 2, true);
+  pcm.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  let bin = ""; const bytes = new Uint8Array(view.buffer);
+  for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(bin);
 }
-
-document.addEventListener("visibilitychange", expireConversation);
-window.addEventListener("pageshow", expireConversation);
-
+function resetSegment() { chunks = []; total = 0; speaking = false; spoken = 0; silence = 0; }
+function startSpeech(id) {
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Speech) { say("Live mic needs Chrome — use the Text / Probe bar below!"); return; }
+  const prev = recognition; recognition = null; prev?.abort();
+  const sp = new Speech(); recognition = sp; sp.continuous = true; sp.interimResults = true; sp.lang = "en-US";
+  sp.onresult = e => {
+    if (id !== session || recognition !== sp || (!speaking && !settling)) return;
+    let live = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (talking && !settling) continue;
+      const t = e.results[i][0].transcript.trim();
+      if (e.results[i].isFinal) heard = (heard + " " + t).trim(); else live += " " + t;
+    }
+    interim = live.trim();
+    if (!talking && state === "listening" && (heard || interim)) say((heard + " " + interim).trim().split(/\s+/).slice(-14).join(" "));
+  };
+  sp.onend = () => { if (id === session && recognition === sp && recording && !talking) startSpeech(id); };
+  sp.start();
+}
+function listen() { resetSegment(); heard = interim = ""; talking = false; if (!recording) return; state = "listening"; startSpeech(session); }
+async function finishSegment() {
+  const samples = new Float32Array(total); let off = 0;
+  for (const c of chunks) { samples.set(c, off); off += c.length; }
+  resetSegment(); talking = true; settling = true; state = "thinking"; recognition?.stop();
+  const id = session;
+  for (let w = 0; w < FINAL_WAIT_MS && (interim || !heard); w += 25) await new Promise(r => setTimeout(r, 25));
+  if (id !== session) return;
+  const text = interim ? "" : heard.trim();
+  const fin = recognition; recognition = null; fin?.abort(); settling = false; heard = interim = "";
+  if (text) {
+    voiceLog.push({ samples, text });
+    let secs = voiceLog.reduce((s, x) => s + x.samples.length / context.sampleRate, 0);
+    while (voiceLog.length > 1 && secs > MAX_SECONDS) secs -= voiceLog.shift().samples.length / context.sampleRate;
+    const win = new Float32Array(voiceLog.reduce((s, x) => s + x.samples.length, 0)); let wo = 0;
+    for (const item of voiceLog) { win.set(item.samples, wo); wo += item.samples.length; }
+    const [b64Turn, b64Win] = await Promise.all([wavBase64(samples, context.sampleRate), secs >= MIN_SECONDS ? wavBase64(win, context.sampleRate) : null]);
+    await sendTurn({ text, wavBase64: b64Turn, predWindow: b64Win ? { wav_base64: b64Win, transcript: voiceLog.map(x => x.text).join(" ") } : null, textOnly: false });
+  }
+  if (id === session) listen();
+}
+function onAudio(e) {
+  if (!recording) { micLevel = 0; return; }
+  const inp = e.inputBuffer.getChannelData(0), secs = inp.length / context.sampleRate;
+  let sum = 0; for (let i = 0; i < inp.length; i++) sum += inp[i] * inp[i];
+  const rms = Math.sqrt(sum / inp.length);
+  if (talking) {
+    micLevel = 0; if (state !== "speaking") { loud = 0; return; }
+    loud = rms > Math.max(BARGE_LEVEL, floor * 6) ? loud + secs : Math.max(0, loud - secs);
+    if (loud >= BARGE_SECONDS) interrupt(); return;
+  }
+  floor = rms < floor ? floor * 0.8 + rms * 0.2 : floor * 0.995 + rms * 0.005;
+  const voiced = rms > Math.max(0.008, floor * 2.5);
+  micLevel = Math.min(1, rms * 12);
+  chunks.push(Float32Array.from(inp)); total += inp.length;
+  if (!speaking && !voiced) { while (chunks.length > 1 && (total - chunks[0].length) / context.sampleRate >= PRE_ROLL) total -= chunks.shift().length; return; }
+  speaking = true; if (voiced) { spoken += secs; silence = 0; } else silence += secs;
+  if (total / context.sampleRate >= MAX_SECONDS) return finishSegment();
+  if (silence >= PAUSE_SECONDS) { if (spoken >= MIN_SPOKEN) return finishSegment(); listen(); }
+}
+async function startMic() {
+  const id = ++session;
+  await ensureConversation();
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  if (id !== session) { mic.getTracks().forEach(t => t.stop()); return; }
+  stream = mic; context = new AudioContext({ sampleRate: VOICE_RATE }); await context.resume();
+  voiceNode = context.createAnalyser(); voiceNode.fftSize = 1024; speechData = new Float32Array(1024); voiceNode.connect(context.destination);
+  source = context.createMediaStreamSource(stream); processor = context.createScriptProcessor(2048, 1, 1);
+  processor.onaudioprocess = onAudio; source.connect(processor); processor.connect(context.destination);
+  resetSegment(); recording = true; opening = false;
+  document.body.classList.remove("idle"); $("momo").setAttribute("aria-label", "Momo. Tap to stop");
+  say("I'm listening."); listen();
+}
 function closeConversation(token) {
   if (!token) return;
   const url = API + "/conversation/close";
   if (navigator.sendBeacon?.(url, token)) return;
   fetch(url, { method: "POST", body: token, keepalive: true }).catch(() => {});
 }
-
-window.addEventListener("pagehide", () => {
-  stop();
-  demoKey = "";
-  $("demo").hidden = true;
-  $("versionCards").replaceChildren();
-  $("versionChoice").replaceChildren();
-  $("key").value = "";
-  $("lock").hidden = false;
-});
-
-async function start() {
-  const id = ++session;
-  const response = await api("/conversation", { method: "POST" });
-  if (!response.ok) throw new Error("Could not open a conversation. Check the demo access key.");
-  const opened = await response.json();
-  if (id !== session) { closeConversation(opened.conversation); return; }
-  conversation = opened.conversation;
-  expiresAt = Date.now() + 3600000;
-  const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  if (id !== session) { mic.getTracks().forEach(track => track.stop()); return; }
-  stream = mic;
-  context = new AudioContext({ sampleRate: VOICE_RATE });
-  await context.resume();
-  if (id !== session) return;
-  voiceNode = context.createAnalyser();
-  voiceNode.fftSize = 1024;
-  speechData = new Float32Array(voiceNode.fftSize);
-  voiceNode.connect(context.destination);
-  source = context.createMediaStreamSource(stream);
-  processor = context.createScriptProcessor(2048, 1, 1);
-  processor.onaudioprocess = onAudio;
-  source.connect(processor);
-  processor.connect(context.destination);
-  resetSegment();
-  recording = true;
-  opening = false;
-  if (expireConversation()) return;
-  expiryTimer = setTimeout(expireConversation, expiresAt - Date.now());
-  document.body.classList.remove("idle");
-  $("momo").setAttribute("aria-label", "Momo. Tap to stop");
-  say("I'm listening.");
-  if (id === session) listen();
-}
-
 function stop() {
-  closeConversation(conversation);
-  clearTimeout(expiryTimer);
-  opening = false;
-  conversation = "";
-  heard = interim = "";
-  session++;
-  settling = false;
-  $("rows").replaceChildren();
-  priorStyles = { mlp: null, cnn: null };
-  latestProfiles = null;
-  if (emotionMode) $("turnCue").textContent = `Momo v${$("versionChoice").value} · Listening for emotion in each turn`;
-  else $("traitCue").textContent = "Speak to detect your live personality trait";
-  setRadar(null, null);
-  lockModel(false);
-  recording = false;
-  talking = false;
-  interrupt();
-  leader = null;
-  voiceLog = [];
-  history = [];
+  closeConversation(conversation); clearTimeout(expiryTimer);
+  opening = false; conversation = ""; heard = interim = ""; session++; settling = false;
+  $("rows").replaceChildren(); turnCount = 0; $("historyCount").textContent = "0 turns";
+  latestResult = null; leader = null; voiceLog = []; history = [];
+  $("traitCue").textContent = "Speak or send a probe to inspect live OCEAN predictions";
+  $("latencyPill").textContent = "Ready";
+  setRadar(null, null); setPose("none");
+  recording = false; talking = false; interrupt();
   if (recognition) recognition.stop();
-  processor?.disconnect();
-  source?.disconnect();
-  stream?.getTracks().forEach(track => track.stop());
-  context?.close().catch(() => {});
-  processor = source = stream = context = recognition = null;
-  voiceNode = null;
-  micLevel = 0;
-  resetSegment();
-  state = "idle";
-  setPose("none");
-  setRadar(null, null);
+  processor?.disconnect(); source?.disconnect(); stream?.getTracks().forEach(t => t.stop()); context?.close().catch(() => {});
+  processor = source = stream = context = recognition = voiceNode = null; micLevel = 0;
+  resetSegment(); state = "idle";
   document.documentElement.style.setProperty("--tint", "#f5f5f7");
-  $("momo").setAttribute("aria-label", "Momo. Tap to start talking");
-  document.body.classList.add("idle");
+  document.body.classList.add("idle"); $("momo").setAttribute("aria-label", "Momo. Tap to start talking");
   say(IDLE);
 }
+function toggle() {
+  if (opening || !$("lock").hidden) return;
+  if (!speechSupported) { say("Live mic needs Chrome — use the Text / Probe bar below!"); return; }
+  if (recording) return stop();
+  opening = true;
+  startMic().catch(e => { stop(); say(e.message); });
+}
+$("momo").onclick = toggle;
+$("caption").onclick = () => { if (!recording && $("caption").classList.contains("cta")) toggle(); };
+$("momo").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
 
+// Auth Unlock
 async function unlock(candidate) {
   demoKey = candidate;
   let versions;
   try {
-    const response = await api("/versions");
-    if (response.ok) versions = (await response.json()).versions;
-  } catch (error) {
-    $("lockMessage").textContent = "Could not reach the demo server.";
-  }
-  if (demoKey !== candidate) return false;
+    const r = await api("/versions");
+    if (r.ok) versions = (await r.json()).versions;
+  } catch { $("lockMessage").textContent = "Could not reach the demo server."; }
   const open = Boolean(versions?.length);
-  $("demo").hidden = !open;
-  $("lock").hidden = open;
-  if (open) {
-    displayVersions(versions);
-    $("key").value = "";
-  } else {
-    demoKey = "";
-    $("versionCards").replaceChildren();
-    $("versionChoice").replaceChildren();
-  }
+  $("demo").hidden = !open; $("lock").hidden = open;
+  if (open) { displayVersions(versions); $("key").value = ""; }
+  else { demoKey = ""; }
   return open;
 }
-
-$("lock").onsubmit = async event => {
-  event.preventDefault();
-  $("lockMessage").textContent = "";
-  if (!await unlock($("key").value.trim()) && !$("lockMessage").textContent) $("lockMessage").textContent = "That key is not valid.";
+$("lock").onsubmit = async e => {
+  e.preventDefault(); $("lockMessage").textContent = "";
+  if (!await unlock($("key").value.trim()) && !$("lockMessage").textContent) $("lockMessage").textContent = "Invalid access key.";
 };
-
 setPose("none");
 const urlKey = new URLSearchParams(location.search).get("key");
 if (urlKey !== null) {
-  const url = new URL(location.href);
-  url.searchParams.delete("key");
-  window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  const u = new URL(location.href); u.searchParams.delete("key");
+  window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+  if (urlKey) unlock(urlKey);
 }
-try { sessionStorage.removeItem("demo-key"); } catch (error) {}
-if (urlKey) unlock(urlKey).then(open => {
-  if (!open && !$("lockMessage").textContent) $("lockMessage").textContent = "That key is not valid.";
-});
-let opening = false;
-function toggle() {
-  if (opening || !$("lock").hidden || !speechSupported) return;
-  if (recording) return stop();
-  opening = true;
-  const id = session + 1;
-  start().catch(error => { if (id === session) { stop(); say(error.message); } });
-}
-$("momo").onclick = toggle;
-$("caption").onclick = () => { if (!recording) toggle(); };
-$("momo").onkeydown = event => {
-  if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); }
-};
 </script>
 </body>
 </html>
