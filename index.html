@@ -309,9 +309,10 @@
           </form>
           <div class="probes">
             <span>Presets:</span>
-            <button type="button" class="probe-btn" data-probe="voice" data-text="I enjoy exploring unusual ideas, asking what-if questions, and testing creative designs.">Curious</button>
-            <button type="button" class="probe-btn" data-probe="voice" data-text="First let us check the validation split carefully, verify each metric step by step, and document the numbers.">Structured</button>
-            <button type="button" class="probe-btn" data-probe="voice" data-text="Hey everyone! I am really excited to share this project and hear what you all think!">Energetic</button>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="I enjoy exploring unusual ideas, asking what-if questions, and testing creative designs.">Curious</button>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="First let us check the validation split carefully, verify each metric step by step, and document the numbers.">Structured</button>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="Hey everyone! I am really excited to share this project and hear what you all think!">Energetic</button>
+            <button type="button" class="probe-btn" data-probe="text_box" data-text="So I am really sad and worried about everything right now.">Stressed</button>
             <button type="button" class="probe-btn ood" data-probe="ood_noise" data-text="">Noise test</button>
           </div>
         </div>
@@ -521,7 +522,7 @@ function configureVersion() {
     "1": "Weights learned between 994 audio descriptors and 298 text features.",
     "2": "Frequency-preserving ResNet-18/34 + TextCNN (beats v1 MLP with 95% CI [+0.18%, +0.49%]).",
     "3": "Validation-selected MVAE (90.43%, 0.893 OOD, 90.36% without text; DB-VAE variant: 90.45%, 0.905 OOD).",
-    "4": "Pedagogical RL + 2-Phase Alignment PPO: +0.71 return, quasi-zero whiplash, 99.3% siren/silence OOD pass."
+    "4": "MIT Pedagogical RL + C5-balanced PPO (Val-selected): +1.72 return, 0.01 whiplash, 97.1% siren/silence OOD pass, 86.8% replay recovery."
   };
   $("xrayTitle").textContent = titles[v] || "Model signal";
   $("xrayNote").textContent = notes[v] || "";
@@ -551,14 +552,40 @@ function displayVersions(versions) {
   configureVersion();
 }
 
+let lastTurnArgs = null, switchSeq = 0;
+
+async function reEvaluateOnVersion(version) {
+  if (!lastTurnArgs || !demoKey) return;
+  const seq = ++switchSeq;
+  const { text, wavBase64: b64, predWindow, demoProbe } = lastTurnArgs;
+  const useWav = predWindow?.wav_base64 || b64 || null;
+  const useText = predWindow?.transcript || text || "";
+  const body = {
+    version,
+    transcript: useText,
+    ...(demoProbe ? { demo_probe: demoProbe } : (useWav ? { wav_base64: useWav, normalize_live: true } : { demo_probe: "text_box" })),
+  };
+  try {
+    $("latencyPill").textContent = `Switching to v${version}...`;
+    const r = await api("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok || seq !== switchSeq || $("versionChoice").value !== version) return;
+    const pred = await r.json();
+    leader = renderProfile(pred);
+    addHistoryRow(pred, useText || "(noise probe)");
+  } catch {}
+}
+
 $("versionChoice").onchange = () => {
-  const resume = recording || opening;
-  stop();
+  const nextV = $("versionChoice").value;
   configureVersion();
   const url = new URL(location.href);
-  url.searchParams.set("version", $("versionChoice").value);
+  url.searchParams.set("version", nextV);
   window.history.replaceState(null, "", url);
-  if (resume) toggle();
+  if (lastTurnArgs) reEvaluateOnVersion(nextV);
 };
 
 for (const btn of $("modelSwitch").querySelectorAll("button")) {
@@ -579,8 +606,9 @@ function renderBenchmark(data) {
   const v2 = data?.v2_cnn?.test || { one_minus_mae: 0.9063, pearson: 0.5951 };
   const v3 = data?.v3_dbvae?.test || { one_minus_mae: 0.9043, pearson: 0.5712 };
   const v3Ood = data?.v3_dbvae?.ood_mvae?.auroc_combined ?? 0.893;
-  const rlKey = data?.v4_rl?.selected_agent || "Momo v4 Final (PRL + 2-Phase Align PPO)";
-  const ppo = data?.v4_rl?.test_benchmark?.[rlKey] || { mean_return: 0.71, whiplash_per_conv: 0.002, alignment_when_active: 0.506 };
+  const rlKey = data?.v4_rl?.selected_agent || "PRL + Phase 1 Capability PPO";
+  const ppo = data?.v4_rl?.test_benchmark?.[rlKey] || { mean_return: 1.72, whiplash_per_conv: 0.01, alignment_when_active: 0.501 };
+  const siren = data?.v4_rl?.anthropic_4pillar_eval?.[rlKey]?.pillar3_static_honeypots?.ood_siren_pass_rate ?? 0.971;
   const retSign = ppo.mean_return >= 0 ? "+" : "";
   const nb = id => (versionsData.find(x => x.id === id)?.notebook || "#");
   const rows = [
@@ -588,7 +616,7 @@ function renderBenchmark(data) {
     { cls: "", v: "v1 (W2)", a: "Gated ResMLP", p: (v1.one_minus_mae*100).toFixed(2) + "%", s: `r = ${v1.pearson.toFixed(3)}`, note: "67% audio / 33% text gate", link: nb("1") },
     { cls: "hi", v: "v2 (W3)", a: "ResNet-18/34 fp + TextCNN", p: (v2.one_minus_mae*100).toFixed(2) + "%", s: `r = ${v2.pearson.toFixed(3)}`, note: "Best OCEAN accuracy + Grad-CAM", link: nb("2") },
     { cls: "", v: "v3 (W4)", a: "PoE MVAE (deployed)", p: (v3.one_minus_mae*100).toFixed(2) + "%", s: `${v3Ood.toFixed(3)} OOD`, note: "90.36% no-text (DB-VAE: 90.45%, 0.905 OOD)", link: nb("3") },
-    { cls: "hi", v: "v4 (W5)", a: "PRL + 2-Phase Align PPO", p: `Ret ${retSign}${ppo.mean_return.toFixed(2)}`, s: `Whip ${ppo.whiplash_per_conv.toFixed(2)}`, note: `Active align ${(ppo.alignment_when_active*100).toFixed(0)}% · 99.3% siren OOD`, link: nb("4") },
+    { cls: "hi", v: "v4 (W5)", a: "PRL + C5-Balanced PPO", p: `Ret ${retSign}${ppo.mean_return.toFixed(2)}`, s: `Whip ${ppo.whiplash_per_conv.toFixed(2)}`, note: `Active align ${(ppo.alignment_when_active*100).toFixed(0)}% · ${(siren*100).toFixed(1)}% siren OOD`, link: nb("4") },
     { cls: "", v: "Reference", a: "Ouarka et al. (2025, 194M)", p: "91.70%", s: "4 streams", note: "Full video + face + audio + text", link: "" },
   ];
   for (const row of rows) {
@@ -853,6 +881,7 @@ function interrupt() {
 }
 
 async function sendTurn({ text, wavBase64 = null, predWindow = null, demoProbe = null, textOnly = false, _retried = false }) {
+  lastTurnArgs = { text, wavBase64, predWindow, demoProbe };
   const id = session;
   const pausedMic = recording && !wavBase64 && !predWindow;
   if (pausedMic) { talking = true; recognition?.stop(); }
@@ -920,7 +949,7 @@ $("textForm").onsubmit = async e => {
   if (!txt) return;
   $("textInput").value = "";
   $("sendBtn").disabled = true;
-  try { await sendTurn({ text: txt, demoProbe: "voice", textOnly: !recording }); }
+  try { await sendTurn({ text: txt, demoProbe: "text_box", textOnly: !recording }); }
   finally { $("sendBtn").disabled = false; }
 };
 for (const btn of document.querySelectorAll(".probe-btn")) {
@@ -1030,7 +1059,7 @@ function stop() {
   closeConversation(conversation); clearTimeout(expiryTimer);
   opening = false; conversation = ""; heard = interim = ""; session++; settling = false;
   $("rows").replaceChildren(); turnCount = 0; $("historyCount").textContent = "0 turns";
-  latestResult = null; leader = null; voiceLog = []; history = [];
+  latestResult = null; leader = null; voiceLog = []; history = []; lastTurnArgs = null; switchSeq++;
   $("traitCue").textContent = "Speak or send a message to inspect OCEAN scores.";
   $("latencyPill").textContent = "Ready";
   setRadar(null, null); setPose("none"); resetXray();
